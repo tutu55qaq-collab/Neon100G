@@ -1,0 +1,97 @@
+{
+  "source": "Vivado 2019.1 out-of-context placement and routing",
+  "part": "xcvu13p-flga2577-2-i",
+  "top": "neon_td7_group",
+  "clock_ns": 3.2,
+  "new_dp_symbols_per_accepted_beat": 8,
+  "active_clock_region": "SLR3",
+  "metrics": {
+    "wns_ns": 0.581,
+    "tns_ns": 0.0,
+    "setup_fail": 0,
+    "setup_endpoints": 109539,
+    "whs_ns": -0.08,
+    "ths_ns": -82.119,
+    "hold_fail": 1297,
+    "hold_endpoints": 109539,
+    "wpws_ns": 1.325,
+    "tpws_ns": 0.0,
+    "pulse_fail": 0,
+    "pulse_endpoints": 43322,
+    "lut": 34557,
+    "ff": 42650,
+    "dsp": 672,
+    "bram36_equivalent": 0.0,
+    "uram": 0,
+    "routable_nets": 67735,
+    "routed_nets": 67735,
+    "route_errors": 0,
+    "physical_counts_slr0_to_slr3": {
+      "lut": [
+        0,
+        0,
+        0,
+        34557
+      ],
+      "ff": [
+        0,
+        0,
+        0,
+        42650
+      ],
+      "dsp": [
+        0,
+        0,
+        0,
+        672
+      ]
+    },
+    "dsp_slr": "SLR3",
+    "drc_violations": 673,
+    "drc_by_rule": {
+      "DPOP-4": {
+        "severity": "Warning",
+        "count": 672
+      },
+      "RTSTAT-10": {
+        "severity": "Warning",
+        "count": 1
+      }
+    }
+  },
+  "inputs_sha256": {
+    "rtl/block_window.sv": "48c2e601bdcb8999a649ac61e84c9cae58712eb596825a25073305dcb3f95519",
+    "rtl/complex_mul.sv": "be430e0c3b5d929a96d0a510d1fcc8c0b2c61f50852a36e1c60f7bcad6133b68",
+    "rtl/fde32_group.sv": "4c704c3cdcf76a856b4453874cc46185bbefc737201d4cbe621b07e6d6653f55",
+    "rtl/fft.sv": "1b855e9b97f0c346dbece69e298acc1ab193497f42134e897f2d4a3e38d9058a",
+    "rtl/output_quantizer.sv": "b8e8f5618507478014557cec2b88b6d72ab7a4026b5e5ca1a431a1568dd32f82",
+    "rtl/sample_quota.sv": "4f2e7ffc3403b58bd296ff9dceb0857f27b0391d058914cc8bcd4d8c81799d63",
+    "rtl/td7_group.sv": "2ce2857972e4eb3950961a80404b09caf21465bda3a2ccda95135fedde9beb24",
+    "vivado/group.xdc": "df8cad0fb6e62fa196aa4d45305f7dd91bb1a168f73d0f5fe20f74e008a89d47",
+    "vivado/group.tcl": "2b760abb12eb0fbc94c1a9c2598e0eb00311c4a3d406401632a93f107332f667"
+  },
+  "report_sha256": {
+    "timing.rpt": "1208922442eabdd29db2a55d73935e10c441021ec8bcc4329097b423576c09d1",
+    "utilization.rpt": "db71eea77c88927a95b8d777c7e8478d7d6c40afe7e01c560f3fa4ff7d3a2077",
+    "route.rpt": "ffc19d4fa57f25184eeac7c34ce3775c27b147afdc6f400b4d0fdab141dd6c6a",
+    "drc.rpt": "517ae2081ff9ccd3856925d64c239c048a338f180c3371b7a1bbf9afaf0e4fb8"
+  },
+  "source_commit": "d7d159c4975651e02471909d8f9b86e080b1d4fc",
+  "routed_checkpoint_sha256": "8a0ccc7822f08d762698b65f2ef4a762fde25a188cbf228ebfb61e4b5918d10e",
+  "register_paths": {
+    "setup_slack_ns": 0.581,
+    "setup_from": "gather/component[2].joined_reg[299]/C",
+    "setup_to": "output_polarization[1].output_symbol[7].input_polarization[1].coefficient[6].multiply/cross_product/product_reg/DSP_A_B_DATA_INST/A[25]",
+    "hold_slack_ns": 0.03,
+    "hold_from": "output_polarization[1].output_symbol[0].sum_real/level_sum[1].pair[6].sum_reg[20]/C",
+    "hold_to": "output_polarization[1].output_symbol[0].sum_real/level_sum[2].pair[3].sum_reg[20]/D",
+    "opened_design_name": "checkpoint_group_routed",
+    "ooc_port_location_warning": true
+  },
+  "audit_script_sha256": "c8d56361921aacb6b9de8b127d84d1e22552abde1cda5c58f4742a9949806c87",
+  "audit_report_sha256": "3076c4a4e0690d379fd405fcaca1edd32513fd427ca74e15a16664effd05cd82",
+  "hierarchical_utilization_sha256": "38cd84467d89fe51b42136af0d1e5311304a093ecf2d3ad2ce1ad2996b36ae1f",
+  "dsp_by_function": {
+    "time_domain_tap_products": 672
+  }
+}

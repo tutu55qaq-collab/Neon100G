@@ -7,6 +7,37 @@ import xml.etree.ElementTree as ET
 from zipfile import ZipFile
 from common import DEFAULT_BIN, ROOT, digest, run_tool, stage
 
+def dsp_breakdown(path, top, expected):
+    rows = [line.split("|")[1:-1] for line in path.read_text(errors="replace").splitlines()
+            if line.startswith("|") and line.rstrip().endswith("|")]
+    header = next(row for row in rows if row[0].strip()=="Instance")
+    column = [item.strip() for item in header].index("DSP48 Blocks")
+    root = next(row for row in rows if row[0].strip()==top)
+    root_indent = len(root[0])-len(root[0].lstrip())
+    totals = {}
+    for row in rows:
+        field = row[0]
+        if len(field)-len(field.lstrip()) != root_indent+2 or not row[column].strip().isdigit():
+            continue
+        name = field.strip()
+        count = int(row[column])
+        if not count:
+            continue
+        if name.endswith(".forward_fft"):
+            part = "forward_ffts"
+        elif name.endswith(".inverse_fft"):
+            part = "inverse_ffts"
+        elif name.endswith(".multiply") and ".frequency_bin[" in name:
+            part = "frequency_bin_matrix"
+        elif name.endswith(".multiply") and ".coefficient[" in name:
+            part = "time_domain_tap_products"
+        else:
+            part = "other"
+        totals[part] = totals.get(part,0)+count
+    if sum(totals.values()) != expected or int(root[column]) != expected:
+        raise ValueError("Hierarchical DSP count differs from placed utilization")
+    return totals
+
 def check(group,bin_dir):
     evidence=ROOT/"build"/group
     dest=ROOT/"results"/(group+"-ooc.json")
@@ -42,6 +73,9 @@ def publish_paths(work,evidence,dest,data):
     data["routed_checkpoint_sha256"]=digest(work/"group_routed.dcp")
     data["audit_script_sha256"]=digest(work/"vivado/internal_paths.tcl")
     data["audit_report_sha256"]=digest(work/"internal-paths.txt")
+    data["hierarchical_utilization_sha256"]=digest(work/"hierarchy.rpt")
+    data["dsp_by_function"]=dsp_breakdown(work/"hierarchy.rpt",data["top"],data["metrics"]["dsp"])
+    shutil.copyfile(work/"hierarchy.rpt",evidence/"hierarchy.rpt")
     shutil.copyfile(work/"internal-audit.txt",evidence/"internal-audit.txt")
     shutil.copyfile(work/"internal-paths.txt",evidence/"internal-paths.txt")
     tmp=dest.with_suffix(".json.tmp")

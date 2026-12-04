@@ -89,6 +89,10 @@
     "opened_design_name": "checkpoint_group_routed",
     "ooc_port_location_warning": true
   },
-  "audit_script_sha256": "cce341f9ad421a0ca59f8b270917cbd39944eadab863ee6b9749ebb82a004014",
-  "audit_report_sha256": "3e868870e53da2746b4033cc13940cc12f104db08f33ba6b2812061acb2ce64a"
+  "audit_script_sha256": "c8d56361921aacb6b9de8b127d84d1e22552abde1cda5c58f4742a9949806c87",
+  "audit_report_sha256": "3e868870e53da2746b4033cc13940cc12f104db08f33ba6b2812061acb2ce64a",
+  "hierarchical_utilization_sha256": "195669d32b8c7e33e809313aee1d7be8f1a22ff0702d1a8f66f4d3aa7ff880a0",
+  "dsp_by_function": {
+    "time_domain_tap_products": 1344
+  }
 }

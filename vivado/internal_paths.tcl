@@ -14,3 +14,4 @@ foreach {kind name} {max setup min hold} {
     puts $out "${name}_to [get_property ENDPOINT_PIN $path]"
 }
 close $out
+report_utilization -hierarchical -hierarchical_depth 2 -file hierarchy.rpt

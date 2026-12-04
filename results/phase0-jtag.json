@@ -1,0 +1,6 @@
+{
+  "source": "digital bench, read-only JTAG enumeration",
+  "tool": "Vivado 2019.1",
+  "jtag_targets": 0,
+  "devices": []
+}

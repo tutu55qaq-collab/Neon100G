@@ -1,0 +1,30 @@
+{
+  "source": "integer service model, independent of memory implementation",
+  "gross_gbps": 125,
+  "adc_samples_per_symbol": "32/25",
+  "net_gbps_with_rate_0_867": 104.365125,
+  "net_gbps_with_exact_15pct_overhead": 104.67391304347827,
+  "maximum_sustained_stall_fraction": "3/28",
+  "ideal_clocks_to_pay_back_64_120_stalls": [
+    534,
+    1000
+  ],
+  "stop64_run576_1000": {
+    "input_samples_per_adc": 81920000,
+    "consumed_samples_per_adc": 81919994,
+    "dropped_raw_beats": 0,
+    "ending_samples_per_adc": 6,
+    "peak_samples_per_adc": 8203,
+    "fast_cursor_states": 25,
+    "symbols_processed": 63999996
+  },
+  "overload_stop64_run256_1000": {
+    "input_samples_per_adc": 40960000,
+    "consumed_samples_per_adc": 36700160,
+    "dropped_raw_beats": 33055,
+    "ending_samples_per_adc": 28800,
+    "peak_samples_per_adc": 32768,
+    "fast_cursor_states": 25,
+    "symbols_processed": 28672000
+  }
+}

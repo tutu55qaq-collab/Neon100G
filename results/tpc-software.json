@@ -21,6 +21,9 @@
   "product_words": 17,
   "encoded_bytes": 28560,
   "application_bytes_per_frame": 3524,
+  "steady_clocks_per_product_word": 34.78588235294118,
+  "component_decodes_per_word_at_four_iterations": 928,
+  "steady_component_decodes_per_clock_at_four_iterations": 26.67748917748918,
   "net_gbps_from_integer_budget": 104.28503787878788,
   "compared_application_bits": 197344,
   "input_hard_errors": 26,
@@ -49,6 +52,6 @@
   "encoded_stream_sha256": "dbb25857114892bb0988d5e9c818a6477d6525cd677124ce124942733eb69e45",
   "inputs_sha256": {
     "neon100g/tpc.py": "28ba9aaa9350040b7b97cd521243c345e97f34b2fecdbf7acd801364c3889a11",
-    "tools/check_tpc.py": "89ec5bb73a66c64304c51248019fa9d527143b6b38dbc1cfb192e140c6d5f0b5"
+    "tools/check_tpc.py": "2bf60994c404aa47b8cebca58d8fbc92c1e6b5d60ac52997c03471609d885e48"
   }
 }

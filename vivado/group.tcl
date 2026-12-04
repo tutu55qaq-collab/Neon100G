@@ -22,11 +22,4 @@ report_timing_summary -max_paths 5 -file timing.rpt
 report_utilization -file utilization.rpt
 report_route_status -file route.rpt
 report_drc -file drc.rpt
-set dsps [get_cells -quiet -hier -filter {REF_NAME == DSP48E2}]
-set slrs [lsort -unique [get_property NAME [get_slrs -of_objects $dsps]]]
-set info [open placement.txt w]
-puts $info "DSP_COUNT [llength $dsps]"
-puts $info "DSP_SLR $slrs"
-close $info
-if {$slrs ne "SLR3"} {error "DSPs did not stay in SLR3: $slrs"}
 puts "NEON_ROUTED $top"

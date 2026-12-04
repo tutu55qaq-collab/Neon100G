@@ -5,13 +5,13 @@ from pathlib import Path
 import re
 import shutil
 import sys
-from common import DEFAULT_BIN, ROOT, digest, run_tool, stage
+from common import DEFAULT_BIN, GROUP_RTL, ROOT, digest, run_tool, stage
 sys.path.insert(0,str(ROOT))
 from neon100g.service import summary
 from sim.vectors import generate
 
 def main(bin_dir):
-    sources = [p.relative_to(ROOT).as_posix() for p in sorted((ROOT/"rtl").glob("*.sv"))]
+    sources = list(GROUP_RTL)
     bench = "sim/tb_groups.sv"
     work = stage("xsim",sources+[bench])
     vectors = generate(work)

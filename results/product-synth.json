@@ -1,0 +1,13 @@
+{
+  "source": "Vivado 2019.1 out-of-context synthesis",
+  "part": "xcvu13p-flga2577-2-i",
+  "operand_width_bits": [
+    12,
+    12
+  ],
+  "dsp48e2": 3,
+  "inputs_sha256": {
+    "rtl/complex_mul.sv": "be430e0c3b5d929a96d0a510d1fcc8c0b2c61f50852a36e1c60f7bcad6133b68",
+    "vivado/product_check.tcl": "3a1d6dd0d223851e039506aff7e1d84782df0769819c6dd3a218634790e4ecae"
+  }
+}

@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import re
 import shutil
-from common import DEFAULT_BIN, ROOT, digest, run_tool, stage
+from common import DEFAULT_BIN, GROUP_RTL, ROOT, digest, run_tool, stage
 
 def read_metrics(work):
     timing = (work / "timing.rpt").read_text(errors="replace")
@@ -32,32 +32,51 @@ def read_metrics(work):
         if not match:
             raise ValueError(f"Missing {label} in route report")
         metrics[key] = int(match[1].replace(",",""))
-    place = (work / "placement.txt").read_text()
-    if f"DSP_COUNT {metrics['dsp']}\n" not in place or "DSP_SLR SLR3" not in place:
-        raise ValueError("Physical DSP location evidence does not match utilization")
+    regions = {}
+    for label,key in (("CLB LUTs","lut"),("CLB Registers","ff"),("DSPs","dsp")):
+        rows = [[c.strip() for c in line.split("|")[1:-1]] for line in util.splitlines() if line.startswith("|")]
+        counts = next((row[1:5] for row in rows if len(row)==9 and row[0]==label),None)
+        if counts is None:
+            raise ValueError(f"Missing per-SLR counts for {label}")
+        values = [int(x.replace(",","")) for x in counts]
+        if values != [0,0,0,metrics[key]]:
+            raise ValueError(f"{label} distribution differs from the SLR3 constraint: {values}")
+        regions[key] = values
+    metrics["physical_counts_slr0_to_slr3"] = regions
     metrics["dsp_slr"] = "SLR3"
     return metrics
 
 def build(group, bin_dir):
     top = "neon_" + group + "_group"
-    rtl = [p.relative_to(ROOT).as_posix() for p in sorted((ROOT / "rtl").glob("*.sv"))]
+    rtl = list(GROUP_RTL)
     sources = rtl + ["vivado/group.xdc","vivado/group.tcl"]
     work = stage(group, sources)
     shutil.copyfile(work / "vivado/group.xdc", work / "group.xdc")
     run_tool(bin_dir,"vivado",["-mode","batch","-nolog","-nojournal","-source",
                                "vivado/group.tcl","-tclargs",top],work,"native.txt")
+    record(group,work)
+
+def record(group,work,label=None,note=None,source_commit=None):
+    top = "neon_" + group + "_group"
+    rtl = [p.relative_to(work).as_posix() for p in sorted((work / "rtl").glob("*.sv"))]
+    sources = rtl + ["vivado/group.xdc","vivado/group.tcl"]
+    label = label or group
     metrics = read_metrics(work)
     result = {"source":"Vivado 2019.1 out-of-context placement and routing", "part":"xcvu13p-flga2577-2-i",
               "top":top, "clock_ns":3.2, "new_dp_symbols_per_accepted_beat":8,
               "active_clock_region":"SLR3", "metrics":metrics,
               "inputs_sha256":{file:digest(work/file) for file in sources},
               "report_sha256":{file:digest(work/file) for file in ("timing.rpt","utilization.rpt","route.rpt","drc.rpt")}}
-    evidence = ROOT / "build" / group
+    if note:
+        result["collection_note"] = note
+    if source_commit:
+        result["source_commit"] = source_commit
+    evidence = ROOT / "build" / label
     evidence.mkdir(parents=True,exist_ok=True)
-    for file in ("native.txt","placement.txt","timing.rpt","utilization.rpt","route.rpt","drc.rpt"):
+    for file in ("native.txt","timing.rpt","utilization.rpt","route.rpt","drc.rpt"):
         shutil.copyfile(work/file,evidence/file)
     (evidence/"work.txt").write_text(str(work),encoding="utf-8")
-    dest = ROOT / "results" / (group + "-ooc.json")
+    dest = ROOT / "results" / (label + "-ooc.json")
     dest.parent.mkdir(exist_ok=True)
     tmp = dest.with_suffix(".json.tmp")
     tmp.write_text(json.dumps(result,indent=2)+"\n",encoding="utf-8")

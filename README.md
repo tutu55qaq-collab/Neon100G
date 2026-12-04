@@ -23,18 +23,23 @@ Vivado 2019.1 XSim 已对 4 组复系数、流式突发及有效间隔进行逐�
 
 软件积码候选把 17 个整数码字恰好装入 7 帧，每帧交付 3,524 字节，理论净率 104.285038 Gb/s。三档短 AWGN 用例实得前置硬判 BER 1.2828%、1.5262% 和 1.6273%，分别交付 7/7、5/7 和 3/7 帧。[整数帧预算](results/tpc-software.json) · [软码对照](results/tpc-awgn.json)
 
+另一路回归从合成的均衡后 I/Q 开始，实际采集 XSim 四位 LLR 解映射器的输出，再交给软件积码译码。228,480 个软判值和独立参考逐位吻合。按 LLR 符号硬判有 3,374 位错，译码后七帧的 CRC、帧号和全部 197,344 个应用位均正确。[XSim 捕获与软件译码实绩](results/llr-xsim-tpc.json)
+
 ## 运行
 
 从仓库根目录执行。Python 模型和向量生成使用标准库。Vivado 默认安装路径为 `C:/Xilinx/Vivado/2019.1/bin`，可通过 `--bin` 指定工具目录。原生工具在单独的临时工程中运行，日志和向量保存在 `build/`。
 
 ```powershell
 python tools/regression.py
-python tools/ooc.py td7 fde32
 python tools/check_tpc.py
 python tools/tpc_channel.py
+python tools/soft_link.py
+python tools/check_mapping.py
+python tools/ooc.py td7 fde32
+python tools/routed_checks.py td7 fde32
 python tools/probe_jtag.py
 ```
 
-前两条分别运行 XSim 回归和同器件、同区域、同周期的独立布局布线。最后一条使用专属本地硬件服务器枚举 JTAG，结束时关闭该服务器。实际整板接收机、每秒净吞吐和光学灵敏度须分别取得相应证据。
+`soft_link.py` 把原生 XSim 导出的逐拍软判值送入软件译码器。`check_mapping.py` 核对单个复乘器的 DSP48E2 数量。`ooc.py` 对两种计算组在相同 SLR 和周期下独立布局布线，随后 `routed_checks.py` 打开各自的已布线检查点，另查寄存器间的建立与保持时间。最后一条使用专属本地硬件服务器枚举 JTAG，结束时关闭该服务器。
 
 [开发目标与验证安排](docs/开发目标与验证安排.md) · [已记录的结果](results/)

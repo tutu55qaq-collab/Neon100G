@@ -22,7 +22,7 @@
   },
   "inputs_sha256": {
     "rtl/block_window.sv": "48c2e601bdcb8999a649ac61e84c9cae58712eb596825a25073305dcb3f95519",
-    "rtl/complex_mul.sv": "d38a3ff4d339e67d21b37d43324ace5957f368e740aad833d0874a77c1df2e3f",
+    "rtl/complex_mul.sv": "be430e0c3b5d929a96d0a510d1fcc8c0b2c61f50852a36e1c60f7bcad6133b68",
     "rtl/fde32_group.sv": "4c704c3cdcf76a856b4453874cc46185bbefc737201d4cbe621b07e6d6653f55",
     "rtl/fft.sv": "1b855e9b97f0c346dbece69e298acc1ab193497f42134e897f2d4a3e38d9058a",
     "rtl/output_quantizer.sv": "b8e8f5618507478014557cec2b88b6d72ab7a4026b5e5ca1a431a1568dd32f82",

@@ -1,0 +1,57 @@
+"""Check register-to-register paths independently of the placement of any OOC top port."""
+import argparse
+import json
+from pathlib import Path
+import shutil
+import xml.etree.ElementTree as ET
+from zipfile import ZipFile
+from common import DEFAULT_BIN, ROOT, digest, run_tool
+
+def check(group,bin_dir):
+    evidence=ROOT/"build"/group
+    work=Path((evidence/"work.txt").read_text(encoding="utf8"))
+    dest=ROOT/"results"/(group+"-ooc.json")
+    data=json.loads(dest.read_text(encoding="utf8"))
+    if any(digest(work/name)!=expected for name,expected in data["inputs_sha256"].items()):
+        raise ValueError("Staged implementation source changed")
+    for name,expected in data["report_sha256"].items():
+        if digest(work/name)!=expected:
+            raise ValueError(f"Original report changed: {name}")
+    script="vivado/internal_paths.tcl"
+    shutil.copyfile(ROOT/script,work/"internal_paths.tcl")
+    run_tool(bin_dir,"vivado",["-mode","batch","-nolog","-nojournal","-source","internal_paths.tcl"],
+             work,"internal-audit.txt")
+    publish_paths(work,evidence,dest,data)
+
+def publish_paths(work,evidence,dest,data):
+    with ZipFile(work/"group_routed.dcp") as dcp:
+        manifest=ET.fromstring(dcp.read("dcp.xml"))
+    metadata={e.tag:e.get("Name") for e in manifest if e.tag in ("Top","Part","OutOfContext","PRODUCT")}
+    if (metadata["Top"]!=data["top"] or metadata["Part"]!=data["part"]
+            or metadata["OutOfContext"]!="1" or "2019.1" not in metadata["PRODUCT"]):
+        raise ValueError("Unexpected native checkpoint manifest")
+    fields=dict(line.split(" ",1) for line in (work/"internal-paths.txt").read_text().splitlines())
+    fields["opened_design_name"]=fields.pop("design")
+    if float(fields.pop("clock_period_ns"))!=data["clock_ns"]:
+        raise ValueError("Routed checkpoint clock mismatch")
+    for name in ("setup_slack_ns","hold_slack_ns"):
+        fields[name]=float(fields[name])
+    native_log=(work/"native.txt").read_text(errors="replace")
+    fields["ooc_port_location_warning"]="[Route 35-198]" in native_log
+    data["register_paths"]=fields
+    data["routed_checkpoint_sha256"]=digest(work/"group_routed.dcp")
+    data["audit_script_sha256"]=digest(work/"internal_paths.tcl")
+    data["audit_report_sha256"]=digest(work/"internal-paths.txt")
+    shutil.copyfile(work/"internal-paths.txt",evidence/"internal-paths.txt")
+    tmp=dest.with_suffix(".json.tmp")
+    tmp.write_bytes((json.dumps(data,indent=2)+"\n").encode("utf8"))
+    tmp.replace(dest)
+    print(data["top"],fields,flush=True)
+
+if __name__=="__main__":
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("groups",nargs="+",choices=("td7","fde32","td7-inferred"))
+    parser.add_argument("--bin",type=Path,default=DEFAULT_BIN)
+    args=parser.parse_args()
+    for group in args.groups:
+        check(group,args.bin)

@@ -1,0 +1,28 @@
+{
+  "source": "Vivado 2019.1 XSim LLR demapper followed by a software product-code decoder",
+  "input": "equalized Gray QPSK I/Q counts, synthetic AWGN; no ADC, timing or carrier loop",
+  "input_seed": 20903,
+  "target_uncoded_ber": 0.013,
+  "gain_q12": [
+    25,
+    18
+  ],
+  "native_valid_beats": 7144,
+  "directed_edge_beats": 4,
+  "native_soft_bits": 228480,
+  "bit_exact_llr_mismatches": 0,
+  "hard_errors_from_llr_sign": 3374,
+  "failed_product_words": 0,
+  "crc_failed_frames": 0,
+  "sequence_mismatch_frames": 0,
+  "compared_application_bits": 197344,
+  "application_errors": 0,
+  "capture_sha256": "9949abe1b22c3b069b5827b06e50ae2ecee991ee0ae9ff9f06520d6c12aeaf23",
+  "inputs_sha256": {
+    "rtl/llr_demap.sv": "2cc3a7c95b7104685c286154aa248a147b557a887b666222fab448c04e2b856d",
+    "sim/tb_llr.sv": "5ab1fe65de85e5306cffd4e69b85e22c789774377b6ef707247318bd155d05c0",
+    "neon100g/tpc.py": "28ba9aaa9350040b7b97cd521243c345e97f34b2fecdbf7acd801364c3889a11",
+    "tools/soft_link.py": "f1f5face1e1a3df7c5941d114f63dade9265b904dca5101bc8bf89767fb86f6c",
+    "sim/vectors.py": "919a056200d7dcba04de448c5a17d1b855e64ec1f3edc0c06674198967bbd88b"
+  }
+}

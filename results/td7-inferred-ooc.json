@@ -1,0 +1,83 @@
+{
+  "source": "Vivado 2019.1 out-of-context placement and routing",
+  "part": "xcvu13p-flga2577-2-i",
+  "top": "neon_td7_group",
+  "clock_ns": 3.2,
+  "new_dp_symbols_per_accepted_beat": 8,
+  "active_clock_region": "SLR3",
+  "metrics": {
+    "wns_ns": 0.059,
+    "tns_ns": 0.0,
+    "setup_fail": 0,
+    "setup_endpoints": 209713,
+    "whs_ns": -0.08,
+    "ths_ns": -28.828,
+    "hold_fail": 625,
+    "hold_endpoints": 209713,
+    "wpws_ns": 1.325,
+    "tpws_ns": 0.0,
+    "pulse_fail": 0,
+    "pulse_endpoints": 21794,
+    "lut": 14273,
+    "ff": 19554,
+    "dsp": 1344,
+    "bram36_equivalent": 0.0,
+    "uram": 0,
+    "routable_nets": 70756,
+    "routed_nets": 70756,
+    "route_errors": 0,
+    "physical_counts_slr0_to_slr3": {
+      "lut": [
+        0,
+        0,
+        0,
+        14273
+      ],
+      "ff": [
+        0,
+        0,
+        0,
+        19554
+      ],
+      "dsp": [
+        0,
+        0,
+        0,
+        1344
+      ]
+    },
+    "dsp_slr": "SLR3"
+  },
+  "inputs_sha256": {
+    "rtl/block_window.sv": "48c2e601bdcb8999a649ac61e84c9cae58712eb596825a25073305dcb3f95519",
+    "rtl/complex_mul.sv": "d38a3ff4d339e67d21b37d43324ace5957f368e740aad833d0874a77c1df2e3f",
+    "rtl/fde32_group.sv": "4c704c3cdcf76a856b4453874cc46185bbefc737201d4cbe621b07e6d6653f55",
+    "rtl/fft.sv": "1b855e9b97f0c346dbece69e298acc1ab193497f42134e897f2d4a3e38d9058a",
+    "rtl/output_quantizer.sv": "b8e8f5618507478014557cec2b88b6d72ab7a4026b5e5ca1a431a1568dd32f82",
+    "rtl/sample_quota.sv": "4f2e7ffc3403b58bd296ff9dceb0857f27b0391d058914cc8bcd4d8c81799d63",
+    "rtl/td7_group.sv": "2ce2857972e4eb3950961a80404b09caf21465bda3a2ccda95135fedde9beb24",
+    "vivado/group.xdc": "df8cad0fb6e62fa196aa4d45305f7dd91bb1a168f73d0f5fe20f74e008a89d47",
+    "vivado/group.tcl": "aed0cc041ee48d2a17f1450e59f3d966f4d3695b80c3b532bed113685dd5b2c6"
+  },
+  "report_sha256": {
+    "timing.rpt": "77447a52f18b97051f68cd6ea69f861f21888b1b7364882ff194f0693466a945",
+    "utilization.rpt": "f4a38d98528e14f3b6b410530a240aa2b21e543cb83ddcda5ba32a78db6f3841",
+    "route.rpt": "7a0ecbc5101609d7d6dda1cfbba47d858425e595aa04aeae2f6b353f24569a87",
+    "drc.rpt": "a4dd5d95a24892361e55786365e09a4bfa89352a2bc529122f3f2a2e4ea311e0"
+  },
+  "collection_note": "All routed reports and the checkpoint were written. A subsequent Tcl query for SLRs from cells failed; physical counts here are from the native per-SLR utilization table.",
+  "source_commit": "a3e314629131654ce31b287ef99ef48e4dfc4a62",
+  "register_paths": {
+    "setup_slack_ns": 0.059,
+    "setup_from": "gather/component[0].history_reg[173]/C",
+    "setup_to": "output_polarization[0].output_symbol[1].input_polarization[0].coefficient[4].multiply/sum_product_reg/DSP_PREADD_DATA_INST/DIN[5]",
+    "hold_slack_ns": 0.039,
+    "hold_from": "output_polarization[0].output_symbol[0].input_polarization[0].coefficient[0].multiply/sum_product_reg/DSP_PREADD_DATA_INST/CLK",
+    "hold_to": "output_polarization[0].output_symbol[0].input_polarization[0].coefficient[0].multiply/sum_product_reg/DSP_PREADD_DATA_INST/AD[0]",
+    "opened_design_name": "checkpoint_group_routed",
+    "ooc_port_location_warning": true
+  },
+  "routed_checkpoint_sha256": "7dd317e3f1ee6a6ce97c7dea274950e24616dda7118bba364dd3b88a53abd353",
+  "audit_script_sha256": "cce341f9ad421a0ca59f8b270917cbd39944eadab863ee6b9749ebb82a004014",
+  "audit_report_sha256": "3e868870e53da2746b4033cc13940cc12f104db08f33ba6b2812061acb2ce64a"
+}

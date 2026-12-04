@@ -9,6 +9,9 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_BIN = Path(os.environ.get("VIVADO_BIN", "C:/Xilinx/Vivado/2019.1/bin"))
 
+GROUP_RTL = ["rtl/"+name+".sv" for name in ("block_window","complex_mul","fde32_group","fft",
+                                             "output_quantizer","sample_quota","td7_group")]
+
 def digest(path):
     with path.open("rb") as stream:
         return hashlib.file_digest(stream, "sha256").hexdigest()

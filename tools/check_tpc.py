@@ -58,12 +58,17 @@ def main():
     altered[8]^=1
     assert not tpc.frame_valid(altered)
     budget=Fraction(3125,100)*tpc.PAYLOAD*8/8448
+    clocks_per_word=Fraction(tpc.FRAMES*8448,100*tpc.CODEWORDS)
+    component_words=(tpc.COLUMNS.n+tpc.ROWS.n)*4
     report={"source":"software, shortened extended-Hamming product-code candidate",
             "row_n_k":[120,112],"column_n_k":[112,104],"code_n_k":[tpc.N,tpc.K],
             "rate":str(Fraction(tpc.K,tpc.N)),"overhead_vs_information":str(Fraction(tpc.N-tpc.K,tpc.K)),
             "frames":tpc.FRAMES,"frame_symbols":8448,"training_pilot_symbols_reserved":288,
             "coded_bytes_per_frame":4080,"product_words":len(blocks),
             "encoded_bytes":len(encoded),"application_bytes_per_frame":tpc.PAYLOAD,
+            "steady_clocks_per_product_word":float(clocks_per_word),
+            "component_decodes_per_word_at_four_iterations":component_words,
+            "steady_component_decodes_per_clock_at_four_iterations":float(component_words/clocks_per_word),
             "net_gbps_from_integer_budget":float(budget),"compared_application_bits":len(frames)*tpc.PAYLOAD*8,
             "input_hard_errors":before,"output_application_errors":0,"crc_failures":0,
             "crc_negative_control_detected":True,"row_column_iterations":iterations,

@@ -22,7 +22,7 @@
     "rtl/llr_demap.sv": "2cc3a7c95b7104685c286154aa248a147b557a887b666222fab448c04e2b856d",
     "sim/tb_llr.sv": "5ab1fe65de85e5306cffd4e69b85e22c789774377b6ef707247318bd155d05c0",
     "neon100g/tpc.py": "28ba9aaa9350040b7b97cd521243c345e97f34b2fecdbf7acd801364c3889a11",
-    "tools/soft_link.py": "f1f5face1e1a3df7c5941d114f63dade9265b904dca5101bc8bf89767fb86f6c",
+    "tools/soft_link.py": "89212d9261ad96d3f084c7612a937a5a13c9c45d52c798cc87f82c098919668b",
     "sim/vectors.py": "919a056200d7dcba04de448c5a17d1b855e64ec1f3edc0c06674198967bbd88b"
   }
 }

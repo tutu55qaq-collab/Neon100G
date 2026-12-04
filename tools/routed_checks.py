@@ -5,21 +5,21 @@ from pathlib import Path
 import shutil
 import xml.etree.ElementTree as ET
 from zipfile import ZipFile
-from common import DEFAULT_BIN, ROOT, digest, run_tool
+from common import DEFAULT_BIN, ROOT, digest, run_tool, stage
 
 def check(group,bin_dir):
     evidence=ROOT/"build"/group
-    work=Path((evidence/"work.txt").read_text(encoding="utf8"))
     dest=ROOT/"results"/(group+"-ooc.json")
     data=json.loads(dest.read_text(encoding="utf8"))
-    if any(digest(work/name)!=expected for name,expected in data["inputs_sha256"].items()):
-        raise ValueError("Staged implementation source changed")
-    for name,expected in data["report_sha256"].items():
-        if digest(work/name)!=expected:
-            raise ValueError(f"Original report changed: {name}")
+    files = {**data["inputs_sha256"], **data["report_sha256"],
+             "group_routed.dcp": data["routed_checkpoint_sha256"]}
+    for name, expected in files.items():
+        if digest(evidence/name) != expected:
+            raise ValueError(f"Stored implementation evidence changed: {name}")
     script="vivado/internal_paths.tcl"
-    shutil.copyfile(ROOT/script,work/"internal_paths.tcl")
-    run_tool(bin_dir,"vivado",["-mode","batch","-nolog","-nojournal","-source","internal_paths.tcl"],
+    work = stage(group+"-audit", [script])
+    shutil.copyfile(evidence/"group_routed.dcp",work/"group_routed.dcp")
+    run_tool(bin_dir,"vivado",["-mode","batch","-nolog","-nojournal","-source",script],
              work,"internal-audit.txt")
     publish_paths(work,evidence,dest,data)
 
@@ -36,12 +36,13 @@ def publish_paths(work,evidence,dest,data):
         raise ValueError("Routed checkpoint clock mismatch")
     for name in ("setup_slack_ns","hold_slack_ns"):
         fields[name]=float(fields[name])
-    native_log=(work/"native.txt").read_text(errors="replace")
+    native_log=(evidence/"native.txt").read_text(errors="replace")
     fields["ooc_port_location_warning"]="[Route 35-198]" in native_log
     data["register_paths"]=fields
     data["routed_checkpoint_sha256"]=digest(work/"group_routed.dcp")
-    data["audit_script_sha256"]=digest(work/"internal_paths.tcl")
+    data["audit_script_sha256"]=digest(work/"vivado/internal_paths.tcl")
     data["audit_report_sha256"]=digest(work/"internal-paths.txt")
+    shutil.copyfile(work/"internal-audit.txt",evidence/"internal-audit.txt")
     shutil.copyfile(work/"internal-paths.txt",evidence/"internal-paths.txt")
     tmp=dest.with_suffix(".json.tmp")
     tmp.write_bytes((json.dumps(data,indent=2)+"\n").encode("utf8"))

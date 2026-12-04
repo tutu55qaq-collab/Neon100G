@@ -44,6 +44,21 @@ def read_metrics(work):
         regions[key] = values
     metrics["physical_counts_slr0_to_slr3"] = regions
     metrics["dsp_slr"] = "SLR3"
+    drc = (work / "drc.rpt").read_text(errors="replace")
+    total = re.search(r"Violations found:\s*([\d,]+)", drc)
+    rules = re.findall(r"^\|\s*([A-Z][\w-]*-\d+)\s*\|\s*([^|]+?)\s*\|[^|]+\|\s*([\d,]+)\s*\|", drc, re.M)
+    violations = {rule: {"severity": severity, "count": int(count.replace(",", ""))}
+                  for rule, severity, count in rules}
+    if total:
+        count = int(total[1].replace(",", ""))
+    elif re.search(r"No (?:DRC )?violations (?:were )?found", drc, re.I):
+        count = 0
+    else:
+        raise ValueError("Missing DRC summary")
+    if sum(rule["count"] for rule in violations.values()) != count:
+        raise ValueError("DRC rules do not account for the reported total")
+    metrics["drc_violations"] = count
+    metrics["drc_by_rule"] = violations
     return metrics
 
 def build(group, bin_dir):
@@ -73,8 +88,10 @@ def record(group,work,label=None,note=None,source_commit=None):
         result["source_commit"] = source_commit
     evidence = ROOT / "build" / label
     evidence.mkdir(parents=True,exist_ok=True)
-    for file in ("native.txt","timing.rpt","utilization.rpt","route.rpt","drc.rpt"):
+    for file in [*sources, *result["report_sha256"], "native.txt", "group_routed.dcp"]:
+        (evidence/file).parent.mkdir(parents=True,exist_ok=True)
         shutil.copyfile(work/file,evidence/file)
+    result["routed_checkpoint_sha256"] = digest(evidence/"group_routed.dcp")
     (evidence/"work.txt").write_text(str(work),encoding="utf-8")
     dest = ROOT / "results" / (label + "-ooc.json")
     dest.parent.mkdir(exist_ok=True)

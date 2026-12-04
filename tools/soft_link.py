@@ -4,6 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 from random import Random
+import shutil
 from statistics import NormalDist
 import sys
 from common import DEFAULT_BIN, ROOT, digest, run_tool, stage
@@ -61,6 +62,8 @@ def main(bin_dir):
             actual.append(nibble-16 if nibble>=8 else nibble)
     blocks=[tpc.decode_block(actual[i:i+tpc.N]) for i in range(0,len(actual),tpc.N)]
     out=tpc.split_records(blocks)
+    if len(blocks)!=tpc.CODEWORDS or len(out)!=len(frames) or any(len(a)!=len(b) for a,b in zip(out,frames)):
+        raise ValueError("Decoded codeword, frame, or payload length mismatch")
     app_errors=sum((u^v).bit_count() for a,b in zip(out,frames) for u,v in zip(a[8:-4],b[8:-4]))
     record={"source":"Vivado 2019.1 XSim LLR demapper followed by a software product-code decoder",
             "input":"equalized Gray QPSK I/Q counts, synthetic AWGN; no ADC, timing or carrier loop",
@@ -73,6 +76,15 @@ def main(bin_dir):
             "compared_application_bits":len(frames)*tpc.PAYLOAD*8,"application_errors":app_errors,
             "capture_sha256":hashlib.sha256(("".join(s+"\n" for s in capture)).encode("ascii")).hexdigest(),
             "inputs_sha256":{f:digest(ROOT/f) for f in files+["neon100g/tpc.py","tools/soft_link.py","sim/vectors.py"]}}
+    for key in ("failed_product_words","crc_failed_frames","sequence_mismatch_frames","application_errors"):
+        if record[key]:
+            raise ValueError(f"Seeded LLR link regression failed: {key}={record[key]}")
+    if not record["hard_errors_from_llr_sign"]:
+        raise ValueError("Seeded waveform did not exercise error correction")
+    evidence = ROOT/"build/soft-link"
+    evidence.mkdir(parents=True,exist_ok=True)
+    for name in ("compile.txt","elaborate.txt","simulation.txt","llr-vectors.txt","llr-capture.txt"):
+        shutil.copyfile(work/name,evidence/name)
     dest=ROOT/"results/llr-xsim-tpc.json"
     dest.parent.mkdir(exist_ok=True)
     dest.write_bytes((json.dumps(record,indent=2)+"\n").encode("utf8"))

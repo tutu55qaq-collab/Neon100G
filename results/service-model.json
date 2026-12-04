@@ -9,14 +9,41 @@
     534,
     1000
   ],
-  "stop64_run576_1000": {
-    "input_samples_per_adc": 81920000,
-    "consumed_samples_per_adc": 81919994,
+  "stop64_run534_binary_quota": {
+    "input_samples_per_adc": 76544,
+    "consumed_samples_per_adc": 76538,
     "dropped_raw_beats": 0,
     "ending_samples_per_adc": 6,
-    "peak_samples_per_adc": 8203,
+    "peak_samples_per_adc": 8192,
     "fast_cursor_states": 25,
-    "symbols_processed": 63999996
+    "symbols_processed": 59796
+  },
+  "stop64_run534_with_tail": {
+    "input_samples_per_adc": 76544,
+    "consumed_samples_per_adc": 76544,
+    "dropped_raw_beats": 0,
+    "ending_samples_per_adc": 0,
+    "peak_samples_per_adc": 8192,
+    "fast_cursor_states": 25,
+    "symbols_processed": 59800
+  },
+  "stop120_run1000_with_tail": {
+    "input_samples_per_adc": 143360,
+    "consumed_samples_per_adc": 143360,
+    "dropped_raw_beats": 0,
+    "ending_samples_per_adc": 0,
+    "peak_samples_per_adc": 15360,
+    "fast_cursor_states": 25,
+    "symbols_processed": 112000
+  },
+  "stop64_run576_1000": {
+    "input_samples_per_adc": 81920000,
+    "consumed_samples_per_adc": 81920000,
+    "dropped_raw_beats": 0,
+    "ending_samples_per_adc": 0,
+    "peak_samples_per_adc": 8192,
+    "fast_cursor_states": 25,
+    "symbols_processed": 64000000
   },
   "overload_stop64_run256_1000": {
     "input_samples_per_adc": 40960000,

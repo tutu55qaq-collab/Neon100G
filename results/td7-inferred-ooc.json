@@ -46,7 +46,18 @@
         1344
       ]
     },
-    "dsp_slr": "SLR3"
+    "dsp_slr": "SLR3",
+    "drc_violations": 449,
+    "drc_by_rule": {
+      "DPIP-2": {
+        "severity": "Warning",
+        "count": 448
+      },
+      "RTSTAT-10": {
+        "severity": "Warning",
+        "count": 1
+      }
+    }
   },
   "inputs_sha256": {
     "rtl/block_window.sv": "48c2e601bdcb8999a649ac61e84c9cae58712eb596825a25073305dcb3f95519",
@@ -67,6 +78,7 @@
   },
   "collection_note": "All routed reports and the checkpoint were written. A subsequent Tcl query for SLRs from cells failed; physical counts here are from the native per-SLR utilization table.",
   "source_commit": "a3e314629131654ce31b287ef99ef48e4dfc4a62",
+  "routed_checkpoint_sha256": "7dd317e3f1ee6a6ce97c7dea274950e24616dda7118bba364dd3b88a53abd353",
   "register_paths": {
     "setup_slack_ns": 0.059,
     "setup_from": "gather/component[0].history_reg[173]/C",
@@ -77,7 +89,6 @@
     "opened_design_name": "checkpoint_group_routed",
     "ooc_port_location_warning": true
   },
-  "routed_checkpoint_sha256": "7dd317e3f1ee6a6ce97c7dea274950e24616dda7118bba364dd3b88a53abd353",
   "audit_script_sha256": "cce341f9ad421a0ca59f8b270917cbd39944eadab863ee6b9749ebb82a004014",
   "audit_report_sha256": "3e868870e53da2746b4033cc13940cc12f104db08f33ba6b2812061acb2ce64a"
 }

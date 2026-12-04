@@ -1,0 +1,54 @@
+{
+  "source": "software, shortened extended-Hamming product-code candidate",
+  "row_n_k": [
+    120,
+    112
+  ],
+  "column_n_k": [
+    112,
+    104
+  ],
+  "code_n_k": [
+    13440,
+    11648
+  ],
+  "rate": "13/15",
+  "overhead_vs_information": "2/13",
+  "frames": 7,
+  "frame_symbols": 8448,
+  "training_pilot_symbols_reserved": 288,
+  "coded_bytes_per_frame": 4080,
+  "product_words": 17,
+  "encoded_bytes": 28560,
+  "application_bytes_per_frame": 3524,
+  "net_gbps_from_integer_budget": 104.28503787878788,
+  "compared_application_bits": 197344,
+  "input_hard_errors": 26,
+  "output_application_errors": 0,
+  "crc_failures": 0,
+  "crc_negative_control_detected": true,
+  "row_column_iterations": [
+    0,
+    1,
+    1,
+    0,
+    1,
+    1,
+    0,
+    1,
+    1,
+    0,
+    1,
+    1,
+    0,
+    1,
+    1,
+    0,
+    1
+  ],
+  "encoded_stream_sha256": "dbb25857114892bb0988d5e9c818a6477d6525cd677124ce124942733eb69e45",
+  "inputs_sha256": {
+    "neon100g/tpc.py": "28ba9aaa9350040b7b97cd521243c345e97f34b2fecdbf7acd801364c3889a11",
+    "tools/check_tpc.py": "89ec5bb73a66c64304c51248019fa9d527143b6b38dbc1cfb192e140c6d5f0b5"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "source": "Native Vivado 2019.1 XSim with independent software result at each valid output",
+  "candidates": 64,
+  "components": 768,
+  "checked_hard_bits": 196608,
+  "checked_extrinsic_llrs": 196608,
+  "checked_hard_validity": 0,
+  "consecutive": 53,
+  "inputs_sha256": {
+    "rtl/bch256_locator.sv": "fa4802edfa3b058a4b0ebc37449e235dd9c3fa9db0ebc3698d149f2e7f469694",
+    "rtl/bch256_chase_pair.sv": "91adc79688cc3992282df36c9fa4a064b45f7291d80e38675ea6727d71e41910",
+    "rtl/bch256_log.mem": "2e1f6f73361fc6bd03a1ba421460157670874194ba5b6db1e08b057d087ae4ac",
+    "rtl/bch256_roots.mem": "cef3a9e2be41b4e4e3dc648664d39bccd19e79fa2e81a86181c5b661d76588b8",
+    "rtl/bch256_single.mem": "532737833d9914b096ae877ae1e44861d9c8cb3235128a62b1e66b5861fcc0b4",
+    "rtl/bch256_math.svh": "a2dc9272af7d9b2dbd7be4746497156320562ee34b674ea70d6660c9d3baceb8",
+    "rtl/bch256_softvote.svh": "c0eec7c17ed5e67ae3b36f764e991cfa40515b3d27a32670031084dfb66a3fdd",
+    "rtl/spatial_chase.sv": "8ac775c4923f2bf3eb4cf1476694575bd3f46217ee4d45c166f5622246dab618",
+    "rtl/weak_tournament.sv": "d21b842c70d193800fc32804af3570e27866e686f1cbef342bd67b04128021e2",
+    "rtl/top4_component.sv": "c3b2c7968a43e3e90725624dfb41f472527e30374007801c72d4a9fe8e83b923",
+    "rtl/tpc_hard_component.sv": "799ccfa6eafdc92608f3b3129ca4f7b1cbaf53ae386430aa54742105af4c6a9e",
+    "sim/tb_top4_component.sv": "49496c67462d16ac1e5aec827a31b87c5a59c0962e302fb16ec95875cacf322a",
+    "tools/wp2_top4_vectors.cpp": "0c7d7e4d34dc1009116701d411644c3b0fa1e7fbb2dbc1d02f7e7f266910e532",
+    "neon100g/fec/bch.hpp": "08894c54fb1055384f450163c9c9f9627a63b3ccf39201c333a6b188d4fa0a60",
+    "neon100g/fec/product.hpp": "85a938eb2be7ffe2a5676097e84e98be5570fad713f26f30b5a2e653e0414d49",
+    "neon100g/fec/top4.hpp": "4207936da217c3cb44fd488bebba086e7fe8fa1a0ab79d9a3597e4b0f0550b9b",
+    "neon100g/fec/syndrome_span.hpp": "5b12a76112d3ccf26b5a893575f6b7a3d56d6753ca845039a3382b26b53e7fb5",
+    "tools/wp2_top4_xsim.py": "13f7e7f93a0c7a71ff814d379d0ccc14d79a3d99dacae25b7b45625e6ff9320d"
+  },
+  "evidence_sha256": {
+    "components.txt": "beb9b48887eccf6cf01c91cfb90ac8bff83ece2220907ef90ce7393e580f9378",
+    "compile.txt": "95d732aa78494bbf945e1252c86642c3cfb0f3b295719b2aa00f2800a26c87fb",
+    "elab.txt": "fd3457e77d4716c0c81eb5a9e6fffe9360fe8f8ab3f92135d2e91c1c5a1ecd06",
+    "sim.txt": "31c1c02cfd7fe9c0b62c635fa04d556d6e8b788e080da275e213c36692b4192f"
+  }
+}

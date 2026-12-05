@@ -9,9 +9,9 @@ from statistics import NormalDist
 import subprocess
 from common import ROOT, digest, stage
 
-def build():
+def build(extra_sources=(),driver="tools/wp2_fec.cpp"):
     sources=["tools/wp2_fec.cpp","neon100g/fec/bch.hpp","neon100g/fec/product.hpp","neon100g/fec/qc_ldpc.hpp",
-             "neon100g/fec/syndrome_span.hpp"]
+             "neon100g/fec/syndrome_span.hpp",*extra_sources]
     work=stage("wp2-codes",sources)
     compiler=os.environ.get("CXX") or shutil.which("g++") or shutil.which("clang++")
     if compiler is None:
@@ -19,7 +19,7 @@ def build():
     env=os.environ.copy()
     env["PATH"]=str(Path(compiler).parent)+os.pathsep+env["PATH"]
     exe=work/("codes.exe" if os.name=="nt" else "codes")
-    subprocess.run([compiler,"-O3","-std=c++14",sources[0],"-o",str(exe)],cwd=work,env=env,check=True)
+    subprocess.run([compiler,"-O3","-std=c++14",driver,"-o",str(exe)],cwd=work,env=env,check=True)
     return sources,work,env,exe
 
 def operating_point(work,env,exe,target,seed,refined):

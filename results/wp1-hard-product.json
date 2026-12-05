@@ -1,0 +1,34 @@
+{
+  "source": "Vivado 2019.1 XSim UNISIM and OOC synthesis",
+  "products_compared": 8192,
+  "latency": 5,
+  "dsp48e2": 3,
+  "lut": 0,
+  "ff": 48,
+  "amultsel_ad_mreg_preg": [
+    [
+      "AD",
+      "1",
+      "1",
+      "1"
+    ],
+    [
+      "AD",
+      "1",
+      "1",
+      "1"
+    ],
+    [
+      "AD",
+      "1",
+      "1",
+      "1"
+    ]
+  ],
+  "inputs_sha256": {
+    "rtl/dsp_complex.sv": "98ae804ce0d1bc9fd28475f3a01777cf09cf035229aa6f77f6303eeddd8b625d",
+    "sim/tb_dsp_cmul.sv": "da4e948e4620a3fcbde41ba8de7b58f4268d41f629ad40d7378b50f70ebde275",
+    "vivado/hard_product.tcl": "d0eca9d0845affe95cd00a97eef7a37d798f99056ef90f0faad6a2c211238f0c"
+  },
+  "utilization_sha256": "6284e7e149cc5265f839c14d4004b39a9f487662119940e455abc90fbbdc00da"
+}

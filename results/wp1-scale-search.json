@@ -1,0 +1,3039 @@
+{
+  "source": "software fixed-point sweep, same corpus and output LSB as independent direct convolution",
+  "width": 12,
+  "architecture": "radix4x8/4x4 with saturating nearest-even narrowing at six boundaries",
+  "schedules": 252,
+  "passing": [],
+  "failure_witnesses": [
+    {
+      "shifts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        5
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 1821
+    },
+    {
+      "shifts": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        4
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 1593
+    },
+    {
+      "shifts": [
+        0,
+        0,
+        0,
+        0,
+        2,
+        3
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 1171
+    },
+    {
+      "shifts": [
+        0,
+        0,
+        0,
+        0,
+        3,
+        2
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 1170
+    },
+    {
+      "shifts": [
+        0,
+        0,
+        0,
+        0,
+        4,
+        1
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 1170
+    },
+    {
+      "shifts": [
+        0,
+        0,
+        0,
+        0,
+        5,
+        0
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 1170
+    },
+    {
+      "shifts": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        4
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 1593
+    },
+    {
+      "shifts": [
+        0,
+        0,
+        0,
+        1,
+        1,
+        3
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 1171
+    },
+    {
+      "shifts": [
+        0,
+        0,
+        0,
+        1,
+        2,
+        2
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 450
+    },
+    {
+      "shifts": [
+        0,
+        0,
+        0,
+        1,
+        3,
+        1
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 450
+    },
+    {
+      "shifts": [
+        0,
+        0,
+        0,
+        1,
+        4,
+        0
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 450
+    },
+    {
+      "shifts": [
+        0,
+        0,
+        0,
+        2,
+        0,
+        3
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 1171
+    },
+    {
+      "shifts": [
+        0,
+        0,
+        0,
+        2,
+        1,
+        2
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 450
+    },
+    {
+      "shifts": [
+        0,
+        0,
+        0,
+        2,
+        2,
+        1
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 450
+    },
+    {
+      "shifts": [
+        0,
+        0,
+        0,
+        2,
+        3,
+        0
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 450
+    },
+    {
+      "shifts": [
+        0,
+        0,
+        0,
+        3,
+        0,
+        2
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 450
+    },
+    {
+      "shifts": [
+        0,
+        0,
+        0,
+        3,
+        1,
+        1
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 450
+    },
+    {
+      "shifts": [
+        0,
+        0,
+        0,
+        3,
+        2,
+        0
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 450
+    },
+    {
+      "shifts": [
+        0,
+        0,
+        0,
+        4,
+        0,
+        1
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 452
+    },
+    {
+      "shifts": [
+        0,
+        0,
+        0,
+        4,
+        1,
+        0
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 451
+    },
+    {
+      "shifts": [
+        0,
+        0,
+        0,
+        5,
+        0,
+        0
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 451
+    },
+    {
+      "shifts": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        4
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 1593
+    },
+    {
+      "shifts": [
+        0,
+        0,
+        1,
+        0,
+        1,
+        3
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 1171
+    },
+    {
+      "shifts": [
+        0,
+        0,
+        1,
+        0,
+        2,
+        2
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 450
+    },
+    {
+      "shifts": [
+        0,
+        0,
+        1,
+        0,
+        3,
+        1
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 450
+    },
+    {
+      "shifts": [
+        0,
+        0,
+        1,
+        0,
+        4,
+        0
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 450
+    },
+    {
+      "shifts": [
+        0,
+        0,
+        1,
+        1,
+        0,
+        3
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 1171
+    },
+    {
+      "shifts": [
+        0,
+        0,
+        1,
+        1,
+        1,
+        2
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 450
+    },
+    {
+      "shifts": [
+        0,
+        0,
+        1,
+        1,
+        2,
+        1
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 300
+    },
+    {
+      "shifts": [
+        0,
+        0,
+        1,
+        1,
+        3,
+        0
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 300
+    },
+    {
+      "shifts": [
+        0,
+        0,
+        1,
+        2,
+        0,
+        2
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 450
+    },
+    {
+      "shifts": [
+        0,
+        0,
+        1,
+        2,
+        1,
+        1
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 300
+    },
+    {
+      "shifts": [
+        0,
+        0,
+        1,
+        2,
+        2,
+        0
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 300
+    },
+    {
+      "shifts": [
+        0,
+        0,
+        1,
+        3,
+        0,
+        1
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 302
+    },
+    {
+      "shifts": [
+        0,
+        0,
+        1,
+        3,
+        1,
+        0
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 301
+    },
+    {
+      "shifts": [
+        0,
+        0,
+        1,
+        4,
+        0,
+        0
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 301
+    },
+    {
+      "shifts": [
+        0,
+        0,
+        2,
+        0,
+        0,
+        3
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 1171
+    },
+    {
+      "shifts": [
+        0,
+        0,
+        2,
+        0,
+        1,
+        2
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 450
+    },
+    {
+      "shifts": [
+        0,
+        0,
+        2,
+        0,
+        2,
+        1
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 300
+    },
+    {
+      "shifts": [
+        0,
+        0,
+        2,
+        0,
+        3,
+        0
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 300
+    },
+    {
+      "shifts": [
+        0,
+        0,
+        2,
+        1,
+        0,
+        2
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 450
+    },
+    {
+      "shifts": [
+        0,
+        0,
+        2,
+        1,
+        1,
+        1
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 300
+    },
+    {
+      "shifts": [
+        0,
+        0,
+        2,
+        1,
+        2,
+        0
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 300
+    },
+    {
+      "shifts": [
+        0,
+        0,
+        2,
+        2,
+        0,
+        1
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 302
+    },
+    {
+      "shifts": [
+        0,
+        0,
+        2,
+        2,
+        1,
+        0
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 301
+    },
+    {
+      "shifts": [
+        0,
+        0,
+        2,
+        3,
+        0,
+        0
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 301
+    },
+    {
+      "shifts": [
+        0,
+        0,
+        3,
+        0,
+        0,
+        2
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 452
+    },
+    {
+      "shifts": [
+        0,
+        0,
+        3,
+        0,
+        1,
+        1
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 302
+    },
+    {
+      "shifts": [
+        0,
+        0,
+        3,
+        0,
+        2,
+        0
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 301
+    },
+    {
+      "shifts": [
+        0,
+        0,
+        3,
+        1,
+        0,
+        1
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 302
+    },
+    {
+      "shifts": [
+        0,
+        0,
+        3,
+        1,
+        1,
+        0
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 301
+    },
+    {
+      "shifts": [
+        0,
+        0,
+        3,
+        2,
+        0,
+        0
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 301
+    },
+    {
+      "shifts": [
+        0,
+        0,
+        4,
+        0,
+        0,
+        1
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 302
+    },
+    {
+      "shifts": [
+        0,
+        0,
+        4,
+        0,
+        1,
+        0
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 301
+    },
+    {
+      "shifts": [
+        0,
+        0,
+        4,
+        1,
+        0,
+        0
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 301
+    },
+    {
+      "shifts": [
+        0,
+        0,
+        5,
+        0,
+        0,
+        0
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 306
+    },
+    {
+      "shifts": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        4
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 1593
+    },
+    {
+      "shifts": [
+        0,
+        1,
+        0,
+        0,
+        1,
+        3
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 1138
+    },
+    {
+      "shifts": [
+        0,
+        1,
+        0,
+        0,
+        2,
+        2
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 356
+    },
+    {
+      "shifts": [
+        0,
+        1,
+        0,
+        0,
+        3,
+        1
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 355
+    },
+    {
+      "shifts": [
+        0,
+        1,
+        0,
+        0,
+        4,
+        0
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 355
+    },
+    {
+      "shifts": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        3
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 1138
+    },
+    {
+      "shifts": [
+        0,
+        1,
+        0,
+        1,
+        1,
+        2
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 356
+    },
+    {
+      "shifts": [
+        0,
+        1,
+        0,
+        1,
+        2,
+        1
+      ],
+      "first_failing_block": 1,
+      "component_error_lsb": 142
+    },
+    {
+      "shifts": [
+        0,
+        1,
+        0,
+        1,
+        3,
+        0
+      ],
+      "first_failing_block": 1,
+      "component_error_lsb": 141
+    },
+    {
+      "shifts": [
+        0,
+        1,
+        0,
+        2,
+        0,
+        2
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 356
+    },
+    {
+      "shifts": [
+        0,
+        1,
+        0,
+        2,
+        1,
+        1
+      ],
+      "first_failing_block": 1,
+      "component_error_lsb": 142
+    },
+    {
+      "shifts": [
+        0,
+        1,
+        0,
+        2,
+        2,
+        0
+      ],
+      "first_failing_block": 1,
+      "component_error_lsb": 141
+    },
+    {
+      "shifts": [
+        0,
+        1,
+        0,
+        3,
+        0,
+        1
+      ],
+      "first_failing_block": 1,
+      "component_error_lsb": 142
+    },
+    {
+      "shifts": [
+        0,
+        1,
+        0,
+        3,
+        1,
+        0
+      ],
+      "first_failing_block": 1,
+      "component_error_lsb": 141
+    },
+    {
+      "shifts": [
+        0,
+        1,
+        0,
+        4,
+        0,
+        0
+      ],
+      "first_failing_block": 1,
+      "component_error_lsb": 142
+    },
+    {
+      "shifts": [
+        0,
+        1,
+        1,
+        0,
+        0,
+        3
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 1138
+    },
+    {
+      "shifts": [
+        0,
+        1,
+        1,
+        0,
+        1,
+        2
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 356
+    },
+    {
+      "shifts": [
+        0,
+        1,
+        1,
+        0,
+        2,
+        1
+      ],
+      "first_failing_block": 4,
+      "component_error_lsb": 65
+    },
+    {
+      "shifts": [
+        0,
+        1,
+        1,
+        0,
+        3,
+        0
+      ],
+      "first_failing_block": 4,
+      "component_error_lsb": 65
+    },
+    {
+      "shifts": [
+        0,
+        1,
+        1,
+        1,
+        0,
+        2
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 356
+    },
+    {
+      "shifts": [
+        0,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "first_failing_block": 5,
+      "component_error_lsb": 84
+    },
+    {
+      "shifts": [
+        0,
+        1,
+        1,
+        1,
+        2,
+        0
+      ],
+      "first_failing_block": 5,
+      "component_error_lsb": 84
+    },
+    {
+      "shifts": [
+        0,
+        1,
+        1,
+        2,
+        0,
+        1
+      ],
+      "first_failing_block": 5,
+      "component_error_lsb": 84
+    },
+    {
+      "shifts": [
+        0,
+        1,
+        1,
+        2,
+        1,
+        0
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 3
+    },
+    {
+      "shifts": [
+        0,
+        1,
+        1,
+        3,
+        0,
+        0
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 3
+    },
+    {
+      "shifts": [
+        0,
+        1,
+        2,
+        0,
+        0,
+        2
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 356
+    },
+    {
+      "shifts": [
+        0,
+        1,
+        2,
+        0,
+        1,
+        1
+      ],
+      "first_failing_block": 5,
+      "component_error_lsb": 84
+    },
+    {
+      "shifts": [
+        0,
+        1,
+        2,
+        0,
+        2,
+        0
+      ],
+      "first_failing_block": 5,
+      "component_error_lsb": 83
+    },
+    {
+      "shifts": [
+        0,
+        1,
+        2,
+        1,
+        0,
+        1
+      ],
+      "first_failing_block": 5,
+      "component_error_lsb": 84
+    },
+    {
+      "shifts": [
+        0,
+        1,
+        2,
+        1,
+        1,
+        0
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 3
+    },
+    {
+      "shifts": [
+        0,
+        1,
+        2,
+        2,
+        0,
+        0
+      ],
+      "first_failing_block": 1,
+      "component_error_lsb": 3
+    },
+    {
+      "shifts": [
+        0,
+        1,
+        3,
+        0,
+        0,
+        1
+      ],
+      "first_failing_block": 5,
+      "component_error_lsb": 84
+    },
+    {
+      "shifts": [
+        0,
+        1,
+        3,
+        0,
+        1,
+        0
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 3
+    },
+    {
+      "shifts": [
+        0,
+        1,
+        3,
+        1,
+        0,
+        0
+      ],
+      "first_failing_block": 1,
+      "component_error_lsb": 3
+    },
+    {
+      "shifts": [
+        0,
+        1,
+        4,
+        0,
+        0,
+        0
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 4
+    },
+    {
+      "shifts": [
+        0,
+        2,
+        0,
+        0,
+        0,
+        3
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 1138
+    },
+    {
+      "shifts": [
+        0,
+        2,
+        0,
+        0,
+        1,
+        2
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 356
+    },
+    {
+      "shifts": [
+        0,
+        2,
+        0,
+        0,
+        2,
+        1
+      ],
+      "first_failing_block": 4,
+      "component_error_lsb": 65
+    },
+    {
+      "shifts": [
+        0,
+        2,
+        0,
+        0,
+        3,
+        0
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 3
+    },
+    {
+      "shifts": [
+        0,
+        2,
+        0,
+        1,
+        0,
+        2
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 356
+    },
+    {
+      "shifts": [
+        0,
+        2,
+        0,
+        1,
+        1,
+        1
+      ],
+      "first_failing_block": 5,
+      "component_error_lsb": 84
+    },
+    {
+      "shifts": [
+        0,
+        2,
+        0,
+        1,
+        2,
+        0
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 3
+    },
+    {
+      "shifts": [
+        0,
+        2,
+        0,
+        2,
+        0,
+        1
+      ],
+      "first_failing_block": 5,
+      "component_error_lsb": 84
+    },
+    {
+      "shifts": [
+        0,
+        2,
+        0,
+        2,
+        1,
+        0
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 3
+    },
+    {
+      "shifts": [
+        0,
+        2,
+        0,
+        3,
+        0,
+        0
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 5
+    },
+    {
+      "shifts": [
+        0,
+        2,
+        1,
+        0,
+        0,
+        2
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 356
+    },
+    {
+      "shifts": [
+        0,
+        2,
+        1,
+        0,
+        1,
+        1
+      ],
+      "first_failing_block": 5,
+      "component_error_lsb": 84
+    },
+    {
+      "shifts": [
+        0,
+        2,
+        1,
+        0,
+        2,
+        0
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 3
+    },
+    {
+      "shifts": [
+        0,
+        2,
+        1,
+        1,
+        0,
+        1
+      ],
+      "first_failing_block": 4,
+      "component_error_lsb": 3
+    },
+    {
+      "shifts": [
+        0,
+        2,
+        1,
+        1,
+        1,
+        0
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 3
+    },
+    {
+      "shifts": [
+        0,
+        2,
+        1,
+        2,
+        0,
+        0
+      ],
+      "first_failing_block": 1,
+      "component_error_lsb": 3
+    },
+    {
+      "shifts": [
+        0,
+        2,
+        2,
+        0,
+        0,
+        1
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 3
+    },
+    {
+      "shifts": [
+        0,
+        2,
+        2,
+        0,
+        1,
+        0
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 4
+    },
+    {
+      "shifts": [
+        0,
+        2,
+        2,
+        1,
+        0,
+        0
+      ],
+      "first_failing_block": 1,
+      "component_error_lsb": 3
+    },
+    {
+      "shifts": [
+        0,
+        2,
+        3,
+        0,
+        0,
+        0
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 5
+    },
+    {
+      "shifts": [
+        0,
+        3,
+        0,
+        0,
+        0,
+        2
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 356
+    },
+    {
+      "shifts": [
+        0,
+        3,
+        0,
+        0,
+        1,
+        1
+      ],
+      "first_failing_block": 5,
+      "component_error_lsb": 84
+    },
+    {
+      "shifts": [
+        0,
+        3,
+        0,
+        0,
+        2,
+        0
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 3
+    },
+    {
+      "shifts": [
+        0,
+        3,
+        0,
+        1,
+        0,
+        1
+      ],
+      "first_failing_block": 5,
+      "component_error_lsb": 84
+    },
+    {
+      "shifts": [
+        0,
+        3,
+        0,
+        1,
+        1,
+        0
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 3
+    },
+    {
+      "shifts": [
+        0,
+        3,
+        0,
+        2,
+        0,
+        0
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 4
+    },
+    {
+      "shifts": [
+        0,
+        3,
+        1,
+        0,
+        0,
+        1
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 3
+    },
+    {
+      "shifts": [
+        0,
+        3,
+        1,
+        0,
+        1,
+        0
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 4
+    },
+    {
+      "shifts": [
+        0,
+        3,
+        1,
+        1,
+        0,
+        0
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 3
+    },
+    {
+      "shifts": [
+        0,
+        3,
+        2,
+        0,
+        0,
+        0
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 12
+    },
+    {
+      "shifts": [
+        0,
+        4,
+        0,
+        0,
+        0,
+        1
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 4
+    },
+    {
+      "shifts": [
+        0,
+        4,
+        0,
+        0,
+        1,
+        0
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 4
+    },
+    {
+      "shifts": [
+        0,
+        4,
+        0,
+        1,
+        0,
+        0
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 4
+    },
+    {
+      "shifts": [
+        0,
+        4,
+        1,
+        0,
+        0,
+        0
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 12
+    },
+    {
+      "shifts": [
+        0,
+        5,
+        0,
+        0,
+        0,
+        0
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 13
+    },
+    {
+      "shifts": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        4
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 1593
+    },
+    {
+      "shifts": [
+        1,
+        0,
+        0,
+        0,
+        1,
+        3
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 1138
+    },
+    {
+      "shifts": [
+        1,
+        0,
+        0,
+        0,
+        2,
+        2
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 356
+    },
+    {
+      "shifts": [
+        1,
+        0,
+        0,
+        0,
+        3,
+        1
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 355
+    },
+    {
+      "shifts": [
+        1,
+        0,
+        0,
+        0,
+        4,
+        0
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 355
+    },
+    {
+      "shifts": [
+        1,
+        0,
+        0,
+        1,
+        0,
+        3
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 1138
+    },
+    {
+      "shifts": [
+        1,
+        0,
+        0,
+        1,
+        1,
+        2
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 356
+    },
+    {
+      "shifts": [
+        1,
+        0,
+        0,
+        1,
+        2,
+        1
+      ],
+      "first_failing_block": 1,
+      "component_error_lsb": 142
+    },
+    {
+      "shifts": [
+        1,
+        0,
+        0,
+        1,
+        3,
+        0
+      ],
+      "first_failing_block": 1,
+      "component_error_lsb": 141
+    },
+    {
+      "shifts": [
+        1,
+        0,
+        0,
+        2,
+        0,
+        2
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 356
+    },
+    {
+      "shifts": [
+        1,
+        0,
+        0,
+        2,
+        1,
+        1
+      ],
+      "first_failing_block": 1,
+      "component_error_lsb": 142
+    },
+    {
+      "shifts": [
+        1,
+        0,
+        0,
+        2,
+        2,
+        0
+      ],
+      "first_failing_block": 1,
+      "component_error_lsb": 141
+    },
+    {
+      "shifts": [
+        1,
+        0,
+        0,
+        3,
+        0,
+        1
+      ],
+      "first_failing_block": 1,
+      "component_error_lsb": 142
+    },
+    {
+      "shifts": [
+        1,
+        0,
+        0,
+        3,
+        1,
+        0
+      ],
+      "first_failing_block": 1,
+      "component_error_lsb": 141
+    },
+    {
+      "shifts": [
+        1,
+        0,
+        0,
+        4,
+        0,
+        0
+      ],
+      "first_failing_block": 1,
+      "component_error_lsb": 142
+    },
+    {
+      "shifts": [
+        1,
+        0,
+        1,
+        0,
+        0,
+        3
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 1138
+    },
+    {
+      "shifts": [
+        1,
+        0,
+        1,
+        0,
+        1,
+        2
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 356
+    },
+    {
+      "shifts": [
+        1,
+        0,
+        1,
+        0,
+        2,
+        1
+      ],
+      "first_failing_block": 4,
+      "component_error_lsb": 65
+    },
+    {
+      "shifts": [
+        1,
+        0,
+        1,
+        0,
+        3,
+        0
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 3
+    },
+    {
+      "shifts": [
+        1,
+        0,
+        1,
+        1,
+        0,
+        2
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 356
+    },
+    {
+      "shifts": [
+        1,
+        0,
+        1,
+        1,
+        1,
+        1
+      ],
+      "first_failing_block": 6,
+      "component_error_lsb": 21
+    },
+    {
+      "shifts": [
+        1,
+        0,
+        1,
+        1,
+        2,
+        0
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 3
+    },
+    {
+      "shifts": [
+        1,
+        0,
+        1,
+        2,
+        0,
+        1
+      ],
+      "first_failing_block": 6,
+      "component_error_lsb": 21
+    },
+    {
+      "shifts": [
+        1,
+        0,
+        1,
+        2,
+        1,
+        0
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 3
+    },
+    {
+      "shifts": [
+        1,
+        0,
+        1,
+        3,
+        0,
+        0
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 3
+    },
+    {
+      "shifts": [
+        1,
+        0,
+        2,
+        0,
+        0,
+        2
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 356
+    },
+    {
+      "shifts": [
+        1,
+        0,
+        2,
+        0,
+        1,
+        1
+      ],
+      "first_failing_block": 8,
+      "component_error_lsb": 7
+    },
+    {
+      "shifts": [
+        1,
+        0,
+        2,
+        0,
+        2,
+        0
+      ],
+      "first_failing_block": 8,
+      "component_error_lsb": 8
+    },
+    {
+      "shifts": [
+        1,
+        0,
+        2,
+        1,
+        0,
+        1
+      ],
+      "first_failing_block": 7,
+      "component_error_lsb": 3
+    },
+    {
+      "shifts": [
+        1,
+        0,
+        2,
+        1,
+        1,
+        0
+      ],
+      "first_failing_block": 4,
+      "component_error_lsb": 3
+    },
+    {
+      "shifts": [
+        1,
+        0,
+        2,
+        2,
+        0,
+        0
+      ],
+      "first_failing_block": 1,
+      "component_error_lsb": 3
+    },
+    {
+      "shifts": [
+        1,
+        0,
+        3,
+        0,
+        0,
+        1
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 3
+    },
+    {
+      "shifts": [
+        1,
+        0,
+        3,
+        0,
+        1,
+        0
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 3
+    },
+    {
+      "shifts": [
+        1,
+        0,
+        3,
+        1,
+        0,
+        0
+      ],
+      "first_failing_block": 1,
+      "component_error_lsb": 3
+    },
+    {
+      "shifts": [
+        1,
+        0,
+        4,
+        0,
+        0,
+        0
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 4
+    },
+    {
+      "shifts": [
+        1,
+        1,
+        0,
+        0,
+        0,
+        3
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 1138
+    },
+    {
+      "shifts": [
+        1,
+        1,
+        0,
+        0,
+        1,
+        2
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 356
+    },
+    {
+      "shifts": [
+        1,
+        1,
+        0,
+        0,
+        2,
+        1
+      ],
+      "first_failing_block": 4,
+      "component_error_lsb": 65
+    },
+    {
+      "shifts": [
+        1,
+        1,
+        0,
+        0,
+        3,
+        0
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 3
+    },
+    {
+      "shifts": [
+        1,
+        1,
+        0,
+        1,
+        0,
+        2
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 356
+    },
+    {
+      "shifts": [
+        1,
+        1,
+        0,
+        1,
+        1,
+        1
+      ],
+      "first_failing_block": 6,
+      "component_error_lsb": 22
+    },
+    {
+      "shifts": [
+        1,
+        1,
+        0,
+        1,
+        2,
+        0
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 3
+    },
+    {
+      "shifts": [
+        1,
+        1,
+        0,
+        2,
+        0,
+        1
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 3
+    },
+    {
+      "shifts": [
+        1,
+        1,
+        0,
+        2,
+        1,
+        0
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 3
+    },
+    {
+      "shifts": [
+        1,
+        1,
+        0,
+        3,
+        0,
+        0
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 5
+    },
+    {
+      "shifts": [
+        1,
+        1,
+        1,
+        0,
+        0,
+        2
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 356
+    },
+    {
+      "shifts": [
+        1,
+        1,
+        1,
+        0,
+        1,
+        1
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 3
+    },
+    {
+      "shifts": [
+        1,
+        1,
+        1,
+        0,
+        2,
+        0
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 3
+    },
+    {
+      "shifts": [
+        1,
+        1,
+        1,
+        1,
+        0,
+        1
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 3
+    },
+    {
+      "shifts": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        0
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 3
+    },
+    {
+      "shifts": [
+        1,
+        1,
+        1,
+        2,
+        0,
+        0
+      ],
+      "first_failing_block": 1,
+      "component_error_lsb": 3
+    },
+    {
+      "shifts": [
+        1,
+        1,
+        2,
+        0,
+        0,
+        1
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 3
+    },
+    {
+      "shifts": [
+        1,
+        1,
+        2,
+        0,
+        1,
+        0
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 4
+    },
+    {
+      "shifts": [
+        1,
+        1,
+        2,
+        1,
+        0,
+        0
+      ],
+      "first_failing_block": 1,
+      "component_error_lsb": 3
+    },
+    {
+      "shifts": [
+        1,
+        1,
+        3,
+        0,
+        0,
+        0
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 5
+    },
+    {
+      "shifts": [
+        1,
+        2,
+        0,
+        0,
+        0,
+        2
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 356
+    },
+    {
+      "shifts": [
+        1,
+        2,
+        0,
+        0,
+        1,
+        1
+      ],
+      "first_failing_block": 6,
+      "component_error_lsb": 3
+    },
+    {
+      "shifts": [
+        1,
+        2,
+        0,
+        0,
+        2,
+        0
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 3
+    },
+    {
+      "shifts": [
+        1,
+        2,
+        0,
+        1,
+        0,
+        1
+      ],
+      "first_failing_block": 6,
+      "component_error_lsb": 3
+    },
+    {
+      "shifts": [
+        1,
+        2,
+        0,
+        1,
+        1,
+        0
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 3
+    },
+    {
+      "shifts": [
+        1,
+        2,
+        0,
+        2,
+        0,
+        0
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 4
+    },
+    {
+      "shifts": [
+        1,
+        2,
+        1,
+        0,
+        0,
+        1
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 3
+    },
+    {
+      "shifts": [
+        1,
+        2,
+        1,
+        0,
+        1,
+        0
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 3
+    },
+    {
+      "shifts": [
+        1,
+        2,
+        1,
+        1,
+        0,
+        0
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 4
+    },
+    {
+      "shifts": [
+        1,
+        2,
+        2,
+        0,
+        0,
+        0
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 12
+    },
+    {
+      "shifts": [
+        1,
+        3,
+        0,
+        0,
+        0,
+        1
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 4
+    },
+    {
+      "shifts": [
+        1,
+        3,
+        0,
+        0,
+        1,
+        0
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 4
+    },
+    {
+      "shifts": [
+        1,
+        3,
+        0,
+        1,
+        0,
+        0
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 4
+    },
+    {
+      "shifts": [
+        1,
+        3,
+        1,
+        0,
+        0,
+        0
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 12
+    },
+    {
+      "shifts": [
+        1,
+        4,
+        0,
+        0,
+        0,
+        0
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 13
+    },
+    {
+      "shifts": [
+        2,
+        0,
+        0,
+        0,
+        0,
+        3
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 1138
+    },
+    {
+      "shifts": [
+        2,
+        0,
+        0,
+        0,
+        1,
+        2
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 356
+    },
+    {
+      "shifts": [
+        2,
+        0,
+        0,
+        0,
+        2,
+        1
+      ],
+      "first_failing_block": 4,
+      "component_error_lsb": 65
+    },
+    {
+      "shifts": [
+        2,
+        0,
+        0,
+        0,
+        3,
+        0
+      ],
+      "first_failing_block": 4,
+      "component_error_lsb": 64
+    },
+    {
+      "shifts": [
+        2,
+        0,
+        0,
+        1,
+        0,
+        2
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 356
+    },
+    {
+      "shifts": [
+        2,
+        0,
+        0,
+        1,
+        1,
+        1
+      ],
+      "first_failing_block": 6,
+      "component_error_lsb": 22
+    },
+    {
+      "shifts": [
+        2,
+        0,
+        0,
+        1,
+        2,
+        0
+      ],
+      "first_failing_block": 6,
+      "component_error_lsb": 23
+    },
+    {
+      "shifts": [
+        2,
+        0,
+        0,
+        2,
+        0,
+        1
+      ],
+      "first_failing_block": 4,
+      "component_error_lsb": 3
+    },
+    {
+      "shifts": [
+        2,
+        0,
+        0,
+        2,
+        1,
+        0
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 3
+    },
+    {
+      "shifts": [
+        2,
+        0,
+        0,
+        3,
+        0,
+        0
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 4
+    },
+    {
+      "shifts": [
+        2,
+        0,
+        1,
+        0,
+        0,
+        2
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 356
+    },
+    {
+      "shifts": [
+        2,
+        0,
+        1,
+        0,
+        1,
+        1
+      ],
+      "first_failing_block": 4,
+      "component_error_lsb": 3
+    },
+    {
+      "shifts": [
+        2,
+        0,
+        1,
+        0,
+        2,
+        0
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 3
+    },
+    {
+      "shifts": [
+        2,
+        0,
+        1,
+        1,
+        0,
+        1
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 3
+    },
+    {
+      "shifts": [
+        2,
+        0,
+        1,
+        1,
+        1,
+        0
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 3
+    },
+    {
+      "shifts": [
+        2,
+        0,
+        1,
+        2,
+        0,
+        0
+      ],
+      "first_failing_block": 1,
+      "component_error_lsb": 3
+    },
+    {
+      "shifts": [
+        2,
+        0,
+        2,
+        0,
+        0,
+        1
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 3
+    },
+    {
+      "shifts": [
+        2,
+        0,
+        2,
+        0,
+        1,
+        0
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 5
+    },
+    {
+      "shifts": [
+        2,
+        0,
+        2,
+        1,
+        0,
+        0
+      ],
+      "first_failing_block": 1,
+      "component_error_lsb": 3
+    },
+    {
+      "shifts": [
+        2,
+        0,
+        3,
+        0,
+        0,
+        0
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 4
+    },
+    {
+      "shifts": [
+        2,
+        1,
+        0,
+        0,
+        0,
+        2
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 356
+    },
+    {
+      "shifts": [
+        2,
+        1,
+        0,
+        0,
+        1,
+        1
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 4
+    },
+    {
+      "shifts": [
+        2,
+        1,
+        0,
+        0,
+        2,
+        0
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 4
+    },
+    {
+      "shifts": [
+        2,
+        1,
+        0,
+        1,
+        0,
+        1
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 4
+    },
+    {
+      "shifts": [
+        2,
+        1,
+        0,
+        1,
+        1,
+        0
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 4
+    },
+    {
+      "shifts": [
+        2,
+        1,
+        0,
+        2,
+        0,
+        0
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 5
+    },
+    {
+      "shifts": [
+        2,
+        1,
+        1,
+        0,
+        0,
+        1
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 4
+    },
+    {
+      "shifts": [
+        2,
+        1,
+        1,
+        0,
+        1,
+        0
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 4
+    },
+    {
+      "shifts": [
+        2,
+        1,
+        1,
+        1,
+        0,
+        0
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 5
+    },
+    {
+      "shifts": [
+        2,
+        1,
+        2,
+        0,
+        0,
+        0
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 12
+    },
+    {
+      "shifts": [
+        2,
+        2,
+        0,
+        0,
+        0,
+        1
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 5
+    },
+    {
+      "shifts": [
+        2,
+        2,
+        0,
+        0,
+        1,
+        0
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 5
+    },
+    {
+      "shifts": [
+        2,
+        2,
+        0,
+        1,
+        0,
+        0
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 5
+    },
+    {
+      "shifts": [
+        2,
+        2,
+        1,
+        0,
+        0,
+        0
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 12
+    },
+    {
+      "shifts": [
+        2,
+        3,
+        0,
+        0,
+        0,
+        0
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 13
+    },
+    {
+      "shifts": [
+        3,
+        0,
+        0,
+        0,
+        0,
+        2
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 356
+    },
+    {
+      "shifts": [
+        3,
+        0,
+        0,
+        0,
+        1,
+        1
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 3
+    },
+    {
+      "shifts": [
+        3,
+        0,
+        0,
+        0,
+        2,
+        0
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 3
+    },
+    {
+      "shifts": [
+        3,
+        0,
+        0,
+        1,
+        0,
+        1
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 3
+    },
+    {
+      "shifts": [
+        3,
+        0,
+        0,
+        1,
+        1,
+        0
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 3
+    },
+    {
+      "shifts": [
+        3,
+        0,
+        0,
+        2,
+        0,
+        0
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 5
+    },
+    {
+      "shifts": [
+        3,
+        0,
+        1,
+        0,
+        0,
+        1
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 3
+    },
+    {
+      "shifts": [
+        3,
+        0,
+        1,
+        0,
+        1,
+        0
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 3
+    },
+    {
+      "shifts": [
+        3,
+        0,
+        1,
+        1,
+        0,
+        0
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 5
+    },
+    {
+      "shifts": [
+        3,
+        0,
+        2,
+        0,
+        0,
+        0
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 12
+    },
+    {
+      "shifts": [
+        3,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 7
+    },
+    {
+      "shifts": [
+        3,
+        1,
+        0,
+        0,
+        1,
+        0
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 8
+    },
+    {
+      "shifts": [
+        3,
+        1,
+        0,
+        1,
+        0,
+        0
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 8
+    },
+    {
+      "shifts": [
+        3,
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 12
+    },
+    {
+      "shifts": [
+        3,
+        2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 13
+    },
+    {
+      "shifts": [
+        4,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 5
+    },
+    {
+      "shifts": [
+        4,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 5
+    },
+    {
+      "shifts": [
+        4,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "first_failing_block": 3,
+      "component_error_lsb": 5
+    },
+    {
+      "shifts": [
+        4,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 12
+    },
+    {
+      "shifts": [
+        4,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 13
+    },
+    {
+      "shifts": [
+        5,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "first_failing_block": 0,
+      "component_error_lsb": 13
+    }
+  ],
+  "input_vector_sha256": "86cd5d8e07e945190a3605127369d0ed669080c0378525907a569e0cd056d6b0",
+  "inputs_sha256": {
+    "tools/wp1_scale_search.py": "c1e1a9687e5739acaa25050c204644922734dee6a7f0eea2196e6392e16266ed",
+    "neon100g/mixed_fft.py": "360064dbcf24732f8af70626be4774d23f5af130d2d1b8086ac5ab4926829133",
+    "tools/wp1_precision.py": "4207b600acaa77e18babda3d79d8e4f6e3fd727cd0f716815de2925968fb735d"
+  }
+}

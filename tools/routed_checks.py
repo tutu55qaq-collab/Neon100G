@@ -85,7 +85,7 @@ def publish_paths(work,evidence,dest,data):
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("groups",nargs="+",choices=("td7","fde32","td7-inferred"))
+    parser.add_argument("groups",nargs="+",choices=("td7","fde32","td7-inferred","fde12","fde14","td7_hard"))
     parser.add_argument("--bin",type=Path,default=DEFAULT_BIN)
     args=parser.parse_args()
     for group in args.groups:

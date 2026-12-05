@@ -1,0 +1,156 @@
+{
+  "source": "software fixed-point comparison, original four cases and input amplitude, no channel noise",
+  "new_dp_symbols": 3192,
+  "data_vector_sha256": "86cd5d8e07e945190a3605127369d0ed669080c0378525907a569e0cd056d6b0",
+  "reference": "independent causal 16-tap 2x2 FIR, original 16-bit output LSB, no per-candidate gain fit",
+  "baseline": {
+    "max_component_error_lsb": 1,
+    "evm_percent": 0.1157795950386666,
+    "sum_error_squared": 3292,
+    "sum_reference_squared": 2455815715
+  },
+  "trials": [
+    {
+      "max_component_error_lsb": 4,
+      "evm_percent": 0.25045687889869506,
+      "sum_error_squared": 15405,
+      "sum_reference_squared": 2455815715,
+      "width": 12,
+      "shifts": [
+        1,
+        1,
+        1,
+        1,
+        0,
+        1
+      ],
+      "clipped_components": 4,
+      "evm_delta_percentage_points": 0.13467728386002847
+    },
+    {
+      "max_component_error_lsb": 281,
+      "evm_percent": 8.418400724454699,
+      "sum_error_squared": 17404236,
+      "sum_reference_squared": 2455815715,
+      "width": 12,
+      "shifts": [
+        0,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "clipped_components": 2582,
+      "evm_delta_percentage_points": 8.302621129416032
+    },
+    {
+      "max_component_error_lsb": 206,
+      "evm_percent": 2.0629945174681423,
+      "sum_error_squared": 1045182,
+      "sum_reference_squared": 2455815715,
+      "width": 12,
+      "shifts": [
+        1,
+        0,
+        2,
+        1,
+        0,
+        1
+      ],
+      "clipped_components": 186,
+      "evm_delta_percentage_points": 1.9472149224294757
+    },
+    {
+      "max_component_error_lsb": 3,
+      "evm_percent": 0.1932565115888562,
+      "sum_error_squared": 9172,
+      "sum_reference_squared": 2455815715,
+      "width": 13,
+      "shifts": [
+        0,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "clipped_components": 0,
+      "evm_delta_percentage_points": 0.07747691655018961
+    },
+    {
+      "max_component_error_lsb": 2,
+      "evm_percent": 0.14882011724179925,
+      "sum_error_squared": 5439,
+      "sum_reference_squared": 2455815715,
+      "width": 14,
+      "shifts": [
+        0,
+        0,
+        1,
+        1,
+        1,
+        2
+      ],
+      "clipped_components": 0,
+      "evm_delta_percentage_points": 0.03304052220313265
+    },
+    {
+      "max_component_error_lsb": 2,
+      "evm_percent": 0.14882011724179925,
+      "sum_error_squared": 5439,
+      "sum_reference_squared": 2455815715,
+      "width": 15,
+      "shifts": [
+        0,
+        0,
+        1,
+        1,
+        1,
+        2
+      ],
+      "clipped_components": 0,
+      "evm_delta_percentage_points": 0.03304052220313265
+    },
+    {
+      "max_component_error_lsb": 2,
+      "evm_percent": 0.14207300697079875,
+      "sum_error_squared": 4957,
+      "sum_reference_squared": 2455815715,
+      "width": 16,
+      "shifts": [
+        0,
+        0,
+        0,
+        1,
+        2,
+        2
+      ],
+      "clipped_components": 0,
+      "evm_delta_percentage_points": 0.026293411932132152
+    },
+    {
+      "max_component_error_lsb": 2,
+      "evm_percent": 0.14207300697079875,
+      "sum_error_squared": 4957,
+      "sum_reference_squared": 2455815715,
+      "width": 17,
+      "shifts": [
+        0,
+        0,
+        0,
+        1,
+        2,
+        2
+      ],
+      "clipped_components": 0,
+      "evm_delta_percentage_points": 0.026293411932132152
+    }
+  ],
+  "inputs_sha256": {
+    "neon100g/mixed_fft.py": "360064dbcf24732f8af70626be4774d23f5af130d2d1b8086ac5ab4926829133",
+    "neon100g/equalizer.py": "c8334bd474b1ae2ec1c366de32cd14ad47a6ac1f441547b80a86988ef79c3567",
+    "sim/vectors.py": "919a056200d7dcba04de448c5a17d1b855e64ec1f3edc0c06674198967bbd88b",
+    "tools/wp1_precision.py": "4207b600acaa77e18babda3d79d8e4f6e3fd727cd0f716815de2925968fb735d"
+  }
+}

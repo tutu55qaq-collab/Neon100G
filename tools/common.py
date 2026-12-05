@@ -11,6 +11,8 @@ DEFAULT_BIN = Path(os.environ.get("VIVADO_BIN", "C:/Xilinx/Vivado/2019.1/bin"))
 
 GROUP_RTL = ["rtl/"+name+".sv" for name in ("block_window","complex_mul","fde32_group","fft",
                                              "output_quantizer","sample_quota","td7_group")]
+MIXED_RTL = ["rtl/"+name+".sv" for name in ("block_window","complex_mul","dsp_complex","mixed_fft",
+                                             "mixed_group","output_quantizer","td7_group")]
 
 def digest(path):
     with path.open("rb") as stream:

@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import re
 import shutil
-from common import DEFAULT_BIN, GROUP_RTL, ROOT, digest, run_tool, stage
+from common import DEFAULT_BIN, GROUP_RTL, MIXED_RTL, ROOT, digest, run_tool, stage
 
 def read_metrics(work):
     timing = (work / "timing.rpt").read_text(errors="replace")
@@ -63,7 +63,7 @@ def read_metrics(work):
 
 def build(group, bin_dir):
     top = "neon_" + group + "_group"
-    rtl = list(GROUP_RTL)
+    rtl = list(MIXED_RTL if group in ("fde12","fde14","td7_hard") else GROUP_RTL)
     sources = rtl + ["vivado/group.xdc","vivado/group.tcl"]
     work = stage(group, sources)
     shutil.copyfile(work / "vivado/group.xdc", work / "group.xdc")
@@ -102,7 +102,7 @@ def record(group,work,label=None,note=None,source_commit=None):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("groups",nargs="+",choices=("td7","fde32"))
+    parser.add_argument("groups",nargs="+",choices=("td7","fde32","fde12","fde14","td7_hard"))
     parser.add_argument("--bin",type=Path,default=DEFAULT_BIN)
     args = parser.parse_args()
     for group in args.groups:

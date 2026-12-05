@@ -1,0 +1,39 @@
+{
+  "source": "Vivado 2019.1 XSim, UNISIM DSP48E2, full rate plus valid gaps",
+  "input_vector_sha256": "86cd5d8e07e945190a3605127369d0ed669080c0378525907a569e0cd056d6b0",
+  "mixed_vector_sha256": "9259e4d75095c2bc49205295852afdac28c551235ae4d4c7cfee9691aed4c0dc",
+  "blocks_per_candidate": 399,
+  "new_dp_symbols_per_candidate": 3192,
+  "latency_fde_td": [
+    39,
+    11
+  ],
+  "rtl_mismatches": 0,
+  "fde_widths": [
+    12,
+    14
+  ],
+  "direct_fir_peak_error_lsb": [
+    4,
+    2
+  ],
+  "direct_fir_evm_percent": [
+    0.25045687889869506,
+    0.14882011724179925
+  ],
+  "inputs_sha256": {
+    "rtl/block_window.sv": "48c2e601bdcb8999a649ac61e84c9cae58712eb596825a25073305dcb3f95519",
+    "rtl/complex_mul.sv": "be430e0c3b5d929a96d0a510d1fcc8c0b2c61f50852a36e1c60f7bcad6133b68",
+    "rtl/dsp_complex.sv": "98ae804ce0d1bc9fd28475f3a01777cf09cf035229aa6f77f6303eeddd8b625d",
+    "rtl/mixed_fft.sv": "355d807e9f9bdfaa00fe68dada84ad51eddef6abc62f80ac63b7c89b198bd419",
+    "rtl/mixed_group.sv": "ea463a68595f0b5cb337f22ce650c475fd2a2be85c118a40584d347977640438",
+    "rtl/output_quantizer.sv": "b8e8f5618507478014557cec2b88b6d72ab7a4026b5e5ca1a431a1568dd32f82",
+    "rtl/td7_group.sv": "e216d2c870e2640b259c59e21277dd862bd8b412d29e169418323e73b2e394b1",
+    "sim/tb_mixed.sv": "8c933b3fbf60e80c61abf57838663b8dc62f44bf69eac7ad3a9592247d7c0428",
+    "neon100g/mixed_fft.py": "360064dbcf24732f8af70626be4774d23f5af130d2d1b8086ac5ab4926829133",
+    "neon100g/equalizer.py": "c8334bd474b1ae2ec1c366de32cd14ad47a6ac1f441547b80a86988ef79c3567",
+    "sim/vectors.py": "919a056200d7dcba04de448c5a17d1b855e64ec1f3edc0c06674198967bbd88b",
+    "tools/wp1_precision.py": "4207b600acaa77e18babda3d79d8e4f6e3fd727cd0f716815de2925968fb735d",
+    "tools/wp1_xsim.py": "cbf9c92b31a8461470d9a6b089e1b887a4d7dbfe14c521a2a77d08e41270733e"
+  }
+}

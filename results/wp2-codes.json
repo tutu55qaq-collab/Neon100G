@@ -1,0 +1,128 @@
+{
+  "source": "software AWGN, synthetic signed Gray-QPSK components; component excess, CRC and sequence checked",
+  "design": "512 x 8448 DP symbols, 288 training/pilot symbols per frame, 255 x 65536 coded bits",
+  "target_pre_quantization_ber": 0.0168,
+  "sigma": 0.4706237610194333,
+  "noise_seed": 2867521,
+  "llr": "round-to-even(y/sigma^2), signed symmetric [-7,7]; decoder only sees LLR",
+  "product": "eBCH(256,239)^2, exhaustive radius-two component repair, six least reliable bits, four row/column iterations",
+  "control": "lift 256, 29x256 dual-diagonal QC parity matrix, 3/5-degree information columns, no length-four cycles; four-bit check messages, normalized 3/4 layered min-sum, six iterations, shortened BCH(1023,1003) outer",
+  "component_one_or_two_flips_verified": 32896,
+  "candidates": [
+    {
+      "name": "product",
+      "n": 65536,
+      "k": 57121,
+      "frames": 512,
+      "words": 255,
+      "coded_bits": 16711680,
+      "application_bits": 14434304,
+      "payload_bytes_per_frame": 3524,
+      "maximum_integer_payload_bytes_per_frame": 3544,
+      "information_padding_bits": 82399,
+      "hard_errors_before_quantization": 280056,
+      "hard_errors_after_quantization": 321464,
+      "zero_llrs": 339094,
+      "invalid_words": 255,
+      "undetected_wrong_words": 0,
+      "information_bit_errors": 753933,
+      "crc_failed_frames": 512,
+      "sequence_failed_frames": 458,
+      "delivered_frames": 0,
+      "known_application_errors": 747813,
+      "delivered_application_errors": 0,
+      "iteration_histogram": {
+        "4": 255
+      },
+      "pre_fec_ber": 0.016758099724264706,
+      "operating_net_gbps": 104.28503787878788,
+      "native_maximum_net_gbps": 104.87689393939394,
+      "passes_sample_gate": false
+    },
+    {
+      "name": "qc_bch",
+      "n": 65536,
+      "k": 56972,
+      "frames": 512,
+      "words": 255,
+      "coded_bits": 16711680,
+      "application_bits": 14434304,
+      "payload_bytes_per_frame": 3524,
+      "maximum_integer_payload_bytes_per_frame": 3534,
+      "information_padding_bits": 44404,
+      "hard_errors_before_quantization": 280056,
+      "hard_errors_after_quantization": 321488,
+      "zero_llrs": 339094,
+      "invalid_words": 0,
+      "undetected_wrong_words": 1,
+      "information_bit_errors": 5,
+      "crc_failed_frames": 1,
+      "sequence_failed_frames": 0,
+      "delivered_frames": 511,
+      "known_application_errors": 5,
+      "delivered_application_errors": 0,
+      "iteration_histogram": {
+        "5": 34,
+        "6": 221
+      },
+      "pre_fec_ber": 0.016758099724264706,
+      "operating_net_gbps": 104.28503787878788,
+      "native_maximum_net_gbps": 104.5809659090909,
+      "passes_sample_gate": false
+    }
+  ],
+  "targeted_product_patterns": [
+    {
+      "square": 3,
+      "wrong_magnitude": 1,
+      "valid": 1,
+      "information_errors": 0,
+      "iterations": 1
+    },
+    {
+      "square": 3,
+      "wrong_magnitude": 7,
+      "valid": 1,
+      "information_errors": 0,
+      "iterations": 3
+    },
+    {
+      "square": 4,
+      "wrong_magnitude": 1,
+      "valid": 1,
+      "information_errors": 0,
+      "iterations": 1
+    },
+    {
+      "square": 4,
+      "wrong_magnitude": 7,
+      "valid": 0,
+      "information_errors": 29,
+      "iterations": 4
+    },
+    {
+      "square": 6,
+      "wrong_magnitude": 1,
+      "valid": 1,
+      "information_errors": 0,
+      "iterations": 1
+    },
+    {
+      "square": 6,
+      "wrong_magnitude": 7,
+      "valid": 0,
+      "information_errors": 48,
+      "iterations": 4
+    }
+  ],
+  "word_error_95pct_upper_if_zero_independent_words": 0.011679231744630147,
+  "floor_1e_minus_15": "unverified; the code distance and this finite sample do not establish the iterative decoder error floor",
+  "qc_graph_sha256": "727cc50cef95733e434111894f64acb3ea6708b21bb4e900da9a9a72de627a82",
+  "inputs_sha256": {
+    "tools/wp2_fec.cpp": "54dbcb833da4babf3d634145ece1b9bed31a97be4d7ee3d59277b7ece086e4e6",
+    "neon100g/fec/bch.hpp": "08894c54fb1055384f450163c9c9f9627a63b3ccf39201c333a6b188d4fa0a60",
+    "neon100g/fec/product.hpp": "17df9e1dfd20c4a6a05712ba4f95c151e241a1f603e67533583f5b8b0c421cce",
+    "neon100g/fec/qc_ldpc.hpp": "9e7273cb4c1139a335605618ba81ca78ff15dd850b828d89254fe2a475cc8edb",
+    "tools/wp2_compare.py": "2fa717bd86c971585a3f66920c05dc13335f4e8757e6145aa9d68a1ee1bd03d6"
+  }
+}

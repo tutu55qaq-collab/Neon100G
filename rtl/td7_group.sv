@@ -17,14 +17,14 @@ module neon_sum16 #(parameter W=30) (
 endmodule
 
 // Direct 7-tap T/2 matrix FIR with the same eight output instants as neon_fde32_group.
-module neon_td7_group (
+module neon_td7_group #(parameter HARD_DSP=0) (
     input wire clk, rst, in_valid,
     input wire [4*16*12-1:0] samples,
     input wire [4*7*12-1:0] coef_r, coef_i,
     output wire out_valid,
     output reg [4*8*16-1:0] symbols
 );
-    localparam TAPS=7, SUM_W=30, LATENCY=10;
+    localparam TAPS=7, SUM_W=30, LATENCY=10+HARD_DSP;
     wire [4*32*12-1:0] window;
     reg [LATENCY-1:0] valid_pipe;
     neon_block_window gather(clk,rst,in_valid,samples,window);
@@ -40,9 +40,9 @@ module neon_td7_group (
                 for (genvar tap=0; tap<TAPS; tap=tap+1) begin : coefficient
                     localparam POS=16+2*k-tap, H=((2*p+q)*TAPS+tap)*12, TERM=q*TAPS+tap;
                     wire signed [24:0] rr, ii;
-                    neon_complex_mul multiply(clk,
-                        window[((2*q)*32+POS)*12+:12],window[((2*q+1)*32+POS)*12+:12],
-                        coef_r[H+:12],coef_i[H+:12],rr,ii);
+                    wire signed [11:0] ar=window[((2*q)*32+POS)*12+:12], ai=window[((2*q+1)*32+POS)*12+:12];
+                    if (HARD_DSP) neon_dsp_cmul multiply(clk,ar,ai,coef_r[H+:12],coef_i[H+:12],rr,ii);
+                    else neon_complex_mul multiply(clk,ar,ai,coef_r[H+:12],coef_i[H+:12],rr,ii);
                     assign terms_r[TERM*SUM_W+:SUM_W]=rr, terms_i[TERM*SUM_W+:SUM_W]=ii;
                 end
             end

@@ -103,6 +103,11 @@ def placement(name):
         status = dict(evidence=name, complete=False, attempt_receipt_available=bool(record), routed=False, **{"pass": False})
         if record:
             directory = ROOT / 'build' / name
+            if 'stopped_after_native_capacity_failure' in record:
+                note=directory/'physical-capacity-stop.json'
+                if digest(note)!=record['evidence_sha256'][note.name] or json.loads(note.read_bytes())!=record['stopped_after_native_capacity_failure']:
+                    raise ValueError('Changed physical capacity stop record')
+                status['stopped_after_native_capacity_failure']=record['stopped_after_native_capacity_failure']
             stages = {}
             for filename in ('channel-cut-utilization.rpt','lane-utilization.rpt','shell-utilization.rpt','narrow-shell.rpt','narrow-linked.rpt',
                              'wide-shell.rpt','wide-linked.rpt','synth-utilization.rpt'):
@@ -174,12 +179,12 @@ def archive(names):
                 continue
             add(ROOT / "results" / (name+".json"), "results/" + name + ".json")
             folder = ROOT / "build" / name
-            if name=="wp2-qc-recycling-fabric":
+            if name in ("wp2-qc-recycling-fabric","wp2-qc-recycling-paired-fabric"):
                 add(folder/"layout.json",name+"/layout.json",receipt["layout_sha256"])
             # HDL and native text are portable. Full dcp and large binary
             # stimuli remain in their per-run directory, addressed by SHA-256.
             for filename, checksum in receipt.get("evidence_sha256", {}).items():
-                if Path(filename).suffix not in (".rpt", ".txt", ".svh", ".sv", ".mem") or filename in {
+                if (Path(filename).suffix not in (".rpt", ".txt", ".svh", ".sv", ".mem") and filename!="physical-capacity-stop.json") or filename in {
                         "outer.txt", "ingress.txt", "seed.txt", "requests.txt", "responses.txt"}:
                     continue
                 add(folder / filename, name + "/" + filename, checksum)

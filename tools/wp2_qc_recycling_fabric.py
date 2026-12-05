@@ -21,11 +21,13 @@ MASK = (1 << PERIOD) - 1
 PLAN = 'results/wp2-qc-recycling-fabric.json'
 
 
-def graph_paths():
+def graph_paths(starts=START, rotations=ROTATION, lift_multiplier=35):
     times, lanes = [], []
     helper_residues = Counter()
     used = set()
-    for row, (start, rotation) in enumerate(zip(START, ROTATION)):
+    if len(starts)!=29 or len(rotations)!=29 or lift_multiplier%2!=1:
+        raise ValueError('Invalid layer placement or noninvertible lift order')
+    for row, (start, rotation) in enumerate(zip(starts, rotations)):
         residue = (start + 20) % 21
         helper = 87 + helper_residues[residue]
         helper_residues[residue] += 1
@@ -33,7 +35,7 @@ def graph_paths():
             raise ValueError('Too many simultaneous fourth lifts')
         row_times, row_lanes = [], []
         for z in range(256):
-            index = (35*z - rotation) % 256
+            index = (lift_multiplier*z - rotation) % 256
             block, local = divmod(index, 64)
             role = 3 if local == 63 else local % 3
             tick = start + 21*block + min(local//3,20)
@@ -84,19 +86,19 @@ def shifted_mask(bits, ticks):
     return ((bits << ticks) | (bits >> (PERIOD-ticks))) & MASK
 
 
-def shortest_retime(members):
+def shortest_retime(members, slack=SLACK):
     # Different absolute ages can describe the same set of compatible
     # streams. Use the latest feasible minimum age to minimize actual FFs.
     first = members[0]
     best = None
-    for late in range(min(SLACK+1,first['low'])):
+    for late in range(min(slack+1,first['low'])):
         mask = shifted_mask(first['mask'],late)
-        for low in range(first['low']-late,max(0,first['low']-late-SLACK-1),-1):
+        for low in range(first['low']-late,max(0,first['low']-late-slack-1),-1):
             if best and low<=best[0]: break
             settings = []
             for f in members:
                 total = f['low']-low
-                choices = (w for w in range(max(0,total-SLACK),min(total,SLACK)+1)
+                choices = (w for w in range(max(0,total-slack),min(total,slack)+1)
                            if shifted_mask(f['mask'],w)==mask)
                 w = next(choices,None)
                 if w is None: break
@@ -108,16 +110,16 @@ def shortest_retime(members):
     return best
 
 
-def common_addresses(fields):
+def common_addresses(fields, slack=SLACK):
     # A write may move later, and a read earlier, using fixed local flops.
     # Sweep intervals of possible low ages for each rotated 84-phase bitmask.
     # Duplicate sets of members need only one representative legal waveform.
     by_mask = defaultdict(list)
     for index, f in enumerate(fields):
-        for late in range(min(SLACK+1,f['low'])):
+        for late in range(min(slack+1,f['low'])):
             mask = shifted_mask(f['mask'],late)
             high = f['low'] - late
-            by_mask[mask].append((max(1,high-SLACK),high,index))
+            by_mask[mask].append((max(1,high-slack),high,index))
     options = {}
     for mask, intervals in by_mask.items():
         events = defaultdict(list)
@@ -147,7 +149,7 @@ def common_addresses(fields):
         _, free, _ = best
         if not free:
             raise ValueError('Unable to use the remaining UltraRAM port')
-        low,mask,settings = shortest_retime([fields[i] for i in free])
+        low,mask,settings = shortest_retime([fields[i] for i in free],slack)
         records = []
         for i,(late,early) in zip(free,settings):
             f = fields[i]

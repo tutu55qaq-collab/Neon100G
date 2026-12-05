@@ -201,6 +201,13 @@ def go(mode,words,snapshot=None,helper_period=17,oldest=False,replay=False,balan
                     posterior_magnitude_limit=31 if six_bit else None,**control)
         if hierarchical:
             files+=["rtl/qc_lane_shell.sv","rtl/qc_engine_shell.sv"]
+        note=work/"physical-capacity-stop.json"
+        if note.is_file():
+            stop=json.loads(note.read_bytes())
+            if result["routed"] or stop["channel_checkpoint_sha256"]!=digest(work/"channel-cut.dcp"):
+                raise ValueError("Capacity stop refers to a different implementation")
+            result["stopped_after_native_capacity_failure"]=stop
+            logs.append(note.name)
         if result["routed"]:
             result["metrics"]=read_metrics(work)
             result["register_paths"]=dict(s.split(" ",1) for s in (work/"internal-paths.txt").read_text().splitlines())

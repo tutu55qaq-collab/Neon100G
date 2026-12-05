@@ -1,0 +1,53 @@
+{
+  "source": "Vivado 2019.1 28-bank receiver FIFO and the twelve complete 72-bit posterior words",
+  "selected_posterior_uram_ids": [
+    36,
+    58,
+    76,
+    82,
+    83,
+    90,
+    99,
+    100,
+    110,
+    112,
+    116,
+    122
+  ],
+  "layout_sha256": "f3a1ce9bedb9cfec28c285c48450237ac92b1af0db9a5be7e442dce83f1c4c9c",
+  "fifo_rows": 2048,
+  "fifo_dp_symbols": 229376,
+  "complete_receiver_subtotal_bram36": 557.0,
+  "complete_receiver_subtotal_uram": 280,
+  "excludes": "remaining posterior banks, first-use LLR distribution, stop/retirement, application port and full timing",
+  "fifo_counters": {
+    "ticks": 19256,
+    "symbols": 1538168,
+    "pre_peak": 20412,
+    "peak": 229596,
+    "refused": 1747,
+    "both": 2132,
+    "read104": 14375,
+    "write112": 4038
+  },
+  "checked_posterior_bits": 3226752,
+  "incorrect_posterior_bits": 0,
+  "fifo_symbol_mismatches": 0,
+  "inputs_sha256": {
+    "rtl/llr_rate_fifo.sv": "5258a1285ccc4e3630ff39e68bd04e1bcb48c09ced10a281ffcd7b93e13cb3b1",
+    "rtl/qc_recycling_wide_ram.sv": "d5a22e566b30631bfa74af28458f51b0e83c3e199b36abdc631ef68b0d937672",
+    "results/wp2-qc-recycling-paired-fabric.json": "c9651838da7d88833463dc58ad4da185b9e00e3534f93a043de774238cbc9dce",
+    "tools/wp2_qc_recycling_front.py": "678851dfd8071927d02f4e181555e1cbf6bf9aa3785203db77417f2285993a41",
+    "sim/tb_llr_rate_fifo.sv": "d652e95d396a0da8bd1fec9249e41bcfaaa72a55cdd76c7622aaa82554c256b9",
+    "sim/tb_qc_cyclic_front_ports.sv": "877f25f86afb275264115c22a822dc15eac98e4a39dcb740bf5352c6a743a0e1",
+    "rtl/qc_cyclic_front.sv": "78914417b59fe57f685cd0e295725b8ccafaf27610672cbc5835d5db2d71ba71"
+  },
+  "evidence_sha256": {
+    "compile.txt": "57754e42d4c15ec04beb2fbdaa68173fbb3739035698087d8cd373e7f27d8805",
+    "elab-fifo.txt": "b3ec1568167bbbdc123b5a83a790a4f6431ccc734a54984ad8d9c31d9ce05092",
+    "elab-posterior.txt": "526ca3945bb4d27c475a481799781f5437151c5c7980efd6b8b2a021dd4da9b3",
+    "sim-fifo.txt": "0df77d98a86b5b2f5b7e409cad1291f1ada97683dda6c857e49fcdf71cdd222d",
+    "sim-posterior.txt": "d9adfadc3ca623888c3a39343152401ed5e165fed7932479b5f91c51a1cafdf6",
+    "ports.hex": "b67ee0782956d5b57476c7551839e52f5635ca759d1c6cc5c41f0844fc7b5397"
+  }
+}

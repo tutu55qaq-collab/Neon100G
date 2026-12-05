@@ -1,0 +1,96 @@
+{
+  "source": "Vivado 2019.1 SLR3 OOC of all 16 wide-channel contexts with local operand staging",
+  "metrics": {
+    "wns_ns": 0.04,
+    "tns_ns": 0.0,
+    "setup_fail": 0,
+    "setup_endpoints": 121825,
+    "whs_ns": -0.08,
+    "ths_ns": -35.749,
+    "hold_fail": 2334,
+    "hold_endpoints": 121825,
+    "wpws_ns": 1.058,
+    "tpws_ns": 0.0,
+    "pulse_fail": 0,
+    "pulse_endpoints": 40555,
+    "lut": 24197,
+    "ff": 40315,
+    "dsp": 0,
+    "bram36_equivalent": 116.0,
+    "uram": 0,
+    "routable_nets": 33682,
+    "routed_nets": 33682,
+    "route_errors": 0,
+    "physical_counts_slr0_to_slr3": {
+      "lut": [
+        0,
+        0,
+        0,
+        24197
+      ],
+      "ff": [
+        0,
+        0,
+        0,
+        40315
+      ],
+      "dsp": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "bram36_equivalent": [
+        0.0,
+        0.0,
+        0.0,
+        116.0
+      ],
+      "uram": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "dsp_slr": "SLR3",
+    "drc_violations": 47,
+    "drc_by_rule": {
+      "CHECK-2": {
+        "severity": "Advisory",
+        "count": 47
+      }
+    }
+  },
+  "register_paths": {
+    "setup_slack_ns": "0.103",
+    "setup_from": "current_ctx_reg[3]/C",
+    "setup_to": "memory_bank[1].ram_reg_1/ADDRARDADDR[14]",
+    "hold_slack_ns": "0.080",
+    "hold_from": "rotate_input[1].source_reg[1][2]_rep_replica_1/C",
+    "hold_to": "memory_bank[1].pending_data_reg[873]/D"
+  },
+  "clock_ns": 3.2,
+  "application_port_measured": false,
+  "inputs_sha256": {
+    "rtl/qc_channel_prefetch.sv": "4a76e8cda71d799101c0cef81e5e24c1968e6cb28a9de720ea5218c110e1b24b",
+    "rtl/qc_prefetch_map.svh": "f48d5ddf2e05fed27233cb77792b060d6eca14278326717a5cd7e4c6a2196321",
+    "rtl/qc_prefetch_columns.mem": "19b971de62e875767a13104a27a14799c46d7523ef190654ed72d352e2420888",
+    "rtl/qc_prefetch_reads.mem": "42610650c5e2584d479a47451a88453a5e48e75e22a0383646525edf6c95be33",
+    "results/wp2-qc-channel-prefetch.json": "8a335fa9bcdbaa73337a49754a3b6f8116ba770f2270b7042dc7eaa3f371c811",
+    "results/wp2-qc-base.txt": "727cc50cef95733e434111894f64acb3ea6708b21bb4e900da9a9a72de627a82",
+    "tools/wp2_qc_channel_prefetch.py": "b1f562a24aabad34d8da2a94bec9f614d576e5584a8e64311f584b0e6284fe32",
+    "tools/wp2_qc_link_banks.py": "808f4e09176b86d31bc61294c3daa44cc5b87f1fc925545a4b5cce1d8dea1919",
+    "vivado/wp2_unit.tcl": "14e23de080fa6cb97c408b4c4f79cb4f1142cd89aa5dc0c09961ffad78ba721d",
+    "vivado/group.xdc": "df8cad0fb6e62fa196aa4d45305f7dd91bb1a168f73d0f5fe20f74e008a89d47"
+  },
+  "evidence_sha256": {
+    "native.txt": "a2f0fdcaaeb6335114128ee9e28c93879f5577d2eb5451e9c9d378e33658a65b",
+    "unit.dcp": "59cfbc7ffc49b24a9a958283fa6366e90cc89b50ef8b735074244cfed2647bee",
+    "utilization.rpt": "76bae862cc8002b133a3bccc2cb224fec470b0060eaa7a20cf2a45c7ab248984",
+    "timing.rpt": "381f3e871c17c54d4b00113411e3f1e228214871b4e8fc5611d817ac236a96f0",
+    "route.rpt": "e9bd5c2e68f348f7c87129151b5c03339fdb1f10f6ad8c5cdd4f5ef3f0c3261e",
+    "drc.rpt": "95c22768370848f5816088edd7cf4ee34a74ecebc95fe10423e3897d097c3f15",
+    "internal-paths.txt": "003ea4cd51eb0acfaed53f569a938cb98d129b93e55da7f511f72d4934370f6b"
+  }
+}

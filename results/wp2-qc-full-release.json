@@ -314,9 +314,58 @@
     "slr3_ooc": {
       "evidence": "wp2-qc-full-272-link-sixbit-period25-oldest-adaptive-balance-scatter-scan-mainhold-queue-prefetch-ahead-hier-ooc",
       "complete": false,
-      "attempt_receipt_available": false,
+      "attempt_receipt_available": true,
       "routed": false,
       "pass": false,
+      "stopped_after_native_capacity_failure": {
+        "reason": "Stopped the enclosing 272-lane synthesis after the source-matched hard-memory subset failed native SLR3 placement.",
+        "paired_evidence": "wp2-qc-ahead-memory-occupancy-ooc",
+        "channel_checkpoint_sha256": "035f34d837bf9d618f203ede43809d44112953837b7183728f217e97bec78aca",
+        "subset_ramb36_equivalent": 747,
+        "slr3_full_block_sites": 672,
+        "budget_bram36": 560,
+        "complete_receiver_routed": false,
+        "preserved_checkpoints": [
+          "channel-cut.dcp",
+          "lane.dcp",
+          "narrow-linked.dcp",
+          "shell.dcp"
+        ]
+      },
+      "native_synthesis_stages": {
+        "channel-cut-utilization.rpt": {
+          "lut": 24179.0,
+          "bram36": 116.0,
+          "uram": 0.0,
+          "dsp": 0.0
+        },
+        "lane-utilization.rpt": {
+          "lut": 752.0,
+          "bram36": 0.0,
+          "uram": 0.0,
+          "dsp": 0.0
+        },
+        "shell-utilization.rpt": {
+          "lut": 28078.0,
+          "bram36": 64.5,
+          "uram": 16.0,
+          "dsp": 0.0
+        },
+        "narrow-shell.rpt": {
+          "lut": 74924.0,
+          "bram36": 308.0,
+          "uram": 0.0,
+          "dsp": 0.0
+        },
+        "narrow-linked.rpt": {
+          "lut": 86956.0,
+          "bram36": 308.0,
+          "uram": 0.0,
+          "dsp": 0.0
+        }
+      },
+      "full_linked_utilization_available": false,
+      "timing_available": false,
       "physical_memory_subset": {
         "evidence": "wp2-qc-ahead-memory-occupancy-ooc",
         "optimized": {
@@ -328,7 +377,9 @@
           "dsp": 0.0
         },
         "native_placement_error": "ERROR: [Place 30-640] Place Check : This design requires more RAMB36/FIFO cells than are available in Pblock 'memory_slr3'. This design requires 701 of such cell types but only 672 compatible sites are available in Pblock 'memory_slr3'. Please consider increasing the span of Pblock 'memory_slr3' or removing cells from it.",
-        "verified_source_matches": {},
+        "verified_source_matches": {
+          "slr3_ooc": true
+        },
         "complete_receiver": false
       }
     },

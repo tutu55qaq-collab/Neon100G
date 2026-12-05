@@ -10,9 +10,9 @@ import subprocess
 from common import DEFAULT_BIN,ROOT,digest,stage,run_tool
 from wp2_compare import build
 from wp2_hardware import publish
-from wp2_qc_recycling_awgn import write_geometry
+from wp2_qc_recycling_awgn import physical_layout,write_geometry
 from wp2_qc_recycling_control import address_instance,literal
-from wp2_qc_recycling_fabric import PLAN,PERIOD,graph_paths,exceptional_ports,main as allocate
+from wp2_qc_recycling_fabric import PERIOD,graph_paths,exceptional_ports
 from wp2_qc_link_banks import allocation
 
 
@@ -35,7 +35,7 @@ def mux(options,phase):
 
 
 def generate(work,layout,independent=False):
-    fields,spill=graph_paths()
+    fields,spill=graph_paths(**layout.get('schedule',{}))
     extra,_=exceptional_ports(spill)
     profiles=[f['lag'] for f in fields]+extra
     with (work/'geometry.bin').open('rb') as f:
@@ -108,12 +108,15 @@ module neon_qc_recycling_inner(input wire clk,rst,input wire [88:0] issue,first,
             lines.append(address_instance(i,width,base,profiles[i],2 if independent else 1));ids.append(i)
         a,bp=ids;module='neon_qc_recycling_ram' if width==10 else 'neon_qc_recycling_deep'
         lines.append(f'    {module} bram{j}(clk,run,a{a},a{bp},incoming[{a}],incoming[{bp}],previous[{a}],previous[{bp}]);')
-    for j,u in enumerate(layout['ultra']):
+    for j,u in enumerate(layout['ultra']+layout.get('paired',[])):
+        is_ultra=j<len(layout['ultra'])
         read_high=[0]*PERIOD;lo=u['low'];mask=int(u['high_phases'],16)
         for p in range(PERIOD): read_high[(p+lo)%PERIOD]=(mask>>p)&1
         ids=[i for i,_,_ in u['fields']]
-        pack=','.join(reversed([f'incoming[{i}]' for i in ids]+["18'd0"]*(4-len(ids))))
-        lines.append(f"    wire [71:0] u{j}; neon_qc_recycling_ultra #(.LOW({lo}),.LONG_READ({literal(read_high,1)})) u_bank{j}(clk,run,phase,future_cursor,{{{pack}}},u{j});")
+        n=4 if is_ultra else 2
+        macro='neon_qc_recycling_ultra' if is_ultra else 'neon_qc_recycling_pair_ram'
+        pack=','.join(reversed([f'incoming[{i}]' for i in ids]+["18'd0"]*(n-len(ids))))
+        lines.append(f"    wire [{18*n-1}:0] u{j}; {macro} #(.LOW({lo}),.LONG_READ({literal(read_high,1)})) u_bank{j}(clk,run,phase,future_cursor,{{{pack}}},u{j});")
         for k,i in enumerate(ids): lines.append(f'    assign previous[{i}]=u{j}[{18*k}+:18];')
     for u in range(89):
         lines.append(f'    wire [521:0] operands{u};')
@@ -167,18 +170,17 @@ def vectors(work,independent):
     return fixture
 
 
-def main(mode,independent):
-    allocate()
-    name='wp2-qc-recycling-inner-'+('independent-' if independent else '')+mode
+def main(mode,independent,paired=False):
+    layout_file,plan=physical_layout(paired)
+    name='wp2-qc-recycling-inner-'+('paired-' if paired else '')+('independent-' if independent else '')+mode
     tb='sim/tb_qc_recycling_inner.sv'
-    files=RTL+[tb,PLAN,'tools/wp2_qc_recycling_inner.py','tools/wp2_qc_recycling_awgn.cpp','tools/wp2_qc_recycling_awgn.py',
+    native_rtl=RTL+(['rtl/qc_recycling_pair_ram.sv'] if paired else [])
+    files=native_rtl+[tb,plan,'tools/wp2_qc_recycling_inner.py','tools/wp2_qc_recycling_awgn.cpp','tools/wp2_qc_recycling_awgn.py','tools/wp2_qc_recycling_paired.py',
         'tools/wp2_qc_recycling_fabric.py','tools/wp2_qc_recycling_control.py','results/wp2-qc-base.txt']
     work=stage(name,files)
-    layout_file=ROOT/'build/wp2-qc-recycling-fabric/layout.json'
-    if digest(layout_file)!=json.loads((ROOT/PLAN).read_bytes())['layout_sha256']: raise ValueError('Stale physical allocation')
     layout=json.loads(layout_file.read_bytes());write_geometry(work,layout);generate(work,layout,independent)
     glbl=DEFAULT_BIN.parent/'data/verilog/src/glbl.v'
-    run_tool(DEFAULT_BIN,'xvlog',['--sv',*RTL,TOP,tb,str(glbl)],work,'compile.txt')
+    run_tool(DEFAULT_BIN,'xvlog',['--sv',*native_rtl,TOP,tb,str(glbl)],work,'compile.txt')
     if mode=='compile': return
     fixture=vectors(work,independent)
     bench='tb_qc_recycling_independent' if independent else 'tb_qc_recycling_inner'
@@ -189,7 +191,9 @@ def main(mode,independent):
     publish(name,work,files+[TOP],['compile.txt','elab.txt','sim.txt','events.hex','geometry.bin'],
         dict(source='Native XSim, 267 check lanes with all posterior and check-state banks connected on the frozen graph',
              seed=28570723,observed_words=[0,5,1],iterations_exercised_per_word=7,scalar_checks=155904,
-             checked_posterior_updates=4462080,posterior_uram=123,check_state_uram=141,posterior_ramb18=1024,posterior_ramb36=11,
+             checked_posterior_updates=4462080,posterior_uram=len(layout['ultra']),check_state_uram=141,
+             posterior_ramb18=sum(b['primitive']=='RAMB18E2' for b in layout['blocks'])+len(layout.get('paired',[])),
+             posterior_ramb36=sum(b['primitive']=='RAMB36E2' for b in layout['blocks']),layout_sha256=digest(layout_file),
              word_start_visits=([0,2,1] if independent else [0,0,0]),local_status_per_word=independent,
              mismatches=0,external_operands='received channel samples on first use only',received_fixture_sha256=fixture,
              excludes='admission/initial LLR memory, stop scheduler, hard-decision egress, BCH, CRC and application rate'))
@@ -198,4 +202,5 @@ def main(mode,independent):
 if __name__=='__main__':
     parser=ArgumentParser(description=__doc__);parser.add_argument('mode',choices=('compile','xsim'))
     parser.add_argument('--independent',action='store_true',help='stagger the three word lifetimes and use logic-only address descriptors')
-    args=parser.parse_args();main(args.mode,args.independent)
+    parser.add_argument('--paired',action='store_true',help='use shared 36-bit block-RAM words and the earlier final layer')
+    args=parser.parse_args();main(args.mode,args.independent or args.paired,args.paired)

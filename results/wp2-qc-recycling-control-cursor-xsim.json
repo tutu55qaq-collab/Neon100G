@@ -1,0 +1,82 @@
+{
+  "source": "Vivado 2019.1 physical RAMs and internal phase/epoch/address control on eight 18-bit posterior streams",
+  "allocated_ports": {
+    "bram18": [
+      [
+        2494,
+        0,
+        412
+      ],
+      [
+        938,
+        412,
+        186
+      ]
+    ],
+    "bram36": [
+      [
+        2080,
+        0,
+        1154
+      ],
+      [
+        2123,
+        1154,
+        893
+      ]
+    ],
+    "uram": {
+      "low": 1037,
+      "high_phases": "fffffffffffffffff03ff",
+      "fields": [
+        [
+          816,
+          30,
+          7
+        ],
+        [
+          2215,
+          0,
+          0
+        ],
+        [
+          817,
+          29,
+          7
+        ],
+        [
+          2214,
+          1,
+          0
+        ]
+      ]
+    }
+  },
+  "descriptor_mapping": "per-phase cursor metadata, lazy reset",
+  "application_port_measured": false,
+  "excludes": "remaining RAMs, producer and consumer adapters, check logic and frame handling",
+  "checked_bits": 1210716,
+  "clocks": 10752,
+  "advance_pauses": 558,
+  "resets": 2,
+  "incorrect_bits": 0,
+  "inputs_sha256": {
+    "rtl/qc_recycling_ram.sv": "f3e802c0340d03ff3dec4c698ba3fa12cef860b882714107d09991c1e51e84e7",
+    "rtl/qc_recycling_address.sv": "89ffc1b34fbe62942f82324364f33a5af0e9c9aafbe0dd31e8680d05992e8933",
+    "results/wp2-qc-recycling-fabric.json": "e0140d7367a57b2a95239417f4e99f1344d9eaabd6a633676c088583c03d8124",
+    "tools/wp2_qc_recycling_control.py": "05b17bb4886e2f989421f2c810adcd46c2e2b3aa7e0189dc2d2089a4eb425a61",
+    "tools/wp2_qc_recycling_fabric.py": "aa773b5a53bc6b8fd26c233f0931bf3d7161f434c63b9608e5915d09bb837967",
+    "tools/wp2_qc_recycling_ports.py": "066c9898459d0ca17d174c8e50875a8ecdca1cef4c5f7375b6f4c15af50ec55b",
+    "tools/wp2_qc_link_banks.py": "808f4e09176b86d31bc61294c3daa44cc5b87f1fc925545a4b5cce1d8dea1919",
+    "tools/wp2_qc_segmented_ports.py": "ffb755a8d12f20a51a64598056a0c166d9d441e6acb52e468353c62c7c22b66f",
+    "results/wp2-qc-base.txt": "727cc50cef95733e434111894f64acb3ea6708b21bb4e900da9a9a72de627a82",
+    "sim/tb_qc_recycling_control.sv": "17f6ea3a7ab13d6511758f76fe163836d7ac02da6354588e79f9e4cd6d45edd8",
+    "rtl/qc_recycling_control.sv": "d4366e6fe8a19cf25c59244b3e356a13bd73047e5e003f86750052e91768022e"
+  },
+  "evidence_sha256": {
+    "compile.txt": "0f4c7a268f94db1f010dd35d236a2a158c7020e53d51e9879420ad8fe931785a",
+    "elab.txt": "73579be98605a6d46f545150f188e151e14e3d2b91604605fc3a2b59a75c192d",
+    "sim.txt": "3fdd19564914756d8ebc78a54543be943920f84b5e6906137e65a4032b6ac77c",
+    "control.hex": "75417abea6a87844a7215ce58b545fbb6e3a74dcddd825173de96f6058affbb0"
+  }
+}

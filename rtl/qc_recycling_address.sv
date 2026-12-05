@@ -9,6 +9,35 @@ module neon_qc_recycling_address #(
 )(
     input wire clk,rst,advance,input wire [6:0] phase,output reg [W-1:0] address
 );
+    if(ARRAY_ROM==3) begin : per_phase_cursor
+        // Each physical phase revisits its orbit one epoch later. Keep
+        // only address metadata here. Posterior samples stay in the
+        // instantiated block RAM. A reset lazily reseeds all 84 phases.
+        function automatic [84*W-1:0] endpoint(input last);
+            for(integer p=0;p<84;p=p+1)
+                endpoint[W*p+:W]=(last ? PLUS[W*p+:W] : WRAP[W*p+:W])+LIMITS[(W+1)*p+:W+1]-last;
+        endfunction
+        wire [W-1:0] seed,base,last;
+        neon_qc_phase_table #(.W(W),.TABLE(PLUS)) seed_address(phase,seed);
+        neon_qc_phase_table #(.W(W),.TABLE(endpoint(0))) start_address(phase,base);
+        neon_qc_phase_table #(.W(W),.TABLE(endpoint(1))) last_address(phase,last);
+        (* ram_style="distributed" *) reg [W-1:0] cursor[0:127];
+        reg first_epoch,first0,v0,v1;
+        reg [6:0] p0,p1;
+        reg [W-1:0] read0,seed0,current,base0,base1,last0,last1;
+        always @(posedge clk) begin
+            if(rst) begin first_epoch<=1;v0<=0;v1<=0;end
+            else if(advance) begin
+                if(phase==83) first_epoch<=0;
+                v0<=1;v1<=v0;first0<=first_epoch;
+                p0<=phase;p1<=p0;read0<=cursor[phase];seed0<=seed;
+                current<=first0 ? seed0 : read0;
+                base0<=base;base1<=base0;last0<=last;last1<=last0;
+                if(v1) cursor[p1]<=current==last1 ? base1 : current+1'b1;
+                address<=current;
+            end
+        end
+    end else begin : epoch_address
     wire [K*W-1:0] epochs;
     for(genvar k=0;k<K;k=k+1) begin: orbit_length
         localparam integer N=PERIODS[12*k+:12];
@@ -68,6 +97,7 @@ module neon_qc_recycling_address #(
         counter1<=counter0;
         offset<=counter0<limit?positive:wrapped;
         address<=counter1+offset;
+    end
     end
 endmodule
 

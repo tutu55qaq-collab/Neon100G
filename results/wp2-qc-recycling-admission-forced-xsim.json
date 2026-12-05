@@ -1,0 +1,39 @@
+{
+  "source": "Vivado 2019.1 admission and independent stop-control XSim; syndrome flags replay independently decoded receive decisions",
+  "force_six": true,
+  "word_count": 255,
+  "visited_groups": 599,
+  "issued_word_iterations": 1530,
+  "retired_words": 255,
+  "first_witness_sixth_word_passes": 6,
+  "retired_once": true,
+  "issued_or_retired_tag_errors": 0,
+  "late_decisions": 0,
+  "stale_feedback_rejected": true,
+  "source_superframes": 1,
+  "source_cadence_sha256": "b75103ce2769bcf59caf631139d849708f11a991b2a626722f3ae93fbbe6dbf0",
+  "peak_waiting_llrs": 158976,
+  "peak_waiting_dp_symbols": 39744,
+  "fifo_dp_symbol_capacity": 57344,
+  "fits_stated_fifo_without_other_waiting_storage": true,
+  "max_admission_wait_clocks": 242,
+  "outer_zero_only_at_six_observed": 12,
+  "decision_delay_after_final_arithmetic_clocks": 8,
+  "application_port_measured": false,
+  "excludes": "first-use data storage, on-chip syndrome calculation, BCH/CRC and full-rate payload output",
+  "inputs_sha256": {
+    "rtl/qc_cyclic_admission.sv": "363abd9a4c867724c57d3325a5d5155837b48d771ec9cd0cc641a6fd0f74c0c9",
+    "sim/tb_qc_cyclic_admission.sv": "db4e1448f038985a286228dc13d50b7f8bb877f1118f86b9a7cef4dfa2cf64b1",
+    "tools/wp2_qc_cyclic_admission.py": "b4876b898c680a0adcff17d06241572fcab6aa7a0090f86c5bd3907840cb7e73",
+    "results/wp2-qc-sixbit.json": "c56d9607a18edf09a4825d1acb9c247b8ad93eac4d365cd260fd83e614b78e29",
+    "results/wp2-qc-adaptive.json": "0110929985db609dae580927cba6c9f131c11425d6a286e9aa2786c1837d0258",
+    "results/wp2-qc-full-272-leading-strict-period25-oldest-adaptive-balance-255-xsim.json": "abdcd2e195fb72606a7089ec42fa8e609ecd0a53bd6ba97acb402d3b3d0b503f",
+    "results/wp2-qc-recycling-paired-fabric.json": "c9651838da7d88833463dc58ad4da185b9e00e3534f93a043de774238cbc9dce"
+  },
+  "evidence_sha256": {
+    "visits.txt": "99fd98932a524ec417ed9f2b039dbb4e52d5d342f677360869e9d35ab831d5cd",
+    "compile.txt": "c1205f87eecb6c8a9909b212423e28f5a339535ead1ae2ffb0fdd77f78d0df53",
+    "elab.txt": "1a6b9364a233cbcb0828025f096418fba51167fdb4ffbbfa7c8983a14d5a9df8",
+    "sim.txt": "42269edf363f83ef9976e4b5ecabfe3dcf3fb5823f26d82984032c6dc97a9aed"
+  }
+}

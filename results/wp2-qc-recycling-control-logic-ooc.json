@@ -1,0 +1,148 @@
+{
+  "source": "Vivado 2019.1 physical RAMs and internal phase/epoch/address control on eight 18-bit posterior streams",
+  "allocated_ports": {
+    "bram18": [
+      [
+        2494,
+        0,
+        412
+      ],
+      [
+        938,
+        412,
+        186
+      ]
+    ],
+    "bram36": [
+      [
+        2080,
+        0,
+        1154
+      ],
+      [
+        2123,
+        1154,
+        893
+      ]
+    ],
+    "uram": {
+      "low": 1037,
+      "high_phases": "fffffffffffffffff03ff",
+      "fields": [
+        [
+          816,
+          30,
+          7
+        ],
+        [
+          2215,
+          0,
+          0
+        ],
+        [
+          817,
+          29,
+          7
+        ],
+        [
+          2214,
+          1,
+          0
+        ]
+      ]
+    }
+  },
+  "descriptor_mapping": "explicit logic, orbit endpoints",
+  "application_port_measured": false,
+  "excludes": "remaining RAMs, producer and consumer adapters, check logic and frame handling",
+  "metrics": {
+    "wns_ns": 0.642,
+    "tns_ns": 0.0,
+    "setup_fail": 0,
+    "setup_endpoints": 2431,
+    "whs_ns": -0.08,
+    "ths_ns": -15.996,
+    "hold_fail": 461,
+    "hold_endpoints": 2431,
+    "wpws_ns": 0.9,
+    "tpws_ns": 0.0,
+    "pulse_fail": 0,
+    "pulse_endpoints": 986,
+    "lut": 392,
+    "ff": 981,
+    "dsp": 0,
+    "bram36_equivalent": 1.5,
+    "uram": 1,
+    "routable_nets": 1200,
+    "routed_nets": 1200,
+    "route_errors": 0,
+    "physical_counts_slr0_to_slr3": {
+      "lut": [
+        0,
+        0,
+        0,
+        392
+      ],
+      "ff": [
+        0,
+        0,
+        0,
+        981
+      ],
+      "dsp": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "bram36_equivalent": [
+        0.0,
+        0.0,
+        0.0,
+        1.5
+      ],
+      "uram": [
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    "dsp_slr": "SLR3",
+    "drc_violations": 0,
+    "drc_by_rule": {}
+  },
+  "register_paths": {
+    "setup_slack_ns": "0.642",
+    "setup_from": "ultra_bank/CLK",
+    "setup_to": "prior_reg[123]/D",
+    "hold_slack_ns": "0.065",
+    "hold_from": "address0/orbit_length[3].epoch_reg[6]/C",
+    "hold_to": "address0/orbit_length[3].epoch_reg[9]/D"
+  },
+  "clock_ns": 3.2,
+  "inputs_sha256": {
+    "rtl/qc_recycling_ram.sv": "f3e802c0340d03ff3dec4c698ba3fa12cef860b882714107d09991c1e51e84e7",
+    "rtl/qc_recycling_address.sv": "32140dd030ecd0074686092d7f9ca9afa77045647d02180c3fd5fb9b6c7e61ec",
+    "results/wp2-qc-recycling-fabric.json": "c887aa7024bd910c8ca33ffcff48fb46a90abef6211a1660d0264b8932ebaa24",
+    "tools/wp2_qc_recycling_control.py": "2db34bc5e3c6e11665ba432367390494e45e6a731569c773c11d24f7c72ca521",
+    "tools/wp2_qc_recycling_fabric.py": "03aaca08514d40d1338c195da2cc94ffbfb38783ca1c4c364f81542180227b15",
+    "tools/wp2_qc_recycling_ports.py": "066c9898459d0ca17d174c8e50875a8ecdca1cef4c5f7375b6f4c15af50ec55b",
+    "tools/wp2_qc_link_banks.py": "808f4e09176b86d31bc61294c3daa44cc5b87f1fc925545a4b5cce1d8dea1919",
+    "tools/wp2_qc_segmented_ports.py": "ffb755a8d12f20a51a64598056a0c166d9d441e6acb52e468353c62c7c22b66f",
+    "results/wp2-qc-base.txt": "727cc50cef95733e434111894f64acb3ea6708b21bb4e900da9a9a72de627a82",
+    "vivado/wp2_unit.tcl": "14e23de080fa6cb97c408b4c4f79cb4f1142cd89aa5dc0c09961ffad78ba721d",
+    "vivado/group.xdc": "df8cad0fb6e62fa196aa4d45305f7dd91bb1a168f73d0f5fe20f74e008a89d47",
+    "rtl/qc_recycling_control.sv": "dfa21d84a6684965cc9107065b8ed7025984d5118a0f3abca268a00f9bf85081"
+  },
+  "evidence_sha256": {
+    "native.txt": "72b820cea0a655be4a454918d714310653022466b9047efe7ee54fc4f4d4c750",
+    "unit.dcp": "642ecaae3a1d1801fa3bfeea2ffeddf8dcde3b12486712cc6935cb8b9a27af03",
+    "timing.rpt": "ea4a901f6c4876910246cec2f8d2cc7f74eb77a5224d3340e40acdffec326266",
+    "route.rpt": "b5bd5018ca895230b459e82ce73391d021723cfdc2503b838985a167f74eccb0",
+    "utilization.rpt": "839cb7aa64ef56753bf6aa249f603b7e0abd0390552ec85cc68ee8751b057ca3",
+    "drc.rpt": "c542dd176201fd70bed843048b5f16b13cd76bc47ea57f4af2d0bb79fc121032",
+    "internal-paths.txt": "0a5f4944a54a6fb36cadaced5e24ac25b5eae04c34bc9ed4956f7a6aceddb745",
+    "native-attempt-1.txt": "aaa62158d3b45239c20925426179b0341feb5180ed41af1c65e4c186743fbabc"
+  }
+}

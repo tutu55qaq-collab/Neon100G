@@ -21,7 +21,7 @@ template<class T> void read_exact(std::istream& file,T* dst,std::size_t n) {
 }
 struct Pin {int var,read_port,early,write_port,late,first,last;};
 struct Check {int tick,unit;};
-struct Port {int ultra;std::array<std::array<int,3>,84> address;};
+struct Port {int kind;std::array<std::array<int,3>,84> address;};
 struct Read {int pin,turn_offset;};
 struct Fixture {
     int cells;
@@ -38,7 +38,7 @@ struct Fixture {
         int count;read_exact(geometry,&cells,1);read_exact(geometry,&count,1);
         require(count==2530 && cells>0,"wrong topology size");ports.resize(count);
         for(auto& port:ports) {
-            read_exact(geometry,&port.ultra,1);
+            read_exact(geometry,&port.kind,1);
             for(auto& row:port.address) read_exact(geometry,row.data(),3);
         }
         static_assert(sizeof(Pin)==7*4 && sizeof(Check)==2*4,"fixture storage");
@@ -127,8 +127,10 @@ struct Model {
             const auto& port=f.ports[i];
             auto row=port.address[phase];
             int wa,ra;
-            if(port.ultra) {
-                wa=row[0]+4*(t&2047);ra=row[0]+4*((t-row[1])&2047);
+            if(port.kind) {
+                int stride=port.kind==1?4:2,mask=port.kind==1?2047:511;
+                require(row[1]>0 && row[1]<=mask,"shared-port reader collided with its writer");
+                wa=row[0]+stride*(t&mask);ra=row[0]+stride*((t-row[1])&mask);
             } else {
                 int offset=(epoch-row[1])%row[2];if(offset<0) offset+=row[2];
                 wa=ra=row[0]+offset;

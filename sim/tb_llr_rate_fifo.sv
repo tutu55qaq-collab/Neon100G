@@ -1,5 +1,5 @@
 `timescale 1ns/1ps
-module tb_llr_rate_fifo #(parameter PIPE_BANKS=0);
+module tb_llr_rate_fifo #(parameter PIPE_BANKS=0, ROW_BITS=9, ULTRA_BANKS=16);
     reg clk=0,rst=1,valid=0,ready=0;
     always #1.6 clk=~clk;
     reg [4:0] count=0;
@@ -7,7 +7,8 @@ module tb_llr_rate_fifo #(parameter PIPE_BANKS=0);
     wire accept,ov;
     wire [4:0] oc;
     wire [1663:0] dout;
-    neon_llr_rate_fifo #(.PIPE_BANKS(PIPE_BANKS)) dut(clk,rst,valid,count,din,accept,ready,ov,oc,dout);
+    neon_llr_rate_fifo #(.PIPE_BANKS(PIPE_BANKS),.ROW_BITS(ROW_BITS),.ULTRA_BANKS(ULTRA_BANKS))
+        dut(clk,rst,valid,count,din,accept,ready,ov,oc,dout);
     integer sent=0,received=0,rejections=0,peak=0,full_reads=0,full_writes=0;
     integer simultaneous=0,after_stall=0,ticks=0;
     reg held=0;
@@ -63,11 +64,11 @@ module tb_llr_rate_fifo #(parameter PIPE_BANKS=0);
         if(rejections!=0) $fatal(1,"Unexpected pre-overload backpressure");
         after_stall=peak;
         // Force a full ring, resume full read and write, then drain its tail.
-        repeat(900) tick(28,0);
+        repeat(900 << (ROW_BITS-9)) tick(28,0);
         if(rejections==0) $fatal(1,"Overload not flagged");
         repeat(650) tick(28,1);
         for(integer n=1;n<=28;n=n+1) tick(n,1);
-        repeat(650) tick(0,1);
+        repeat(650 << (ROW_BITS-9)) tick(0,1);
         if(sent!=received || ov || dut.resident!=0 || !simultaneous || full_reads<1000)
             $fatal(1,"Drain or width failure");
         $display("NEON_LLR_FIFO_PASS ticks=%0d symbols=%0d pre_peak=%0d peak=%0d refused=%0d both=%0d read104=%0d write112=%0d",
@@ -78,4 +79,8 @@ endmodule
 
 module tb_llr_banked_fifo;
     tb_llr_rate_fifo #(.PIPE_BANKS(1)) test();
+endmodule
+
+module tb_llr_cyclic_fifo;
+    tb_llr_rate_fifo #(.PIPE_BANKS(1),.ROW_BITS(11),.ULTRA_BANKS(28)) test();
 endmodule

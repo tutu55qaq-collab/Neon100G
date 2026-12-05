@@ -1,5 +1,6 @@
 """Run received AWGN words through the 267-check cyclic physical memory schedule."""
 from array import array
+from argparse import ArgumentParser
 from collections import defaultdict
 import json
 from pathlib import Path
@@ -13,19 +14,33 @@ from wp2_qc_full import get_vectors
 from wp2_qc_link_banks import allocation
 from wp2_qc_recycling_fabric import START, ROTATION, PERIOD, PLAN, exceptional_ports, graph_paths, main as allocate
 from wp2_qc_recycling_ports import fixed_write, recycle
+import wp2_qc_recycling_paired as paired_fabric
 
 
-def location(row,z):
-    v=(35*z-ROTATION[row])%256
-    return START[row]+21*(v//64)+min(20,v%64//3), (3 if v%64==63 else v%64%3)
+def physical_layout(paired):
+    if paired:
+        paired_fabric.main()
+        name,plan=paired_fabric.NAME,paired_fabric.PLAN
+    else:
+        allocate()
+        name,plan='wp2-qc-recycling-fabric',PLAN
+    path=ROOT/'build'/name/'layout.json'
+    if digest(path)!=json.loads((ROOT/plan).read_bytes())['layout_sha256']:
+        raise ValueError('Stale physical allocation')
+    return path,plan
 
 
 def write_geometry(work,layout):
-    fields,spill=graph_paths()
+    schedule=layout.get('schedule',dict(starts=START,rotations=ROTATION,lift_multiplier=35))
+    fields,spill=graph_paths(**schedule)
+    def location(row,z):
+        v=(schedule['lift_multiplier']*z-schedule['rotations'][row])%256
+        return schedule['starts'][row]+21*(v//64)+min(20,v%64//3), (3 if v%64==63 else v%64%3)
     extra,spill_assignment=exceptional_ports(spill)
     field_id={tuple(f['id']):i for i,f in enumerate(fields)}
     profiles=[f['lag'] for f in fields]+extra
-    retime={i:(late,early) for u in layout['ultra'] for i,late,early in u['fields']}
+    shared_banks=layout['ultra']+layout.get('paired',[])
+    retime={i:(late,early) for u in shared_banks for i,late,early in u['fields']}
     rows,edges=allocation()
     # Each logical pin gets its natural variable, physical read port and
     # read advance, physical write port and write delay, first/last-use bits.
@@ -33,7 +48,7 @@ def write_geometry(work,layout):
     helper=defaultdict(int)
     clocks=array('i')
     for r in range(29):
-        residue=(START[r]+20)%21
+        residue=(schedule['starts'][r]+20)%21
         shared=87+helper[residue];helper[residue]+=1
         for z in range(256):
             t,role=location(r,z)
@@ -73,29 +88,28 @@ def write_geometry(work,layout):
             if actual!=depth: raise ValueError('Incorrect physical depth')
             port_rows[i]=[0]+[v for b,e,n in rowspec for v in (cells+base+b,e,n)]
         cells+=2048 if bank['primitive']=='RAMB36E2' else 1024
-    for u in layout['ultra']:
+    for number,u in enumerate(shared_banks):
+        is_ultra=number<len(layout['ultra'])
         mask=int(u['high_phases'],16)
         read_lag=[None]*PERIOD
         for p in range(PERIOD):
             age=u['low']+PERIOD*((mask>>p)&1)
             read_lag[(p+age)%PERIOD]=age
         for j,(i,_,_) in enumerate(u['fields']):
-            port_rows[i]=[1]+[v for age in read_lag for v in (cells+j,age,0)]
-        cells+=2048*4
+            port_rows[i]=[1 if is_ultra else 2]+[v for age in read_lag for v in (cells+j,age,0)]
+        cells+=2048*4 if is_ultra else 512*2
     with (work/'geometry.bin').open('wb') as f:
         array('i',[cells,len(port_rows)]).tofile(f)
         for spec in port_rows: array('i',spec).tofile(f)
         clocks.tofile(f);pins.tofile(f)
 
 
-def main():
+def main(paired=False):
     if sys.byteorder!='little' or array('i').itemsize!=4: raise ValueError('Requires little-endian 32-bit integer fixture')
-    allocate()
-    name='wp2-qc-recycling-awgn'
+    layout_file,plan=physical_layout(paired)
+    name='wp2-qc-recycling-'+('paired-' if paired else '')+'awgn'
     driver='tools/wp2_qc_recycling_awgn.cpp'
     sources,work,env,exe=build([driver],driver=driver)
-    layout_file=ROOT/'build/wp2-qc-recycling-fabric/layout.json'
-    if digest(layout_file)!=json.loads((ROOT/PLAN).read_bytes())['layout_sha256']: raise ValueError('Stale allocation')
     write_geometry(work,json.loads(layout_file.read_bytes()))
     baseline=json.loads((ROOT/'results/wp2-qc-fixed-compute-xsim.json').read_bytes())['receiver_fixture_sha256']
     folder=ROOT/'build/wp2-qc-strict7-sixbit-vectors'
@@ -107,7 +121,7 @@ def main():
     result=json.loads((work/'observed.json').read_bytes())
     result.update(source='Cycle-scheduled software model of the 267-check posterior RAM fabric and local check-state return, AWGN seed 28570723',
                   fixture_sha256=baseline,layout_sha256=digest(layout_file),geometry_sha256=digest(work/'geometry.bin'),
-                  inputs_sha256={p:digest(ROOT/p) for p in sources+[PLAN,'tools/wp2_qc_recycling_awgn.py','tools/wp2_qc_recycling_fabric.py']},
+                  inputs_sha256={p:digest(ROOT/p) for p in sources+[plan,'tools/wp2_qc_recycling_awgn.py','tools/wp2_qc_recycling_fabric.py','tools/wp2_qc_recycling_paired.py']},
                   excludes='hardware input loader, synthesized stop/output logic and full RTL application throughput')
     dest=ROOT/'build'/name;dest.mkdir(exist_ok=True,parents=True)
     for f in ('observed.json','geometry.bin'): shutil.copyfile(work/f,dest/f)
@@ -115,4 +129,6 @@ def main():
     print(json.dumps(result,indent=2))
 
 
-if __name__=='__main__': main()
+if __name__=='__main__':
+    cli=ArgumentParser(description=__doc__);cli.add_argument('--paired',action='store_true')
+    main(cli.parse_args().paired)

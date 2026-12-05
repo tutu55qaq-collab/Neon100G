@@ -119,7 +119,7 @@ def fixture(work,profiles):
 
 def main(mode,array_rom):
     allocate()
-    name='wp2-qc-recycling-control-'+{0:'',1:'array-',2:'logic-'}[array_rom]+mode
+    name='wp2-qc-recycling-control-'+{0:'',1:'array-',2:'logic-',3:'cursor-'}[array_rom]+mode
     tb='sim/tb_qc_recycling_control.sv'
     tcl='vivado/wp2_unit.tcl'
     files=RTL+[PLAN,'tools/wp2_qc_recycling_control.py','tools/wp2_qc_recycling_fabric.py','tools/wp2_qc_recycling_ports.py',
@@ -129,7 +129,7 @@ def main(mode,array_rom):
     profiles,units=design(work,array_rom)
     files=files+[GENERATED]
     record=dict(source='Vivado 2019.1 physical RAMs and internal phase/epoch/address control on eight 18-bit posterior streams',
-                allocated_ports=units,descriptor_mapping={0:'packed',1:'inferred word ROM',2:'explicit logic, orbit endpoints'}[array_rom],application_port_measured=False,
+                allocated_ports=units,descriptor_mapping={0:'packed',1:'inferred word ROM',2:'explicit logic, orbit endpoints',3:'per-phase cursor metadata, lazy reset'}[array_rom],application_port_measured=False,
                 excludes='remaining RAMs, producer and consumer adapters, check logic and frame handling')
     if mode=='xsim':
         reads,pauses,resets=fixture(work,profiles)
@@ -154,6 +154,7 @@ if __name__=='__main__':
     parser.add_argument('mode',choices=('xsim','ooc'))
     parser.add_argument('--array-rom',action='store_true',help='select each precomputed descriptor by its seven-bit word address')
     parser.add_argument('--logic-rom',action='store_true',help='keep the phase descriptors in logic and share constant orbit endpoints')
+    parser.add_argument('--cursor',action='store_true',help='store the 84 live address counters locally in distributed RAM')
     args=parser.parse_args()
-    if args.array_rom and args.logic_rom: parser.error('choose one descriptor mapping')
-    main(args.mode,2 if args.logic_rom else int(args.array_rom))
+    if sum((args.array_rom,args.logic_rom,args.cursor))>1: parser.error('choose one descriptor mapping')
+    main(args.mode,3 if args.cursor else 2 if args.logic_rom else int(args.array_rom))

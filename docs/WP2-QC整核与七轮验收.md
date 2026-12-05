@@ -231,9 +231,34 @@ CRC-32 对错误记录的漏检概率等于其错误多项式落入 CRC 核的�
 
 同一组存储及地址发生器已在 SLR3 布通，实占 **914 LUT、1,048 FF、1 URAM、1.5 BRAM36 等效、0 DSP**，1,577 条网络全部布通。内部建立 / 保持为 **+0.413 / +0.067 ns**。完整校验状态与整个后验阵列另行计费。[内部寻址 SLR3 布线](../results/wp2-qc-recycling-control-ooc.json)
 
-让 Vivado 按字推断地址 ROM 后，同一小块布线使用 260 LUT、917 FF、1 URAM、7 BRAM36 等效，内部建立 / 保持为 +0.524 / +0.066 ns。额外 5.5 个 BRAM36 已超过整核小计余下的 1 个。独立码字版本改用显式 LUT 保存地址描述。该寻址实现已在同一组真实存储上通过 1,210,716 位的 XSim 检查。[按字推断的布线结果](../results/wp2-qc-recycling-control-array-ooc.json) · [显式 LUT 寻址 XSim](../results/wp2-qc-recycling-control-logic-xsim.json)
+| 同一寻址样本，SLR3 原生布局布线 | LUT | FF | URAM | BRAM36 等效 | 内部建立 / 保持 |
+|---|---:|---:|---:|---:|---|
+| 原逐位选择 | 914 | 1,048 | 1 | 1.5 | +0.413 / +0.067 ns |
+| 按字推断地址 ROM | 260 | 917 | 1 | 7 | +0.524 / +0.066 ns |
+| 显式 LUT 地址表 | 392 | 981 | 1 | 1.5 | +0.642 / +0.065 ns |
+
+按字推断多用了 5.5 个 BRAM36，超过存储小计余下的 1 个。独立码字版本采用显式 LUT 地址表。同一地址样本比原实现少 522 LUT，1,200 条网络全部布通，零路由错误。其 1,210,716 位 XSim 检查全部正确。该 OOC 的全路径保持为 −0.080 ns，表中保持值针对内部同步路径。[按字推断布线](../results/wp2-qc-recycling-control-array-ooc.json) · [显式 LUT 寻址 XSim](../results/wp2-qc-recycling-control-logic-xsim.json) · [显式 LUT 寻址布线](../results/wp2-qc-recycling-control-logic-ooc.json)
 
 267 路按三枚码字并排计算时，各码字须能独立启动与复用。在指定 1.65% 超帧中，255 枚码字实际平均需要 5.772549 轮。按输入顺序每三枚同时退出，则每组要等最慢的码字，平均 6.188235 轮。即使每 84 拍无空档地执行三枚各一轮，业务速率上限也只有 **102.089 Gb/s**。RTL 已为三枚码字各自设置有效位与首轮位，测试向量在第 0、2、1 次访问分别投入三枚码字。[整链逐码字轮数摘要](../results/wp2-qc-full-272-leading-strict-period25-oldest-adaptive-balance-255-xsim.json) · [独立码字的 RTL 记分器](../sim/tb_qc_recycling_inner.sv)
+
+### 物理存储、逐码字早停与入口容量
+
+29 银行提前预取的首轮缓存已在 SLR3 布通，实占 **24,197 LUT、40,315 FF、116 BRAM36、0 DSP**。33,682 条网络全部布通，内部建立 / 保持为 **+0.103 / +0.080 ns**。该版的 747 BRAM36 存储放置反例已核对首轮缓存检查点摘要，外层综合在保留四个检查点后停止。另一个 1,305 银行的状态阵列已完成 21 个原生检查点的链接与优化，零黑盒，共 8,613 LUT、264 URAM、520.5 BRAM36、0 DSP。该计数覆盖存储和内部寻址，未计入计算到存储的选路逻辑。[提前预取缓存布线](../results/wp2-qc-channel-prefetch-ahead-ooc.json) · [容量反例对应的整核尝试](../results/wp2-qc-full-272-link-sixbit-period25-oldest-adaptive-balance-scatter-scan-mainhold-queue-prefetch-ahead-hier-ooc.json) · [1,305 银行联合综合](../results/wp2-qc-segmented-ports-partitioned-synth.json)
+
+267 路的新层时刻表保留原校验矩阵和分层更新顺序。第 28 层最后一个算术写回在第 1,163 拍，下一次访问在第 1,176 拍，间隔 **13 拍**。1,044 条后验流经固定寄存器对齐后，两两共用 522 个 512 × 36 的 RAMB18，另有 1,024 个独立地址口。含已知前后段的硬存储小计为 **280 URAM、557 BRAM36**。软件按物理地址重放种子 28,570,723 的三枚码字，4,462,080 次边更新与 174,336 个外码输入位全部一致。[完整分配与时刻](../results/wp2-qc-recycling-paired-fabric.json) · [逐拍接收模型](../results/wp2-qc-recycling-paired-awgn.json)
+
+42 个物理码字槽已经实现独立启动、续算、退休和过期判决检查。下表使用真实接收机产生的逐轮停止记录驱动 RTL 控制器，逐拍重放原协议输入。计数包括尚未凑满一枚码字的软值，每 4 个软值折合一个双偏振符号。第六轮收到 57 组外码综合征全零时可提前退出。指定难码字在自适应控制器上仍运行七轮。
+
+| 控制器原生 XSim | 码字数 | 实发码字迭代 | 等待启动的软值峰值，折合双偏振符号 |
+|---|---:|---:|---:|
+| 强制六轮，指定超帧 | 255 | 1,530 | 39,744 |
+| 自适应七轮，指定超帧 | 255 | 1,472 | 60,208 |
+| 强制六轮，连续 64 个超帧 | 16,320 | 97,920 | 40,736 |
+| 自适应七轮，连续 64 个超帧 | 16,320 | 93,926 | 113,592 |
+
+以上四组全部正确退休，未发生迟到判决。原 57,344 符号缓存比指定自适应窗口的峰值少 2,864 个符号。控制器试验对接的是判决重放，完整吞吐仍依赖软值装载、综合征计算和业务出口。[六轮指定窗口](../results/wp2-qc-recycling-admission-forced-xsim.json) · [七轮指定窗口](../results/wp2-qc-recycling-admission-adaptive-xsim.json) · [六轮长序列](../results/wp2-qc-recycling-admission-forced-long-xsim.json) · [七轮长序列](../results/wp2-qc-recycling-admission-adaptive-long-xsim.json)
+
+入口已按 28 个 URAM 银行、每银行 2,048 行实现，阵列可存 **229,376 个双偏振符号**。相应将 12 个延迟小于 512 拍的 72 位后验存储从 URAM 换到 BRAM36，与原 16 URAM 加 12 BRAM36 的入口互换资源。XSim 逐符号核对 1,538,168 个符号，64/120 拍停读与四次重复停顿后均按序交付，过载反例在满时拒收 1,747 拍。含读流水寄存器在内的峰值为 229,596 个符号。12 个替换后验银行用原生 RAMB36E2 另行逐位核对 3,226,752 位，零差异。首轮软值分发与最终硬判输出仍需计费。[入口和后验替换原生 XSim](../results/wp2-qc-recycling-front-xsim.json)
 
 ## 复核入口
 
@@ -267,6 +292,13 @@ python tools/wp2_qc_recycling_awgn.py
 python tools/wp2_qc_recycling_control.py xsim
 python tools/wp2_qc_recycling_control.py ooc --logic-rom
 python tools/wp2_qc_recycling_inner.py xsim --independent
+python tools/wp2_qc_recycling_awgn.py --paired
+python tools/wp2_qc_recycling_inner.py xsim --paired
+python tools/wp2_qc_recycling_impl.py ooc $cyclicXsimSnapshot
+python tools/wp2_qc_cyclic_admission.py --long
+python tools/wp2_qc_cyclic_admission.py --long --forced
+python tools/wp2_qc_recycling_front.py xsim
+python tools/wp2_qc_recycling_front.py ooc
 python tools/wp2_qc_lane.py xsim --six-bit --selected-carry
 python tools/wp2_qc_local_endpoints.py synth --sweeps 4
 python tools/wp2_qc_release.py --archive

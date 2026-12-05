@@ -1,0 +1,34 @@
+{
+  "bits_each_visit": 1556992,
+  "distinct_ram_sources_per_consumer_bit": {
+    "0": 96,
+    "13": 128,
+    "14": 8,
+    "15": 128,
+    "16": 3800,
+    "19": 72,
+    "20": 696,
+    "25": 42,
+    "26": 808,
+    "27": 6596,
+    "28": 45290
+  },
+  "distinct_sources_per_write_bit": {
+    "20": 52,
+    "21": 32,
+    "22": 84,
+    "23": 64,
+    "24": 340,
+    "25": 1120,
+    "26": 5058,
+    "27": 15302,
+    "28": 34432
+  },
+  "generator_sha256": "24e417c3296a3782b70e253d7fbf386fb1ccecc33d6d290fd6c8485954b9f18e",
+  "graph_sha256": "727cc50cef95733e434111894f64acb3ea6708b21bb4e900da9a9a72de627a82",
+  "identity": "a pin delayed by one clock counts as a different selector input",
+  "physical_bus_bits": 56484,
+  "port_certificate_sha256": "ee8bb544273d31247a5c025de728f74f988ab606cdecd2777d0fa0a14ef0b70a",
+  "producer_or_consumer_bus_bits": 57664,
+  "source": "Static mapping of every bit to its physical producer and consumer pins, frozen 272-check schedule"
+}

@@ -1,0 +1,21 @@
+{
+  "source": "Native XSim with 144 Xilinx URAM288_BASE primitives, actual addresses and 272 distinct check records",
+  "compared_state_bits": 16000128,
+  "pause_clocks": 84,
+  "reset_epochs": 2,
+  "mismatches": 0,
+  "vendor_glbl_sha256": "c48753ff3481f46872a09160eee14b5596b37444c1bf2b84bf2acd922e7c982d",
+  "registered_endpoints": true,
+  "inputs_sha256": {
+    "rtl/qc_fixed_state.sv": "bb7643005f2704d9d47f2b9cd838bac886d3deafff81d933160484a139f80ab8",
+    "results/wp2-qc-base.txt": "727cc50cef95733e434111894f64acb3ea6708b21bb4e900da9a9a72de627a82",
+    "results/wp2-qc-fixed-state-plan.json": "bd851c5f11ef9a15fee72ebbc61e1d5e0701c24bfaecba11940f8c9c429960a8",
+    "tools/wp2_qc_fixed_state.py": "3c532fde94a626eae67eb65045717ef0f582958236cc4f76bbf1101fd7ee89eb",
+    "sim/tb_qc_fixed_state.sv": "82366e50e3c799f643b0767e831677ae294fd721ca37105fc923ca1b9109a93b"
+  },
+  "evidence_sha256": {
+    "compile.txt": "c362e6288dfbf417355eb83a8488ec7240b477bb733a2de7d349a71dbcab7978",
+    "elab.txt": "c0a6b4783fca42b40965fda9faf069c0b083bf2b2008b2d8470c1697a38b320d",
+    "sim.txt": "8152bcbc8835b919c1e682afa3b91b2ba95d497a7d18a2b8e874238d7040d696"
+  }
+}

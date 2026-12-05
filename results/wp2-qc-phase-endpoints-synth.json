@@ -1,0 +1,54 @@
+{
+  "source": "Native synth of selectors at actual QC posterior and message pins",
+  "sampled_uram": [
+    0,
+    132,
+    263
+  ],
+  "sampled_ramb18": [
+    0,
+    520,
+    1040
+  ],
+  "sampled_check_lanes": [
+    32,
+    96,
+    160,
+    224,
+    264
+  ],
+  "write_outputs": 324,
+  "read_outputs": 1060,
+  "distinct_source_pins": 7644,
+  "distinct_ram_return_pins": 15160,
+  "full_state_bits_each_visit": 1556992,
+  "excludes": "other endpoint selectors, RAM primitive, check arithmetic, routing and application port",
+  "metrics": {
+    "lut": 10346.0,
+    "lutram": 0.0,
+    "ff": 12282.0,
+    "uram": 0.0,
+    "bram36": 0.0,
+    "dsp": 0.0
+  },
+  "inputs_sha256": {
+    "tools/wp2_qc_phase_endpoints.py": "24e417c3296a3782b70e253d7fbf386fb1ccecc33d6d290fd6c8485954b9f18e",
+    "tools/wp2_qc_segmented_ports.py": "4c3b72ba1f26e18b7c0954b26dd32df63531d59fb7c30b23a63c8f5b7fd5575a",
+    "tools/wp2_qc_link_banks.py": "808f4e09176b86d31bc61294c3daa44cc5b87f1fc925545a4b5cce1d8dea1919",
+    "results/wp2-qc-base.txt": "727cc50cef95733e434111894f64acb3ea6708b21bb4e900da9a9a72de627a82",
+    "results/wp2-qc-segmented-ports.json": "ee8bb544273d31247a5c025de728f74f988ab606cdecd2777d0fa0a14ef0b70a",
+    "results/wp2-qc-phase-endpoints.json": "cb3a0dcd36c8bebdad14510c7ff3978731f1fd863c96b96f61ee00a97b8d3e21",
+    "vivado/qc_storage_cut.tcl": "97aae6afd93be40c6a5e4636c31fa53b4295179489fd188566b8ad4b73deaba4",
+    "vivado/group.xdc": "df8cad0fb6e62fa196aa4d45305f7dd91bb1a168f73d0f5fe20f74e008a89d47"
+  },
+  "evidence_sha256": {
+    "rtl/qc_select_write.sv": "ae0fcba529d60d9a0c4d499d6bc97ee6e9f87d154525bc4179c00f4f36125667",
+    "rtl/qc_select_read.sv": "1fc502018a9e5ecddc40e5b1c23fdc9e389179922b573c50ec335aa293912347",
+    "rtl/qc_select_config.svh": "f01614bc7c53a37cc5fb563b1495c2b0b2b220700dcb6a951e76baa52f7b3b02",
+    "rtl/qc_phase_endpoints.sv": "2446cdebcca5c03b699ea5b9ac654db9e1faa844d26cd0d8d19b5831cd6c35a5",
+    "native.txt": "74458cdbf19b00c87eaaf9bd68ebaf8a192dd771dae517d780dabe93891660fa",
+    "utilization.rpt": "29ff16e659d8da0ab071b58a393c8786acdcf4fb4b82a98bbea83ef110a4581e",
+    "hierarchy.rpt": "7c841c3b5a06c72eae249a19a43d06d849ff741b8eb226c15986e4b4ce7c0552",
+    "storage.dcp": "78ff202b6a87f0d44af910fe40375b2e835f73517702a265d6317b5079b8c115"
+  }
+}

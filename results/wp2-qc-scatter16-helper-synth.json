@@ -1,0 +1,39 @@
+{
+  "source": "Vivado 2019.1 synthesis, real 16-lift QC helper with compact channel, 4 contexts and seventh-pass probe",
+  "contexts": 4,
+  "read_lifts": 16,
+  "metrics": {
+    "lut": 249924.0,
+    "lutram": 123648.0,
+    "ff": 24589.0,
+    "uram": 0.0,
+    "bram36": 245.0,
+    "dsp": 1.0
+  },
+  "inputs_sha256": {
+    "rtl/qc_channel_scatter.sv": "9e5ee8b942675d391cadd122b77c30c5573a40ce6d1363ccc8d6c7d97a1df2ef",
+    "rtl/qc_scatter_layout.svh": "968bb40743dd115b8a70a40afc805a06d99c2ab608a66528b07f8e88e845fe33",
+    "rtl/qc_link_banks.mem": "e811c52824ea6341a0abbfdc4153b8c99ba18a70ef587615647eef578f24ad1f",
+    "rtl/qc_link_layout.svh": "9bd4041f03a00d24a4db1d43a94d2f98733df9155a3c33d458ade6c65f34fa09",
+    "rtl/qc_matrix_geometry.svh": "166f496f654f5f39ec952d4d3841e7e2ac8e03bbbc37609dae1023b8caa40a47",
+    "results/wp2-qc-scatter-plan.json": "ff49e0c118a54904f2f4819b4dbf09389b5625d15b7ae0cd3b36bd5b40ae3997",
+    "tools/wp2_qc_scatter.py": "67a995368314159ec1de275df2975e083df305e858e7e6400768ae6d59782e21",
+    "rtl/qc_min_sum_lane.sv": "95ab64355693bf63aec444b162a0d5234439396fc555528349dcf4689c7744b8",
+    "rtl/qc_wide_post.sv": "9957edea024452948e2efd86bdd5ec7b9a0e28383c57fd297410a93e4a84e971",
+    "rtl/qc_link_update.sv": "333273d09c979eab79d548a17907ef0019643a53e17d2f737c89e15241bc0dd9",
+    "rtl/qc_matrix_bank.sv": "9f6be034da10180d3e7c432cdeb175f898abc21c578107f217d9489b84252546",
+    "rtl/qc_outer_probe.sv": "57f5f67807d0cd716d6d06a1bf8519da9b1daccbd0f8a1fd98cb8ef5eec2112a",
+    "rtl/qc_matrix_engine.sv": "1835dee1f3683a2b180526f7964a493bed7a401c155383902df27e0c8ee3acb0",
+    "rtl/qc_outer_masks.svh": "eafc878ccda30054c614ed3a2f3a6f8e13a3ff4994d29144e24382011c07824f",
+    "rtl/qc_load_cases.svh": "4ee759debc059693df6f4540cea06ad934333b443878e0cd5ab9e926df5b8ce7",
+    "rtl/qc_link_slots.mem": "41d55a7decf2120ed9ebd2d429219297d4774270c75b75305b29f9a47d976b15",
+    "vivado/qc_storage_cut.tcl": "08adb7cb0c08ce185952c26934ac04dce0e60d17013dc7590e4d38d87a24f401",
+    "vivado/group.xdc": "df8cad0fb6e62fa196aa4d45305f7dd91bb1a168f73d0f5fe20f74e008a89d47"
+  },
+  "evidence_sha256": {
+    "utilization.rpt": "c5d4cc00acbd3cdc7056300ed343592756228f63b0184babe16509abd8b836db",
+    "hierarchy.rpt": "5b309575849d4cf9b662922cfb34bd0ea07dab227597de81a89af97430f1a71a",
+    "storage.dcp": "acd340b83334a9e541a02c8ac974ed7b45ac194cea3436951aebf240549749ac",
+    "native.txt": "5ff3ac499d790a010c7086f8ef19fc8d83bfe3b65e27ac7e83303f5a673a5697"
+  }
+}

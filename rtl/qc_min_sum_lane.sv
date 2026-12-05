@@ -20,6 +20,15 @@ module neon_qc_min_sum_lane #(parameter EXPLICIT_CARRY=0,THRESHOLD_MIN=0,POSTERI
             default:normalized=7;
         endcase
     endfunction
+    function automatic [31:0] local_magnitude_table(input integer bit_number);
+        reg [2:0] entry;
+        begin
+            for(integer k=0;k<32;k=k+1) begin
+                entry=normalized({{2{k[4]}},k[4:0]});
+                local_magnitude_table[k]=entry[bit_number];
+            end
+        end
+    endfunction
     wire [202:0] cavities;
     wire [28:0] negative;
     wire [10:0] tree[1:63];
@@ -56,10 +65,18 @@ module neon_qc_min_sum_lane #(parameter EXPLICIT_CARRY=0,THRESHOLD_MIN=0,POSTERI
         end else begin
             always @(posedge clk) narrow_cavity<=old_post+(active?(old_state[11+e]?m:-m):7'sd0);
         end
-        always @(posedge clk) begin
-            magnitude<=e<28 || use_q?normalized(cavity):3'd7;
-            signbit<=(e<28 || use_q) && cavity[6];
-        end
+        if(EXPLICIT_CARRY==2) begin : local_magnitude
+            // Outside the sign-extended five-bit interval the normalized
+            // magnitude is always seven. Each output then fits one LUT6.
+            wire outside=(cavity[6]!=cavity[4]) || (cavity[5]!=cavity[4]) || (e==28 && !use_q);
+            wire [2:0] code;
+            for(genvar k=0;k<3;k=k+1) begin
+                LUT6 #(.INIT({32'hffffffff,local_magnitude_table(k)})) rank(
+                    .I0(cavity[0]),.I1(cavity[1]),.I2(cavity[2]),.I3(cavity[3]),.I4(cavity[4]),.I5(outside),.O(code[k]));
+            end
+            always @(posedge clk) magnitude<=code;
+        end else always @(posedge clk) magnitude<=e<28 || use_q?normalized(cavity):3'd7;
+        always @(posedge clk) signbit<=(e<28 || use_q) && cavity[6];
         assign cavities[7*e+:7]=cavity;
         assign negative[e]=signbit;
         assign tree[32+e]={magnitude,3'd7,e[4:0]};
@@ -101,7 +118,10 @@ module neon_qc_min_sum_lane #(parameter EXPLICIT_CARRY=0,THRESHOLD_MIN=0,POSTERI
         if(POSTERIOR_CAP==31 && CAP_EDGES[e]) begin : six_bit_limit
             // The true sum is in [-45,+45]. Its top two bits distinguish
             // positive and negative overflow. Handle -32 symmetrically.
-            wire signed [6:0] sum=$signed(final_q[7*e+:7])+(active?correction:7'sd0);
+            wire signed [6:0] sum;
+            if(EXPLICIT_CARRY) begin : clamped_carry
+                neon_qc_mag_add #(.WIDTH(7)) add_message(final_q[7*e+:7],active?magnitude:3'd0,out_signs[e],sum);
+            end else assign sum=$signed(final_q[7*e+:7])+(active?correction:7'sd0);
             wire hi=!sum[6] && sum[5],lo=sum[6] && !sum[5];
             wire bottom=sum[6] && !(|sum[4:0]);
             always @(posedge clk) next_value<={sum[6],({4{hi}}|sum[4:1])&{4{!lo}},hi|lo|bottom|sum[0]};

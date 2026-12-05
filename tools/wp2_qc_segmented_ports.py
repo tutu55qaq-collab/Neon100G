@@ -3,9 +3,8 @@ from collections import Counter,defaultdict
 from hashlib import sha256
 from heapq import heapify,heappop,heappush
 import argparse
-import json
 import random
-from common import DEFAULT_BIN,ROOT,digest,run_synthesis,run_tool,stage
+from common import DEFAULT_BIN,ROOT,digest,run_synthesis,run_tool,stage,write_plan
 from wp2_qc_link_banks import allocation
 
 
@@ -41,7 +40,7 @@ def phase_options(key,slack):
                 yield (write%PERIOD,read%PERIOD,read//PERIOD-write//PERIOD),(later,earlier)
 
 
-def pack(traffic,slack):
+def pack(traffic,slack,seed=27564):
     options={k:dict(phase_options(k,slack)) for k in traffic}
     remaining={k:v%72 for k,v in traffic.items()}
     targets=defaultdict(list)
@@ -72,7 +71,7 @@ def pack(traffic,slack):
             if not space: break
         insert(dest,pieces)
     units=[s for s,n in traffic.items() for _ in range(n//72)]
-    random.Random(27564).shuffle(units)
+    random.Random(seed).shuffle(units)
     for source in units:
         dest=min(options[source],key=lambda d:(max(wr[d[0]],rd[d[1]]),wr[d[0]]+rd[d[1]],sum(options[source][d]),d))
         insert(dest,[(source,72)])
@@ -88,10 +87,10 @@ def pack(traffic,slack):
     return packets,wr,rd,flight
 
 
-def ultra_selection(packets):
+def ultra_selection(packets,limit=264):
     # Route a regular 264-port factor of full-width packets onto URAM.
     # Remaining wide packets take two independently addressed RAMB18s.
-    limit=264;n=2*PERIOD+2;s=n-2;t=n-1
+    n=2*PERIOD+2;s=n-2;t=n-1
     residual=[[0]*n for _ in range(n)]
     pairs=defaultdict(list)
     for i,((w,r,_),_,bits) in enumerate(packets):
@@ -230,7 +229,7 @@ def main(mode):
                 posterior_bits_per_value=6,check_bits_per_state=38,contexts=13,selected_slack=selected,cases=summary,
                 includes='posterior values and old/new check messages, independent read/write ports and address lifetimes',
                 excludes='channel ingress, final signs, early-stop control, arithmetic, transport muxes, placement and application throughput')
-    (ROOT/'results/wp2-qc-segmented-ports.json').write_bytes((json.dumps(record,indent=2)+'\n').encode())
+    write_plan(ROOT/'results/wp2-qc-segmented-ports.json',record)
     if mode!='plan':
         if selected is None: raise ValueError('No RAM allocation within the state port budget')
         native(mode,packets,umap,bmap,nu,nb)

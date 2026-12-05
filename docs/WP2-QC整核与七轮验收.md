@@ -2,7 +2,7 @@
 
 2026-12-06。生产码型锁定为提升因子 256 的 QC-LDPC，加 56 个 BCH(1023,1003) 和 1 个缩短至 (824,804) 的分量。TPC 已归档。每个超帧的 255 个内码字对应 512 个业务帧，每帧交付 3,524 字节。每个内码字有 29 × 256 = 7,424 个校验，每轮实际参加 830 × 256 = 212,480 条边更新。[冻结校验矩阵](../results/wp2-qc-base.txt) · [历史裁决](WP2-Top4与QC切换.md)
 
-**WP2 尚未放行。** 272 路首版已在强制六轮和自适应七轮下分别交付一个完整超帧。两档都是 512 帧、1,804,288 字节，输入反压与业务错位均为零。第 32 至 480 帧实交分别为 101.527 和 99.873 Gb/s。264 路批次计算网表在无黑盒链接和优化后占 824,589 LUT，Vivado 在 SLR3 放置阶段报告容量不足。WP3 至 WP5 等待同一实现满足业务吞吐与物理门限。[整核放行记录](../results/wp2-qc-full-release.json) · [264 路原生实现](../results/wp2-qc-batch264-linked-ooc.json)
+**WP2 尚未放行。** 272 路首版在强制六轮和自适应七轮下分别交付完整超帧。两档都是 512 帧、1,804,288 字节，输入反压与业务错位均为零。第 32 至 480 帧实交分别为 101.527 和 99.873 Gb/s。264 路批次内码经过局部写回重排，优化后从 824,589 降至 440,863 LUT，与 265,000 LUT 的整核上限相差 175,863。另一套 272 路整核在主计算单元的首轮读口就遇到 SLR3 硬存储容量限制。WP3 至 WP5 等待同一实现满足业务吞吐与物理门限。[整核放行记录](../results/wp2-qc-full-release.json) · [264 路原生实现](../results/wp2-qc-batch264-strided-state38-ordered-gated-linked-ooc.json)
 
 ## 放行口径
 
@@ -164,15 +164,33 @@ CRC-32 对错误记录的漏检概率等于其错误多项式落入 CRC 核的�
 
 九组银行的八路实际计算通路综合为 **11,865 LUT**，比上一版的 12,628 少 763。两枚真实码字的六轮 XSim 复核了 2,549,760 次边更新，外码输入与独立译码器逐位相符。按 33 份计算通路相乘为 391,545 LUT，共用硬存储控制、接收 FIFO 与业务后段尚需额外资源。[八路综合](../results/wp2-qc-batch-word8-strided-ordered-synth.json) · [原生 XSim](../results/wp2-qc-batch2x8-strided-state38-ordered-word-update-xsim.json)
 
+33 份九组银行通路和共享状态 RAM 完成无黑盒链接，原生报告为 445,386 LUT。Vivado 优化后得到 **440,863 LUT、443,664 FF、264 URAM、514 BRAM36、0 DSP**。较上一份原生 264 路网表的 824,589 LUT 减少 383,726。当前计算部分仍比整个 WP2 的 265,000 LUT 上限多 175,863，也已超过 SLR3 的 432,000 LUT。该次运行按资源门限在放置前结束，未生成整核时序与位流。[264 路原生网表和资源门限](../results/wp2-qc-batch264-strided-state38-ordered-gated-linked-ooc.json)
+
 流式综合征接入辅助译码器后的六码字 XSim 同样在 5、7、6、6、6、6 轮结束，348,672 个外码输入位全部一致。256 路主单元的硬判快照改用每列最后一个操作数所在的银行，每个银行每拍取一列，最多 16 拍取齐。另以 21 个独立位图验证同时写入与读出、16 个上下文回绕，以及上下文和轮数标签相同的重新写入，共比对 1,376,256 个自然下标硬判位。[接入真实辅助译码器](../results/wp2-qc-scatter16-helper-scanned-6words-xsim.json) · [主单元硬判缓存](../results/wp2-qc-main256-hard-xsim.json)
 
 主单元硬判缓存独立综合用 384 LUT、65,561 FF、116 BRAM36 和 0 DSP。16 路辅助译码器接入分散写入和折叠硬判、仍并行计算全部综合征的版本用 126,519 LUT、89,257 FF、308 BRAM36 和 1 DSP，LUTRAM 为零。原生分层报告将此 DSP 定位到顶层剩余工作量计数；该计数的各项现已改成常量选择。[主硬判综合](../results/wp2-qc-main256-hard-synth.json) · [16 路辅助译码器综合](../results/wp2-qc-scatter16-helper-folded-synth.json)
+
+分散写入和逐组综合征接入主辅整链后，9 枚真实码字的 XSim 从 589,824 个 LLR 到 18 帧、63,432 字节，输入反压和逐字节差异均为零。种子 28,570,723 的第六枚运行七轮。第 2 至 18 帧的 154.561 Gb/s 是有限突发。该配置的调度重放与真实整链的全部 9 项码字时间戳、18 项业务时间戳及计数器完全相同。[短窗真实整链](../results/wp2-qc-full-272-leading-link-sixbit-period25-oldest-adaptive-balance-scatter-scan-9-xsim.json) · [逐项复核](../results/wp2-qc-full-release.json)
+
+主单元另设 1,024 组提交 FIFO，将已完成的码字释放给下一个输入，输出仍按码字原序提交 BCH。主单元只有一组折叠硬判快照时，自适应完整超帧的**调度重放**为 69.045 Gb/s，出现 18,015 拍输入反压。将等待 57 个分量传完的码字锁存在独立寄存器，扫描器可同时校验其他码字。相同噪声和调度下的重放变为 110.390 Gb/s、零反压，强制六轮为 104.225 Gb/s、零反压。两次从首次入样开始计时分别为 100.377 和 93.473 Gb/s。完整真实译码和同源 SLR3 OOC 分别列入放行记录。[共享快照重放](../results/wp2-qc-dispatch-replay-link-sixbit-period25-oldest-adaptive-balance-scatter-scan-mainfold-queue-255-xsim.json) · [独立输出锁存七轮重放](../results/wp2-qc-dispatch-replay-link-sixbit-period25-oldest-adaptive-balance-scatter-scan-mainhold-queue-255-xsim.json) · [六轮重放](../results/wp2-qc-dispatch-replay-link-sixbit-forced-period25-oldest-adaptive-balance-scatter-scan-mainhold-queue-255-xsim.json)
 
 ### 分层状态存储端口
 
 将 29 层固定分给 64、64、64、64、16 路计算组，每 28 拍引入一次码字轮次，13 个上下文循环。每轮需保存 212,480 个 6 位后验和 7,424 个 38 位校验状态，共 1,556,992 位。冻结图给出每份数据的产生和使用时刻，允许写端延后或读端提前至多一拍后，可用 264 个 72 位 URAM 端口和 1,041 个 36 位 RAMB18 端口排下所有读写，每个银行有 448 个地址。相位边界最多 60,848 位需暂存于端口寄存器。[地址排程与配额](../results/wp2-qc-segmented-ports.json)
 
 物理端口 RTL 在 36 个访问周期、1,008 拍中运行。每个银行每拍注入独立数据，记分器按原生产生时刻核对两次地址回绕。1,305 个端口共比对 **48,175,236 位，零差异**。后验与校验消息的算术、计算组到银行的数据选择、输入装载和输出交付另需计入整核。[全部端口原生 XSim](../results/wp2-qc-segmented-ports-xsim.json) · [分银行 RTL](../rtl/qc_phase_fabric.sv)
+
+逐位恢复真实生产和消费引脚后，原始分配有 34,432 个存储写入位和 45,290 个计算读入位各需在 28 个来源中选择。实取 3 个 URAM 和 3 个 RAMB18 的写口，加五个计算组各一整条校验通路的读口，综合用 **10,346 LUT、12,282 FF**。测量包括 324 个单比特写选择器和 1,060 个单比特读选择器。对应 XSim 比对 116,256 位，全部正确。[全图连接计数](../results/wp2-qc-phase-endpoints.json) · [选择器综合](../results/wp2-qc-phase-endpoints-synth.json) · [选择器 XSim](../results/wp2-qc-phase-endpoints-xsim.json)
+
+每条校验通路恰在写回后第 356 个有效拍读取自己的状态。直接将 272 × 38 股线连到一组共地址的 144 个 URAM，可以消去这 10,336 个写选择器及对应的读选择器。原生 XSim 采用全部 144 个厂商 URAM 原语，在两次复位、地址多次回绕和 84 拍停顿中核对 16,000,128 位，零差异。另为剩下的后验赋予 120 URAM、1,048 RAMB18 的时刻与地址。计算得到的总状态存储加已测外围刚好占用 280 URAM 和 560 BRAM36，输入装载及输出硬判还需集成并计费。[直接连线与端口分配](../results/wp2-qc-fixed-state-plan.json) · [URAM 原语 XSim](../results/wp2-qc-fixed-state-xsim.json)
+
+该固定状态存储单元在 SLR3 独立布线为 **15 LUT、18 FF、144 URAM、0 DSP，内部建立 / 保持 +0.264 / +0.116 ns**。41 条可布线网络全部布通。数据位直接连 OOC 端口，20,675 个端口网隐式连接，内部最慢路径来自地址寄存器到 URAM 地址脚。[SLR3 原生布线](../results/wp2-qc-fixed-state-ooc.json)
+
+在已直接接回所有校验消息的前提下，进一步复用 6 位后验的源线和目的线，冻结图全部 212,480 个后验值每轮仍各传一次。四次分配后，按标量后验计数的源线与目的线组合从 423,177 降至 373,017。相同六个后验银行和五条校验通路的原生综合均为 **9,029 LUT**，FF 从 10,380 增至 11,424。该分配未取得 LUT 收益。采用专用进位链的独立六位校验通路则从 886 降到 866 LUT，归一化另用显式查表时为 881 LUT，两种映射各与独立软件逐边核对 8,192 个校验。[原分配综合](../results/wp2-qc-phase-endpoints-local-0-synth.json) · [局部分配综合](../results/wp2-qc-phase-endpoints-local-4-synth.json) · [逐位 XSim](../results/wp2-qc-phase-endpoints-local-4-xsim.json) · [进位链综合](../results/wp2-qc-1-check-sixbit-local-carry-synth.json) · [幅度查表综合](../results/wp2-qc-1-check-sixbit-local-magnitude-synth.json)
+
+272 路压缩实现中，主计算单元的 29 个首轮输入银行在同一冻结快照下完成独立优化。实际用量为 **136,949 LUT、812 个 RAMB36E2 和 58 个 RAMB18E2**，合计 841 个 BRAM36 等效。SLR3 只有 672 个 RAMB36 位置，Vivado 报出 `Place 30-640`。该结果只包含主单元接收软值的暂存、选列和旋转，已超过整核 560 个 BRAM36 的配额 281 个。放置停在这一分区，整核 WNS、WHS 和位流均待取得。[同一快照的原生资源和放置日志](../results/wp2-qc-full-272-link-sixbit-period25-oldest-adaptive-balance-scatter-scan-mainhold-queue-hier-ooc.json)
+
+含线性扫描综合征的完整 16 路辅助译码单元完成原生综合，实占 **91,587 LUT、97,801 FF、308 BRAM36、0 LUTRAM、0 DSP**。保留整字并行校验的折叠版本用了 126,519 LUT 和 1 个 DSP。六枚真实码字上的迭代轮数和全部 348,672 个外码输入位已逐位复核。这项综合覆盖辅助单元，主单元及应用接口另行计费。[扫描版辅助单元综合](../results/wp2-qc-scatter16-helper-scanned-synth.json) · [六码字 XSim](../results/wp2-qc-scatter16-helper-scanned-6words-xsim.json)
 
 ## 复核入口
 
@@ -192,6 +210,9 @@ python tools/wp2_qc_scatter.py xsim --helper --fold-hard --helper-words 6
 python tools/wp2_qc_scatter.py xsim --helper --scan-syndrome --helper-words 6
 python tools/wp2_qc_segmented_ports.py xsim
 python tools/wp2_qc_segmented_ports.py synth
+python tools/wp2_qc_fixed_state.py xsim
+python tools/wp2_qc_fixed_state.py ooc
+python tools/wp2_qc_local_endpoints.py synth --sweeps 4
 python tools/wp2_qc_release.py --archive
 ```
 

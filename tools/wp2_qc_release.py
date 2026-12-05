@@ -27,7 +27,8 @@ def simulation(name, adaptive):
     if record.get("failure"):
         return {"evidence": name, "complete": False, "failure": record["failure"], "pass": False}, record
     directory = ROOT / "build" / name
-    for filename in ("frame-times.txt", "word-times.txt", "passes.txt", "sim.txt"):
+    for filename in ("case.txt", "ingress.txt", "outer.txt", "app.bin", "frame-times.txt", "word-times.txt",
+                     "passes.txt", "sim.txt", "compile.txt", "elab.txt"):
         if digest(directory / filename) != record["evidence_sha256"][filename]:
             raise ValueError("Changed native trace: " + filename)
     frames = [list(map(int, line.split())) for line in (directory / "frame-times.txt").read_text().splitlines()]
@@ -60,6 +61,25 @@ def simulation(name, adaptive):
                    and record.get("real_inner_decoder",True)}), record
 
 
+def replay_comparison(mode):
+    suffix=mode+"-xsim"
+    names=["wp2-qc-full-272-leading-"+suffix,"wp2-qc-dispatch-replay-"+suffix]
+    real, replay = (load_result(n) for n in names)
+    if not real or not replay or any(r.get("failure") for r in (real,replay)):
+        return dict(real=names[0], replay=names[1], complete=False)
+    if replay.get("real_inner_decoder") is not False or real.get("real_inner_decoder",True) is not True:
+        raise ValueError("Wrong decoder type for trace comparison")
+    matches={}
+    for f in ("ingress.txt","outer.txt","app.bin","passes.txt","word-times.txt","frame-times.txt"):
+        hashes=[digest(ROOT/"build"/n/f) for n in names]
+        if hashes!=[r["evidence_sha256"][f] for r in (real,replay)]:
+            raise ValueError("Archived trace changed at "+f)
+        matches[f]=hashes[0]==hashes[1]
+    return dict(real=names[0],replay=names[1],complete=True,words=real["words"],frames=real["counters"]["frames"],
+                matching_files=matches,matching_counters=real["counters"]==replay["counters"],
+                exact=all(matches.values()) and real["counters"]==replay["counters"])
+
+
 def placement(name):
     record = load_result(name)
     if not record or not record.get("routed"):
@@ -87,7 +107,9 @@ def placement(name):
                 if digest(native)!=record['evidence_sha256']['native.txt']: raise ValueError('Changed helper-bank placement log')
                 error=re.search(r'\[Place 30-640\][^\n]*?more RAMB36E2 cells[^\n]*?requires (\d+) of such cell types but only (\d+) compatible sites',native.read_text(errors='replace'))
                 if error:
-                    status['failed_stage']='SLR3 placement of helper-bank cut with posterior writes disabled'
+                    status['failed_stage']=('SLR3 placement of 256-lift main first-pass channel banks'
+                        if record.get('scattered_helper_input') and record.get('posterior_banks')==29
+                        else 'SLR3 placement of helper-bank cut with posterior writes disabled')
                     status['required_ramb36e2']=int(error[1])
                     status['available_slr3_ramb36e2']=int(error[2])
                     status['failed_cut_checkpoint_sha256']=record['evidence_sha256']['channel-cut.dcp']
@@ -168,7 +190,7 @@ def candidate(force_name, adaptive_name, physical_name):
         return (rtl_identity(record),record.get("helper_period",17),record.get("oldest_ready_helper",False),
                 record.get("work_balanced","off"),record.get("scattered_helper_input",False),
                 record.get("folded_helper_decisions",False),record.get("streamed_helper_syndrome",False),
-                record.get("folded_main_decisions",False),record.get("main_commit_queue",False),
+                record.get("folded_main_decisions",False),record.get("buffered_main_output",False),record.get("main_commit_queue",False),
                 record.get("posterior_banks"),record.get("posterior_magnitude_limit"))
     same = bool(a and b and c and design(a) == design(b) == design(c))
     same_sim = bool(a and b and design(a) == design(b))
@@ -185,9 +207,16 @@ def main(pack):
     compact = candidate("link-sixbit-forced","link-sixbit","link-sixbit-hier-ooc")
     schedule="period25-oldest-adaptive-balance"
     balanced=candidate("forced-strict-"+schedule,"strict-"+schedule,"strict-"+schedule+"-hier-ooc")
+    compact_schedule=schedule+"-scatter-scan-mainhold-queue"
+    buffered=candidate("link-sixbit-forced-"+compact_schedule,"link-sixbit-"+compact_schedule,
+                       "link-sixbit-"+compact_schedule+"-hier-ooc")
     output = dict(production_fec="QC-LDPC + 56 BCH(1023,1003) + 1 shortened BCH(824,804)",
                   column36=column,link29=forwarded,compact_link29_six_bit=compact,work_balanced_column36=balanced,
-                  actual_hardware_test=False,optical_test=False,released=any(x['released'] for x in (column,forwarded,compact,balanced)))
+                  buffered_main_compact_link29=buffered,actual_hardware_test=False,optical_test=False,
+                  released=any(x['released'] for x in (column,forwarded,compact,balanced,buffered)))
+    output["replay_against_real_traces"]=[replay_comparison(m) for m in [
+        "link-sixbit-"+schedule+"-scatter-scan-9","forced-strict-"+schedule+"-255","strict-"+schedule+"-255",
+        "link-sixbit-forced-"+compact_schedule+"-255","link-sixbit-"+compact_schedule+"-255"]]
     name = "wp2-qc-full-release"
     file = ROOT / "results" / (name + ".json")
     tmp = file.with_suffix(".tmp")
@@ -195,7 +224,7 @@ def main(pack):
     if pack:
         families = ("full-272*", "burst-records*", "burst-hard-cut*", "column36-posterior*", "link29-posterior*",
                     "batch*","1-check-sixbit-local-*","local-link-banks","grouped-link-banks","bank-groups","pair-buffer*","banked-input-shell*",
-                    "dispatch-replay*","partition-narrow*","near-*","ordered-*","fixed-layer*","segmented-ports*","scatter*","scan-syndrome*","main256-hard*",
+                    "dispatch-replay*","partition-narrow*","near-*","ordered-*","fixed-layer*","fixed-state*","segmented-ports*","phase-endpoints*","scatter*","scan-syndrome*","main256-hard*",
                     "link-banks", "link-update*", "outer-zero-probe*", "quantization", "adaptive*", "outer-stop", "sixbit",
                     "working-points-7pass*")
         names = [p.stem for suffix in families for p in file.parent.glob("wp2-qc-" + suffix + ".json")]

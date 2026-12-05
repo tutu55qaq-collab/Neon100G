@@ -1,5 +1,6 @@
 """Shared staging for native 2019.1 tool runs, including Windows Unicode project paths."""
 import hashlib
+import json
 import os
 from pathlib import Path
 import re
@@ -18,6 +19,23 @@ MIXED_RTL = ["rtl/"+name+".sv" for name in ("block_window","complex_mul","dsp_co
 def digest(path):
     with path.open("rb") as stream:
         return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def write_plan(path, record, *, sort_keys=False):
+    """Publish a complete deterministic plan when simultaneous native runs share it."""
+    encoded=(json.dumps(record,indent=2,sort_keys=sort_keys)+"\n").encode()
+    if path.is_file() and path.read_bytes()==encoded:
+        return
+    with tempfile.NamedTemporaryFile(dir=path.parent,delete=False) as pending:
+        pending.write(encoded)
+    scratch=Path(pending.name)
+    try:
+        scratch.replace(path)
+    except PermissionError:
+        if not path.is_file() or path.read_bytes()!=encoded:
+            raise
+    finally:
+        scratch.unlink(missing_ok=True)
 
 def stage(name, files):
     work = Path(tempfile.mkdtemp(prefix=f"neon100g-{name}-"))

@@ -1,0 +1,23 @@
+{
+  "source": "Native XSim vs direct leave-one-out check computation",
+  "checks": 8192,
+  "active_edges_checked": 233472,
+  "compressed_state_bits": 40,
+  "posterior_magnitude_limit": 31,
+  "high_degree_operand_banks": 12,
+  "shared_signed_messages": false,
+  "explicit_clamped_carry": true,
+  "saturating_input_lut": true,
+  "inputs_sha256": {
+    "rtl/qc_min_sum_lane.sv": "7d9a73739cc3d4d6bf39f4c03c4ddacf5092ef931ff7b88e1792ab0fe0203b74",
+    "rtl/qc_check_array.sv": "788d9ed3a3df52400eab14a2c2877d16de3328e75ff3e3133a0caa1d55cfdb9d",
+    "sim/tb_qc_check.sv": "8e149c506909ed4bad02e598c7851005f92f2a82f61be22a6a114b90a74f2b73",
+    "tools/wp2_qc_lane.py": "5e40645c944b8d54c5c314bf47145fcf37f96af9092b489648879af799b7110d"
+  },
+  "evidence_sha256": {
+    "checks.txt": "1a0beae1f60d4fd8c9cd9b357697f3d342aa32e1aac579674726e8b536811448",
+    "compile.txt": "cb1587ef77743344bdcdf87062f7addc815e26676d2f519ceb4c6b36bf76ea55",
+    "elab.txt": "d762b977d5aabafb63a9472872037fdee5780a040a724f6bc8ee0a11bce9a725",
+    "sim.txt": "0ee25dd1ce083a05ae7986e26f132a9d0c75c224a2c245e22d80aa072e6e45d0"
+  }
+}

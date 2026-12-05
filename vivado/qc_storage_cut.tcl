@@ -10,6 +10,7 @@ if {$mode eq "scatter16"} {set top neon_qc_channel_scatter}
 if {$mode eq "scan-syndrome16"} {set top neon_qc_scan_syndrome16}
 if {$mode eq "final-hard256"} {set top neon_qc_hard_snapshot256}
 if {$mode eq "phase-fabric"} {set top neon_qc_phase_fabric}
+if {$mode eq "phase-endpoints"} {set top neon_qc_phase_endpoints}
 set options {}
 if {$mode in {scatter16-helper scatter16-helper-folded scatter16-helper-scanned}} {
     set top neon_qc_matrix_engine

@@ -1,0 +1,21 @@
+{
+  "source": "Frozen graph, constructive port assignment with every old check message returned to its own physical lane",
+  "active_checks_each_visit": 7424,
+  "local_bits_each_visit": 282112,
+  "direct_bus_bits": 10336,
+  "local_uram": 144,
+  "local_active_clocks_to_return": 356,
+  "local_data_selector_inputs": 1,
+  "remaining_posterior_bits_each_visit": 1274880,
+  "posterior_uram": 120,
+  "posterior_ramb18": 1048,
+  "peak_posterior_bits_in_endpoint_registers": 49680,
+  "posterior_layout_sha256": "a6282cbfa0cec4d163ce24e8f3f404a57047085debce26788b8a4dc4c01e68ac",
+  "total_state_uram": 264,
+  "total_state_bram36": 524,
+  "state_plus_measured_interface_uram": 280,
+  "state_plus_measured_interface_bram36": 560,
+  "graph_sha256": "727cc50cef95733e434111894f64acb3ea6708b21bb4e900da9a9a72de627a82",
+  "implementation_sha256": "bb7643005f2704d9d47f2b9cd838bac886d3deafff81d933160484a139f80ab8",
+  "excludes": "posterior endpoint selectors, check arithmetic, admission, decision storage and physical integration"
+}

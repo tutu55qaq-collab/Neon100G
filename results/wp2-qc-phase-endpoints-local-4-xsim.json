@@ -1,0 +1,50 @@
+{
+  "source": "Native xsim of selectors at actual QC posterior and message pins",
+  "sampled_uram": [
+    144,
+    204,
+    263
+  ],
+  "sampled_ramb18": [
+    0,
+    524,
+    1047
+  ],
+  "sampled_check_lanes": [
+    32,
+    96,
+    160,
+    224,
+    264
+  ],
+  "write_outputs": 324,
+  "read_outputs": 1060,
+  "distinct_source_pins": 7098,
+  "distinct_ram_return_pins": 15928,
+  "full_state_bits_each_visit": 1556992,
+  "excludes": "other endpoint selectors, RAM primitive, check arithmetic, routing and application port",
+  "compared_bits": 116256,
+  "mismatches": 0,
+  "inputs_sha256": {
+    "tools/wp2_qc_phase_endpoints.py": "a50f5cf38d93dce5f29ba7ba8926de546a200cc17ee1a2c13d6b4962c11ee4ce",
+    "tools/wp2_qc_segmented_ports.py": "8a7832988f7ee64dd11071798ce90fb42c16de04fd2d7fc37d9389df2ada9b07",
+    "tools/wp2_qc_link_banks.py": "808f4e09176b86d31bc61294c3daa44cc5b87f1fc925545a4b5cce1d8dea1919",
+    "results/wp2-qc-base.txt": "727cc50cef95733e434111894f64acb3ea6708b21bb4e900da9a9a72de627a82",
+    "results/wp2-qc-segmented-ports.json": "ee8bb544273d31247a5c025de728f74f988ab606cdecd2777d0fa0a14ef0b70a",
+    "results/wp2-qc-phase-endpoints-local-4.json": "58a9f8a7c051ebc343d8f50e2abe7885a7f70eb3b55c347344a0f82415fcce9e",
+    "tools/wp2_qc_local_endpoints.py": "54097a9bb8213bb9135e46f44b47f92bf4231d1d8060ca7a8f132a37aea283a0",
+    "tools/wp2_qc_fixed_state.py": "404b4bd4c39ba8622c5618f3ca389f288f6cbaa2cf0000cbfa69271ccba5b1d1",
+    "results/wp2-qc-fixed-state-plan.json": "3b5737ee03b7d2fc7503993a13c5741be8cfb32a19f98a98c7b0cf3c59ddf173",
+    "sim/tb_qc_phase_endpoints.sv": "0c122936deda82c499d1b6352513304cf08396c2eece73e9ba223db1e38ac48c"
+  },
+  "evidence_sha256": {
+    "rtl/qc_select_write.sv": "bcb1aa9420acb252f56c1c5f5afd3a88130352b7d7dbbbff5b1876dde156dd4e",
+    "rtl/qc_select_read.sv": "dad384cd7785bf9d6d0ba34f782cf6e2007f6f754b1f735ca73768b0a43d80cc",
+    "rtl/qc_select_config.svh": "6711081a2706146fdda537f3f000dbb0bb71263371a3fb15886776e905fd4122",
+    "rtl/qc_phase_endpoints.sv": "eb69408cb520bbcdeb2bb48b62b8287604139ef0da52ce580459dd792b6c80ab",
+    "compile.txt": "44f9f4bc6fb4df99fda3db230e9494c05d9137ffe4c6996642d0547a47b50079",
+    "elab.txt": "f687af0e2a97d9124df5ccc08cb67fbd50e51d228e4325535b48f21bf0d8e8e2",
+    "sim.txt": "c8a0a37a300a94bdb68b316c7b2b00b7502656c82bbba9d23e9d1f37f7488c31",
+    "vectors.hex": "4ceaf7b6ad68610ff3cb1e8ccde302544831a865aa3229cedca43430eb8ebef1"
+  }
+}

@@ -35,20 +35,45 @@ module neon_qc_matrix_engine #(parameter L=256,C=32,OUTER_EARLY=0,LINK_BANKS=0,P
     assign vacant=state[load_ctx]==FREE && !channel_occupied;
     wire snapshot_valid;wire [CW-1:0] snapshot_ctx;wire [2:0] snapshot_pass;
     wire needs_output=selected_for_output && state[emit_ctx]==OUTPUT_WORD;
-    wire emit_cached=snapshot_valid && snapshot_ctx==emit_ctx && snapshot_pass==passes[emit_ctx];
+    wire [65535:0] verify_bits,emit_bits;
+    wire decision_valid;wire [CW-1:0] decision_ctx;wire [2:0] decision_pass;
+    wire emit_cached=decision_valid && decision_ctx==emit_ctx && decision_pass==passes[emit_ctx];
     assign done=state[emit_ctx]==OUTPUT_WORD && (!FOLD_HARD || emit_cached);
     assign emitted_passes=passes[emit_ctx];
     reg probe_busy,probe_draining,probe_bad;
     reg [CW-1:0] probe_ctx;reg [5:0] probe_group;
-    wire probe_cached=snapshot_valid && snapshot_ctx==probe_ctx && snapshot_pass==passes[probe_ctx];
+    wire probe_cached=decision_valid && decision_ctx==probe_ctx && decision_pass==passes[probe_ctx];
     wire probe_read=OUTER_EARLY && probe_busy && !probe_draining && !needs_output && (!FOLD_HARD || probe_cached);
     wire [CW-1:0] hard_read_ctx=probe_read?probe_ctx:emit_ctx;
     wire [5:0] hard_read_group=probe_read?probe_group:constituent;
     wire checked,checked_last,nonzero;
+    wire want_emit=needs_output && (FOLD_HARD!=3 || !emit_cached);
+    wire want_probe=probe_busy && !probe_draining && (FOLD_HARD!=3 || (!needs_output && !probe_cached));
+    wire [CW-1:0] wanted=want_emit?emit_ctx:want_probe?probe_ctx:verify_ctx;
+    wire request_snapshot=want_emit || want_probe || verify;
+    wire retire;
+    wire [CW-1:0] wr_ctx;
+    if(FOLD_HARD==3) begin : held_output
+        // The BCH port holds a single codeword for 57 transfers. Keep a
+        // copy for that port while the RAM scanner verifies other contexts.
+        reg held_valid;reg [CW-1:0] held_ctx;reg [2:0] held_pass;
+        reg [65535:0] held_bits;
+        wire capture=(want_emit || want_probe) && snapshot_valid && snapshot_ctx==wanted && snapshot_pass==passes[wanted];
+        always @(posedge clk) begin
+            if(rst) begin held_valid<=0;held_ctx<=0;held_pass<=0;end
+            else if(capture) begin held_valid<=1;held_ctx<=wanted;held_pass<=snapshot_pass;end
+            else if((retire && wr_ctx==held_ctx) || (release_word && emit_ctx==held_ctx)) held_valid<=0;
+            if(capture) held_bits<=verify_bits;
+        end
+        assign {decision_valid,decision_ctx,decision_pass}={held_valid,held_ctx,held_pass};
+        assign emit_bits=held_bits;
+    end else begin : shared_output
+        assign {decision_valid,decision_ctx,decision_pass}={snapshot_valid,snapshot_ctx,snapshot_pass};
+        if(FOLD_HARD) assign emit_bits=verify_bits;
+    end
     wire [L*203-1:0] results;
     wire [L*40-1:0] new_messages;
-    wire retire;
-    wire [CW-1:0] wr_ctx;wire [4:0] wr_layer;wire [3:0] wr_group;
+    wire [4:0] wr_layer;wire [3:0] wr_group;
     if(LINK_BANKS) begin : forwarded
       localparam GB=G==1?1:$clog2(G);
       wire [GB-1:0] returned_group;
@@ -97,20 +122,16 @@ module neon_qc_matrix_engine #(parameter L=256,C=32,OUTER_EARLY=0,LINK_BANKS=0,P
 
     // Each column's final occurrence latches its natural-order hard
     // decisions. A later layer cannot change those bits in the same pass.
-    wire [65535:0] verify_bits,emit_bits;
     wire snapshot_bad;
     if(FOLD_HARD) begin : local_decisions
-        wire needs_probe=probe_busy && !probe_draining;
-        wire [CW-1:0] wanted=needs_output?emit_ctx:needs_probe?probe_ctx:verify_ctx;
         if(L==256) begin : wide_snapshot
             neon_qc_hard_snapshot256 #(.C(C)) snapshot(clk,rst,retire,wr_ctx,wr_layer,results,
-                needs_output || needs_probe || verify,wanted,passes[wanted],snapshot_valid,snapshot_ctx,snapshot_pass,verify_bits);
+                request_snapshot,wanted,passes[wanted],snapshot_valid,snapshot_ctx,snapshot_pass,verify_bits);
             assign snapshot_bad=0;
         end else begin : narrow_snapshot
             neon_qc_hard_snapshot16 #(.C(C),.SCAN_SYNDROME(FOLD_HARD==2)) snapshot(clk,rst,retire,wr_ctx,wr_layer,wr_group,results,
-                needs_output || needs_probe || verify,wanted,passes[wanted],snapshot_valid,snapshot_ctx,snapshot_pass,verify_bits,snapshot_bad);
+                request_snapshot,wanted,passes[wanted],snapshot_valid,snapshot_ctx,snapshot_pass,verify_bits,snapshot_bad);
         end
-        assign emit_bits=verify_bits;
     end else begin : parallel_decisions
     assign {snapshot_valid,snapshot_ctx,snapshot_pass,snapshot_bad}=0;
     for(genvar c=0;c<256;c=c+1) begin : last_decisions

@@ -1,0 +1,57 @@
+{
+  "source": "Native synth of selectors at actual QC posterior and message pins",
+  "sampled_uram": [
+    144,
+    204,
+    263
+  ],
+  "sampled_ramb18": [
+    0,
+    524,
+    1047
+  ],
+  "sampled_check_lanes": [
+    32,
+    96,
+    160,
+    224,
+    264
+  ],
+  "write_outputs": 324,
+  "read_outputs": 1060,
+  "distinct_source_pins": 7098,
+  "distinct_ram_return_pins": 15928,
+  "full_state_bits_each_visit": 1556992,
+  "excludes": "other endpoint selectors, RAM primitive, check arithmetic, routing and application port",
+  "metrics": {
+    "lut": 9029.0,
+    "lutram": 0.0,
+    "ff": 11424.0,
+    "uram": 0.0,
+    "bram36": 0.0,
+    "dsp": 0.0
+  },
+  "inputs_sha256": {
+    "tools/wp2_qc_phase_endpoints.py": "a50f5cf38d93dce5f29ba7ba8926de546a200cc17ee1a2c13d6b4962c11ee4ce",
+    "tools/wp2_qc_segmented_ports.py": "8a7832988f7ee64dd11071798ce90fb42c16de04fd2d7fc37d9389df2ada9b07",
+    "tools/wp2_qc_link_banks.py": "808f4e09176b86d31bc61294c3daa44cc5b87f1fc925545a4b5cce1d8dea1919",
+    "results/wp2-qc-base.txt": "727cc50cef95733e434111894f64acb3ea6708b21bb4e900da9a9a72de627a82",
+    "results/wp2-qc-segmented-ports.json": "ee8bb544273d31247a5c025de728f74f988ab606cdecd2777d0fa0a14ef0b70a",
+    "results/wp2-qc-phase-endpoints-local-4.json": "58a9f8a7c051ebc343d8f50e2abe7885a7f70eb3b55c347344a0f82415fcce9e",
+    "tools/wp2_qc_local_endpoints.py": "54097a9bb8213bb9135e46f44b47f92bf4231d1d8060ca7a8f132a37aea283a0",
+    "tools/wp2_qc_fixed_state.py": "404b4bd4c39ba8622c5618f3ca389f288f6cbaa2cf0000cbfa69271ccba5b1d1",
+    "results/wp2-qc-fixed-state-plan.json": "3b5737ee03b7d2fc7503993a13c5741be8cfb32a19f98a98c7b0cf3c59ddf173",
+    "vivado/qc_storage_cut.tcl": "97aae6afd93be40c6a5e4636c31fa53b4295179489fd188566b8ad4b73deaba4",
+    "vivado/group.xdc": "df8cad0fb6e62fa196aa4d45305f7dd91bb1a168f73d0f5fe20f74e008a89d47"
+  },
+  "evidence_sha256": {
+    "rtl/qc_select_write.sv": "bcb1aa9420acb252f56c1c5f5afd3a88130352b7d7dbbbff5b1876dde156dd4e",
+    "rtl/qc_select_read.sv": "dad384cd7785bf9d6d0ba34f782cf6e2007f6f754b1f735ca73768b0a43d80cc",
+    "rtl/qc_select_config.svh": "6711081a2706146fdda537f3f000dbb0bb71263371a3fb15886776e905fd4122",
+    "rtl/qc_phase_endpoints.sv": "eb69408cb520bbcdeb2bb48b62b8287604139ef0da52ce580459dd792b6c80ab",
+    "native.txt": "8bfe1f5f36be56d512b44efd3df4d3c6e041a04573927762e9f99830e6c33b0e",
+    "utilization.rpt": "a2460c660731a8c320b8ba83212b8d571d54de992e5793093ab39044a2fc617f",
+    "hierarchy.rpt": "14af5138f86da5cfc2c3b82b23119fc9fcbf1e183d20ab3c47450057d757498c",
+    "storage.dcp": "3dc41924b1e15e4e94d178b25b73f82c5f068d1dfd2a59de3426b7d221b5d81c"
+  }
+}

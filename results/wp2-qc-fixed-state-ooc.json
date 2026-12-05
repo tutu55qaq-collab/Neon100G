@@ -1,0 +1,92 @@
+{
+  "source": "Vivado 2019.1 SLR3 placement and routing of the entire local check-state return only",
+  "metrics": {
+    "wns_ns": 0.264,
+    "tns_ns": 0.0,
+    "setup_fail": 0,
+    "setup_endpoints": 23606,
+    "whs_ns": -0.025,
+    "ths_ns": -258.675,
+    "hold_fail": 10354,
+    "hold_endpoints": 23606,
+    "wpws_ns": 0.9,
+    "tpws_ns": 0.0,
+    "pulse_fail": 0,
+    "pulse_endpoints": 162,
+    "lut": 15,
+    "ff": 18,
+    "dsp": 0,
+    "bram36_equivalent": 0.0,
+    "uram": 144,
+    "routable_nets": 41,
+    "routed_nets": 41,
+    "route_errors": 0,
+    "physical_counts_slr0_to_slr3": {
+      "lut": [
+        0,
+        0,
+        0,
+        15
+      ],
+      "ff": [
+        0,
+        0,
+        0,
+        18
+      ],
+      "dsp": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "bram36_equivalent": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "uram": [
+        0,
+        0,
+        0,
+        144
+      ]
+    },
+    "dsp_slr": "SLR3",
+    "drc_violations": 47,
+    "drc_by_rule": {
+      "CHECK-2": {
+        "severity": "Advisory",
+        "count": 47
+      }
+    }
+  },
+  "register_paths": {
+    "setup_slack_ns": "0.264",
+    "setup_from": "read_addr_reg[4]/C",
+    "setup_to": "banks[15].ram/ADDR_B[4]",
+    "hold_slack_ns": "0.116",
+    "hold_from": "write_addr_reg[5]/C",
+    "hold_to": "banks[110].ram/ADDR_A[5]"
+  },
+  "clock_ns": 3.2,
+  "application_port_measured": false,
+  "inputs_sha256": {
+    "rtl/qc_fixed_state.sv": "3f32e07bf92a13a2993b277e3203f5bed8fc38c2211f20792fd040a26b8776be",
+    "results/wp2-qc-base.txt": "727cc50cef95733e434111894f64acb3ea6708b21bb4e900da9a9a72de627a82",
+    "results/wp2-qc-fixed-state-plan.json": "3b5737ee03b7d2fc7503993a13c5741be8cfb32a19f98a98c7b0cf3c59ddf173",
+    "tools/wp2_qc_fixed_state.py": "672ab4f3684de47816e786a6a35abf9c55e494a920e573f6a33cce0e51b44640",
+    "vivado/wp2_unit.tcl": "6a0bfbdc454426937fb4c1df5caffc2c55276f1ce9b2e9e9b5f21ee267e6481d",
+    "vivado/group.xdc": "df8cad0fb6e62fa196aa4d45305f7dd91bb1a168f73d0f5fe20f74e008a89d47"
+  },
+  "evidence_sha256": {
+    "native.txt": "fa6b42236e3e3f4ed16cdc0abe7ee8fe961b510b3fdff86afa660f556091627b",
+    "unit.dcp": "f98f59888f39e824113c5bc8a78a0d7e8e697eaa793694681b86b79051cbbfb5",
+    "utilization.rpt": "c7c585df948254ed26e2e0d705a958577396987da5688d3d8bb734759b1d9533",
+    "timing.rpt": "6dc27edf42d633fce15ab4e3855bdc7d3f101a1b899b0ec5107be1be18d2b560",
+    "route.rpt": "b6a2052d961c4fcfae55dab478fbc2a3f13f816f8825eacaa2b76bc85a1c745b",
+    "drc.rpt": "26b37fbebb11b0aa523eb4fc5ce58902eb395d57ed094d61def4a86bd3651bbc",
+    "internal-paths.txt": "b421d5e0728173c503977ab94261e0548dc91a1e4f85d6310295f2dc07c58b5d"
+  }
+}

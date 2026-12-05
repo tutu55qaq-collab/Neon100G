@@ -1,7 +1,7 @@
 if {[version -short] ne "2019.1"} {error "Expected Vivado 2019.1"}
 set part xcvu13p-flga2577-2-i
 set top [lindex $argv 0]
-if {$top ni {neon_llr_rate_fifo neon_bch256_locator neon_bch256_chase_pair neon_chase_component neon_product_decoder neon_product_rx neon_soft_store neon_syndrome_span neon_syndrome_span_pipe neon_fec_frame_check neon_fec_payload neon_fec_paired_payload neon_fec_receiver neon_fec_paired_receiver neon_qc_payload_receiver neon_qc_burst_receiver neon_qc_parallel_payload neon_qc_link_fixed}} {error "Unknown WP2 unit $top"}
+if {$top ni {neon_llr_rate_fifo neon_bch256_locator neon_bch256_chase_pair neon_chase_component neon_product_decoder neon_product_rx neon_soft_store neon_syndrome_span neon_syndrome_span_pipe neon_fec_frame_check neon_fec_payload neon_fec_paired_payload neon_fec_receiver neon_fec_paired_receiver neon_qc_payload_receiver neon_qc_burst_receiver neon_qc_parallel_payload neon_qc_link_fixed neon_qc_fixed_state}} {error "Unknown WP2 unit $top"}
 set_param general.maxThreads [expr {$top in {neon_product_rx neon_syndrome_span_pipe neon_fec_frame_check neon_fec_payload neon_fec_paired_payload neon_fec_receiver neon_fec_paired_receiver} ? 1 : 2}]
 create_project -in_memory -part $part
 read_verilog -sv [glob rtl/*.sv]
@@ -14,6 +14,10 @@ if {$top eq "neon_product_decoder"} {
     set local_verify [lindex $argv 1]
     if {$local_verify ni {0 1}} {error "Expected local column verification selection"}
     synth_design -top $top -part $part -mode out_of_context -generic LOCAL_VERIFY=$local_verify
+} elseif {$top eq "neon_qc_fixed_state" && [llength $argv]>1} {
+    set reg_mode [lindex $argv 1]
+    if {$reg_mode ni {0 1}} {error "Expected local input/output register selection"}
+    synth_design -top $top -part $part -mode out_of_context -generic LOCAL_REGS=$reg_mode
 } elseif {$top eq "neon_qc_parallel_payload" && [llength $argv]>1} {
     if {[lindex $argv 1] ne "1"} {error "Expected localized outer BCH parity"}
     synth_design -top $top -part $part -mode out_of_context -generic LOCAL_SHORT=1

@@ -19,6 +19,7 @@ def publish(name,work,files,logs,result):
         target.parent.mkdir(parents=True,exist_ok=True)
         shutil.copyfile(work/file,target)
     for file in logs:
+        (dest/file).parent.mkdir(parents=True,exist_ok=True)
         shutil.copyfile(work/file,dest/file)
     (dest/"work.txt").write_text(str(work),encoding="utf-8")
     result["inputs_sha256"]={f:digest(work/f) for f in files}

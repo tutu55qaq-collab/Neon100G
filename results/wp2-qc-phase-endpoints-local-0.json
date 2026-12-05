@@ -1,0 +1,39 @@
+{
+  "bits_each_visit": 1556992,
+  "distinct_ram_sources_per_consumer_bit": {
+    "0": 96,
+    "1": 10336,
+    "14": 48,
+    "15": 192,
+    "16": 3216,
+    "19": 168,
+    "20": 600,
+    "26": 672,
+    "27": 5658,
+    "28": 36678
+  },
+  "distinct_sources_per_write_bit": {
+    "0": 32,
+    "1": 10336,
+    "20": 24,
+    "22": 48,
+    "23": 216,
+    "24": 312,
+    "25": 1176,
+    "26": 4056,
+    "27": 12216,
+    "28": 28320
+  },
+  "generator_sha256": "54097a9bb8213bb9135e46f44b47f92bf4231d1d8060ca7a8f132a37aea283a0",
+  "graph_sha256": "727cc50cef95733e434111894f64acb3ea6708b21bb4e900da9a9a72de627a82",
+  "local_check_pins": 10336,
+  "pin_map_sha256": "2891e81a93a319fc27e2fa86404fe655735ac659c030fd977499ef9f4aef8871",
+  "posterior_scalar_wire_counts_by_sweep": [
+    423177
+  ],
+  "posterior_values_each_visit": 212480,
+  "ramb18": 1048,
+  "source": "Physical six-bit posterior assignment within fixed producer/consumer phase and lifetime classes",
+  "sweeps": 0,
+  "uram": 264
+}

@@ -210,7 +210,82 @@
     "same_xsim_and_implementation_rtl": false,
     "released": false
   },
+  "buffered_main_compact_link29": {
+    "forced_six": {
+      "evidence": "wp2-qc-full-272-leading-link-sixbit-forced-period25-oldest-adaptive-balance-scatter-scan-mainhold-queue-255-xsim",
+      "complete": false,
+      "pass": false
+    },
+    "adaptive_seven": {
+      "evidence": "wp2-qc-full-272-leading-link-sixbit-period25-oldest-adaptive-balance-scatter-scan-mainhold-queue-255-xsim",
+      "complete": false,
+      "pass": false
+    },
+    "slr3_ooc": {
+      "evidence": "wp2-qc-full-272-link-sixbit-period25-oldest-adaptive-balance-scatter-scan-mainhold-queue-hier-ooc",
+      "complete": false,
+      "attempt_receipt_available": true,
+      "routed": false,
+      "pass": false,
+      "native_synthesis_stages": {
+        "channel-cut-utilization.rpt": {
+          "lut": 136949.0,
+          "bram36": 841.0,
+          "uram": 0.0,
+          "dsp": 0.0
+        }
+      },
+      "full_linked_utilization_available": false,
+      "timing_available": false,
+      "failed_stage": "SLR3 placement of 256-lift main first-pass channel banks",
+      "required_ramb36e2": 812,
+      "available_slr3_ramb36e2": 672,
+      "failed_cut_checkpoint_sha256": "64025eb892fab1c3d40feab4e2f5a1bbe12c1badb29655d605a12be511c48b8e"
+    },
+    "same_xsim_rtl": false,
+    "same_xsim_and_implementation_rtl": false,
+    "released": false
+  },
   "actual_hardware_test": false,
   "optical_test": false,
-  "released": false
+  "released": false,
+  "replay_against_real_traces": [
+    {
+      "real": "wp2-qc-full-272-leading-link-sixbit-period25-oldest-adaptive-balance-scatter-scan-9-xsim",
+      "replay": "wp2-qc-dispatch-replay-link-sixbit-period25-oldest-adaptive-balance-scatter-scan-9-xsim",
+      "complete": true,
+      "words": 9,
+      "frames": 18,
+      "matching_files": {
+        "ingress.txt": true,
+        "outer.txt": true,
+        "app.bin": true,
+        "passes.txt": true,
+        "word-times.txt": true,
+        "frame-times.txt": true
+      },
+      "matching_counters": true,
+      "exact": true
+    },
+    {
+      "real": "wp2-qc-full-272-leading-forced-strict-period25-oldest-adaptive-balance-255-xsim",
+      "replay": "wp2-qc-dispatch-replay-forced-strict-period25-oldest-adaptive-balance-255-xsim",
+      "complete": false
+    },
+    {
+      "real": "wp2-qc-full-272-leading-strict-period25-oldest-adaptive-balance-255-xsim",
+      "replay": "wp2-qc-dispatch-replay-strict-period25-oldest-adaptive-balance-255-xsim",
+      "complete": false
+    },
+    {
+      "real": "wp2-qc-full-272-leading-link-sixbit-forced-period25-oldest-adaptive-balance-scatter-scan-mainhold-queue-255-xsim",
+      "replay": "wp2-qc-dispatch-replay-link-sixbit-forced-period25-oldest-adaptive-balance-scatter-scan-mainhold-queue-255-xsim",
+      "complete": false
+    },
+    {
+      "real": "wp2-qc-full-272-leading-link-sixbit-period25-oldest-adaptive-balance-scatter-scan-mainhold-queue-255-xsim",
+      "replay": "wp2-qc-dispatch-replay-link-sixbit-period25-oldest-adaptive-balance-scatter-scan-mainhold-queue-255-xsim",
+      "complete": false
+    }
+  ]
 }

@@ -20,9 +20,10 @@ if {[llength $argv]>=5} {
         lappend rx_extra FOLD_HELPER=$decision_mode
         lappend narrow_extra FOLD_HARD=$decision_mode
     }
-    if {[lindex $argv 6] eq "1"} {
-        lappend rx_extra FOLD_MAIN=1
-        lappend wide_extra FOLD_HARD=1
+    set main_mode [lindex $argv 6]
+    if {$main_mode in {1 3}} {
+        lappend rx_extra FOLD_MAIN=$main_mode
+        lappend wide_extra FOLD_HARD=$main_mode
     }
     if {[lindex $argv 7] eq "1"} {lappend rx_extra MAIN_QUEUE=1}
 }
@@ -46,12 +47,18 @@ proc save_dcp {name} {
     write_checkpoint -force $tmp
     file rename -force $tmp $name
 }
-proc check_column_channel {} {
+proc check_column_channel {{wide 0}} {
     global part
     create_project -in_memory -part $part
-    read_verilog -sv [list rtl/qc_matrix_bank.sv vivado/qc_column_channel_cut.sv]
+    if {$wide} {
+        set top neon_qc_wide_channel_cut
+        read_verilog -sv [list rtl/qc_link_update.sv vivado/qc_wide_channel_cut.sv]
+    } else {
+        set top neon_qc_column_channel_cut
+        read_verilog -sv [list rtl/qc_matrix_bank.sv vivado/qc_column_channel_cut.sv]
+    }
     read_xdc vivado/group.xdc
-    synth_design -top neon_qc_column_channel_cut -part $part -mode out_of_context
+    synth_design -top $top -part $part -mode out_of_context
     opt_design
     report_utilization -file channel-cut-utilization.rpt
     report_utilization -hierarchical -hierarchical_depth 3 -file channel-cut-hierarchy.rpt
@@ -83,6 +90,7 @@ if {[lindex $argv 0] eq "interface-shell"} {
 }
 if {$hierarchical} {
     if {!$link_banks && [llength $rx_extra] && ![file exists channel-cut-clear.flag]} {check_column_channel}
+    if {$sixbit && [llength $rx_extra] && [lindex $argv 4] eq "1" && ![file exists channel-cut-clear.flag]} {check_column_channel 1}
     set config [list OUTER_EARLY=1 LINK_BANKS=$link_banks];if {$sixbit} {lappend config POSTERIOR_CAP=31 COMPACT=1}
     if {![file exists lane.dcp]} {
     create_project -in_memory -part $part

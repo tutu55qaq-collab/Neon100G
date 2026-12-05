@@ -7,21 +7,40 @@ module neon_fec_paired_records(
 );
     localparam INFO=239*239, LAST_BIT=512*3536*8-1, LAST_WORD=LAST_BIT/INFO;
     localparam LAST_ROW=16+(LAST_BIT%INFO)/239, LAST_PAIR=LAST_ROW/2, FINAL_BITS=(LAST_BIT%INFO)%239+1;
-    reg [6:0] row_pair,offset;
+    reg [6:0] row_pair;
     reg [7:0] word_index;
     wire useful=row_pair>=8 && (word_index<LAST_WORD || (word_index==LAST_WORD && row_pair<=LAST_PAIR));
     wire final_pair=word_index==LAST_WORD && row_pair==LAST_PAIR;
     wire single_row=row_pair==127;
     wire [8:0] input_bits=single_row?9'd239:final_pair?239+FINAL_BITS:9'd478;
-    wire [9:0] total={3'b0,offset}+input_bits;
     wire [238:0] second=single_row?239'd0:final_pair?{{(239-FINAL_BITS){1'b0}},hard[272+:FINAL_BITS]}:hard[510:272];
 
+    always @(posedge clk) begin
+        if(rst) begin row_pair<=0;word_index<=first_word;end
+        else if(in_valid && in_ready) begin
+            row_pair<=row_pair+1;
+            if(in_last) word_index<=word_index==254?8'd0:word_index+1;
+        end
+    end
+    neon_fec_record_fragments #(.WIDTH(478)) fragments(clk,rst,leading_skip,in_valid && useful,
+        {second,hard[254:16]},{1'b0,input_bits},word_ok,in_ready,record_valid,record_ready,record_data,record_fec_ok);
+endmodule
+
+// Input bits are in receive order, LSB first. Bits above input_bits must be
+// zero. The product and QC assemblers share the 128-bit-fragment ring and CRC port.
+module neon_fec_record_fragments #(parameter WIDTH=512)(
+    input wire clk,rst,input wire [14:0] leading_skip,input wire in_valid,input wire [WIDTH-1:0] values,
+    input wire [9:0] input_bits,input wire word_ok,output wire in_ready,output reg record_valid,
+    input wire record_ready,output wire [511:0] record_data,output wire record_fec_ok
+);
+    reg [6:0] offset;
+    wire [9:0] total={3'b0,offset}+input_bits;
     reg [6:0] occupied;
     reg advance;
     assign in_ready=advance && !rst;
     wire push=in_ready && in_valid;
     reg [2:0] valid_pipe,bad_pipe;
-    reg [477:0] source;
+    reg [WIDTH-1:0] source;
     reg [6:0] align0;
     reg [3:0] align1;
     reg [2:0] count0,count1,count2;
@@ -29,22 +48,18 @@ module neon_fec_paired_records(
     reg [639:0] shifted1,shifted2;
     always @(posedge clk) begin
         if(rst) begin
-            row_pair<=0;word_index<=first_word;offset<=-leading_skip[6:0];
+            offset<=-leading_skip[6:0];
             valid_pipe<=0;advance<=1;
         end else begin
             // At most four fragments arrive per cycle. Eight free slots cover this registered credit.
             advance<=occupied<=56;
-            if(push) begin
-                row_pair<=row_pair+1;
-                if(in_last) word_index<=word_index==254?8'd0:word_index+1;
-                if(useful) offset<=total[6:0];
-            end
+            if(push) offset<=total[6:0];
             if(advance) begin
-                valid_pipe<={valid_pipe[1:0],push && useful};
+                valid_pipe<={valid_pipe[1:0],push};
                 bad_pipe<={bad_pipe[1:0],!word_ok};
                 has_tail<={has_tail[1:0],|total[6:0]};
-                source<={second,hard[254:16]};align0<=offset;count0<=total[9:7];
-                shifted1<={{162{1'b0}},source}<<align0[2:0];
+                source<=values;align0<=offset;count0<=total[9:7];
+                shifted1<={{(640-WIDTH){1'b0}},source}<<align0[2:0];
                 align1<=align0[6:3];count1<=count0;
                 shifted2<=shifted1<<{align1,3'b000};count2<=count1;
             end

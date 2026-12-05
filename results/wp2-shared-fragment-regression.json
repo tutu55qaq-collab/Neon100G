@@ -1,0 +1,81 @@
+{
+  "source": "Native XSim, rerun frozen payload-bank vectors after sharing the fragment assembler",
+  "reference_result": "804f48b367848919f9ae5c845b8766435b4b84e81fb568c23c1703667498af1e",
+  "stimulus_sha256": "cb8a840f83adcfed5e53839a16a5b5ba521a80ccce33aff659ae3eea46022c7e",
+  "native_counters": [
+    {
+      "id": 0,
+      "frames": 5,
+      "rejected": 0,
+      "delivered": 5,
+      "bytes": 17620,
+      "ticks": 1006,
+      "in_stalls": 598,
+      "out_stalls": 633
+    },
+    {
+      "id": 1,
+      "frames": 5,
+      "rejected": 3,
+      "delivered": 2,
+      "bytes": 7048,
+      "ticks": 473,
+      "in_stalls": 0,
+      "out_stalls": 240
+    },
+    {
+      "id": 2,
+      "frames": 12,
+      "rejected": 0,
+      "delivered": 12,
+      "bytes": 42288,
+      "ticks": 825,
+      "in_stalls": 0,
+      "out_stalls": 0
+    },
+    {
+      "id": 3,
+      "frames": 9,
+      "rejected": 0,
+      "delivered": 9,
+      "bytes": 31716,
+      "ticks": 1670,
+      "in_stalls": 404,
+      "out_stalls": 716
+    },
+    {
+      "id": 4,
+      "frames": 5,
+      "rejected": 3,
+      "delivered": 2,
+      "bytes": 7048,
+      "ticks": 473,
+      "in_stalls": 65,
+      "out_stalls": 273
+    },
+    {
+      "id": 5,
+      "frames": 512,
+      "rejected": 0,
+      "delivered": 512,
+      "bytes": 1804288,
+      "ticks": 32640,
+      "in_stalls": 0,
+      "out_stalls": 0
+    }
+  ],
+  "all_payload_and_timing_counters_equal": true,
+  "inputs_sha256": {
+    "rtl/fec_crc_masks.svh": "0b0ccf177cd209f64012169700d30f8962e571fa8748697b75e23b14bd97f5d6",
+    "rtl/fec_frame_check.sv": "d526dcf1c1b4e395d1857e3e8a5cc9b26fb6d974b235ef945750dcf32d745e40",
+    "rtl/fec_payload.sv": "5bd0fca7880b30ff7df96e5dbe0b47f7d6855a15a82693a88450fb7e2a55a813",
+    "rtl/fec_paired_payload.sv": "48162520789f4cca5e18e27a83f6c5cbf319e47b2b329970a39e3be2102c2f91",
+    "sim/tb_fec_payload.sv": "d7a359630c0b2ef5af6e117759b5f29786862bec87b5fdabd28cee8d7c81397c",
+    "tools/wp2_qc_parallel.py": "74ad70cf6801c30349b699a95b8545f5a5811500ab55691725037e96e7cb65d9"
+  },
+  "evidence_sha256": {
+    "compile.txt": "44977dc76727b7ab0dc650dd74bfbfcdb1a40ce9e2d3d51d27fa5e9412d6568b",
+    "elab.txt": "baed4b9a2825319d594d82e11c39eb4606ba392308ab2fb95b68075304d75cf6",
+    "sim.txt": "fd08d0aa45d40c6ac0084d153c6f1e411b78badf7daa11691e15bfb9ae878c6e"
+  }
+}

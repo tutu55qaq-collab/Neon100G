@@ -1,0 +1,74 @@
+{
+  "source": "Vivado 2019.1 native XSim from deinterleaved inner hard decisions through parallel 57-block outer BCH, CRC and actual bus handshakes",
+  "before_inner_qc_decode": false,
+  "includes_inner_qc_decode": false,
+  "clock_mhz": 312.5,
+  "applied_one_or_two_errors_to_each_positive_constituent": true,
+  "cases": [
+    {
+      "expected_accepts": 512,
+      "uncorrectable_words": 0,
+      "pre_crc_wrong_bits": 0,
+      "damaged_frames": 0,
+      "crc_misses": 0,
+      "native_counters": {
+        "case": 0,
+        "ticks": 38854,
+        "groups": 14535,
+        "frames": 512,
+        "accepted": 512,
+        "bytes": 1804288,
+        "input_stalls": 0,
+        "output_stalls": 0
+      },
+      "nominal_application_gbps": 116.09409584598754
+    },
+    {
+      "expected_accepts": 508,
+      "uncorrectable_words": 1,
+      "pre_crc_wrong_bits": 4,
+      "damaged_frames": 2,
+      "crc_misses": 0,
+      "native_counters": {
+        "case": 1,
+        "ticks": 38863,
+        "groups": 14535,
+        "frames": 512,
+        "accepted": 508,
+        "bytes": 1790192,
+        "input_stalls": 0,
+        "output_stalls": 4261
+      },
+      "nominal_application_gbps": 115.16043537555001
+    }
+  ],
+  "accepted_payload_bit_mismatches": 0,
+  "inputs_sha256": {
+    "rtl/qc_outer_bch.sv": "cf1c3eb50ec79d18c93a9dc379114de99449ede268dc5cbf74b9bd011a4ba4e1",
+    "rtl/qc_outer_masks.svh": "eafc878ccda30054c614ed3a2f3a6f8e13a3ff4994d29144e24382011c07824f",
+    "rtl/qc_outer_log.mem": "ae53e7790d5245889f389b1d846f5d366f3374beb3752020ac9978eb9b4b945e",
+    "rtl/qc_outer_roots.mem": "0e5ad9f3b2ef18f33c888e2c04804ce4a59880c951cc3f479004156bec22a5d1",
+    "rtl/fec_paired_payload.sv": "48162520789f4cca5e18e27a83f6c5cbf319e47b2b329970a39e3be2102c2f91",
+    "rtl/qc_parallel_payload.sv": "df1a3b6ba1020a5583ae92363e863623df2b9b652733fa81ff902df6faec769e",
+    "rtl/fec_crc_masks.svh": "0b0ccf177cd209f64012169700d30f8962e571fa8748697b75e23b14bd97f5d6",
+    "rtl/fec_frame_check.sv": "d526dcf1c1b4e395d1857e3e8a5cc9b26fb6d974b235ef945750dcf32d745e40",
+    "rtl/fec_payload.sv": "5bd0fca7880b30ff7df96e5dbe0b47f7d6855a15a82693a88450fb7e2a55a813",
+    "tools/wp2_fec.cpp": "62d59a880af329ce15de1a2965dd38747737014858d3b8a5b9aac36151d8d299",
+    "neon100g/fec/bch.hpp": "08894c54fb1055384f450163c9c9f9627a63b3ccf39201c333a6b188d4fa0a60",
+    "neon100g/fec/product.hpp": "85a938eb2be7ffe2a5676097e84e98be5570fad713f26f30b5a2e653e0414d49",
+    "neon100g/fec/qc_ldpc.hpp": "7d1630b5c1c86359e1118d5f7703ee4a8a32f45af1bd62084f6c8be53482798a",
+    "neon100g/fec/syndrome_span.hpp": "5b12a76112d3ccf26b5a893575f6b7a3d56d6753ca845039a3382b26b53e7fb5",
+    "tools/wp2_qc_outer_frames.cpp": "5a4a7854ceb0348c8e3f04fd3b41bd123aa22fae2fc34b391e4dbe06c4f73a32",
+    "sim/tb_qc_parallel_payload.sv": "f8a68147d5989f11db66933c78fa0b0aec5354ca1de9e1569e441b725360c2d9",
+    "tools/wp2_qc_parallel.py": "943cdf09cd81d5e9f3698df630413f37bb21bb7a555f0d81e494b65c704a4668",
+    "tools/wp2_qc_tables.py": "1cb2e7d02c8bb1bc033cd052ec6b89b4f2d09502e6ebb6b8846178435c33bd7b"
+  },
+  "evidence_sha256": {
+    "parallel-constituents.mem": "0f535510604b4066f784ed320ae7eb32be99b95feb1fea5cb636aa433a0cb5a8",
+    "parallel-flags.mem": "196f2b5b864c6dbdb4cd6e28300195af533da7c68cc036f718695864c8b6ad8f",
+    "parallel-app.mem": "c1cb84a7f5d95a7d8e2a1244df9cf3587ef83a6bc54bfc523b572eb0d7d95d60",
+    "compile.txt": "27031fb8cdc2b5347f26bce87dd542003a648189b4afce246babfee81ccd9343",
+    "elab.txt": "df65370bd09747fbf5775f87d262af7f75cc0b3484694e2837a458bc8efb5bd7",
+    "sim.txt": "5170b6370235ef046eb906f9035ceebe5d292b451e40b0b2a91596f1eed2f106"
+  }
+}

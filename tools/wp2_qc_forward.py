@@ -62,8 +62,8 @@ def stimulus(work,offsets,degrees):
                              f"{context} {int(clean)} {int(full)} {post:x} {state:x}\n")
 
 
-def run(mode,post,messages,layer,narrow,carry):
-    variant=("-bounded" if narrow else "")+("-inferred" if not carry else "")
+def run(mode,post,messages,layer,narrow,carry,threshold):
+    variant=("-bounded" if narrow else "")+("-inferred" if not carry else "")+("-threshold" if threshold else "")
     name=f"wp2-qc-forward-{layer}-{MAPPING[post]}-{MAPPING[messages]}{variant}-{mode}"
     tb="sim/tb_qc_forward_tile.sv";tcl="vivado/qc_forward.tcl"
     files=RTL+[GRAPH,"tools/wp2_qc_forward.py","tools/wp2_qc_tile.py","tools/wp2_qc_lane.py"]
@@ -75,7 +75,7 @@ def run(mode,post,messages,layer,narrow,carry):
     cw=packed([(7*d).bit_length()+1 if narrow else 7 for d in degrees],3)
     if mode=="xsim":
         if (post,messages)!=(0,2): raise ValueError("Simulation uses fabric posterior and UltraRAM messages")
-        constants=f"localparam [231:0] OFFSETS=232'h{word:058x};\nlocalparam [86:0] PW=87'h{pw:x},CW=87'h{cw:x};\nlocalparam CARRY={carry};\n"
+        constants=f"localparam [231:0] OFFSETS=232'h{word:058x};\nlocalparam [86:0] PW=87'h{pw:x},CW=87'h{cw:x};\nlocalparam CARRY={carry},THRESHOLD={int(threshold)};\n"
         (work/"forward-shifts.svh").write_text(constants,encoding="ascii")
         stimulus(work,offsets,degrees)
         run_tool(DEFAULT_BIN,"xvlog",["--sv",*RTL,tb],work,"compile.txt")
@@ -91,9 +91,9 @@ def run(mode,post,messages,layer,narrow,carry):
         header=source[source.index("module neon_qc_forward_tile"):source.index(");")+2]
         header=header.replace("module neon_qc_forward_tile","module neon_qc_forward_fixed").replace("SHIFTS=0",f"SHIFTS=232'h{word:058x}")
         header=header.replace("POST_WIDTHS={29{3'd7}}",f"POST_WIDTHS=87'h{pw:x}").replace("CAVITY_WIDTHS={29{3'd7}}",f"CAVITY_WIDTHS=87'h{cw:x}")
-        header=header.replace("EXPLICIT_CARRY=1",f"EXPLICIT_CARRY={carry}")
+        header=header.replace("EXPLICIT_CARRY=1",f"EXPLICIT_CARRY={carry}").replace("THRESHOLD_MIN=0",f"THRESHOLD_MIN={int(threshold)}")
         wrapper="rtl/qc_forward_fixed.sv"
-        params=".POST_MEM(POST_MEM),.MSG_MEM(MSG_MEM),.EXPLICIT_CARRY(EXPLICIT_CARRY),.SHIFTS(SHIFTS),.POST_WIDTHS(POST_WIDTHS),.CAVITY_WIDTHS(CAVITY_WIDTHS)"
+        params=".POST_MEM(POST_MEM),.MSG_MEM(MSG_MEM),.EXPLICIT_CARRY(EXPLICIT_CARRY),.THRESHOLD_MIN(THRESHOLD_MIN),.SHIFTS(SHIFTS),.POST_WIDTHS(POST_WIDTHS),.CAVITY_WIDTHS(CAVITY_WIDTHS)"
         (work/wrapper).write_bytes((header+"\n    neon_qc_forward_tile #("+params+") unit(.*);\nendmodule\n").encode())
         run_tool(DEFAULT_BIN,"vivado",["-mode","batch","-nolog","-nojournal","-source",tcl,"-tclargs",str(post),str(messages)],work,"native.txt")
         rpt=(work/"utilization.rpt").read_text(errors="replace")
@@ -104,7 +104,7 @@ def run(mode,post,messages,layer,narrow,carry):
             if not match: raise ValueError("Missing rotated tile utilization "+label)
             data[key]=float(match[1].replace(",","")) if key=="bram36" else int(match[1].replace(",",""))
         logs=[wrapper,"native.txt","hierarchy.rpt","utilization.rpt","unit.dcp"]
-    data.update(layer=layer,relative_shifts=offsets,column_degrees=degrees,lossless_degree_widths=narrow,explicit_carry=bool(carry),posterior_storage=MAPPING[post],
+    data.update(layer=layer,relative_shifts=offsets,column_degrees=degrees,lossless_degree_widths=narrow,explicit_carry=bool(carry),threshold_min=threshold,posterior_storage=MAPPING[post],
                 message_storage=MAPPING[messages],lanes=8,excluded="global word scheduler, other layers, outer BCH, CRC and payload ports")
     publish(name,work,files,logs,data)
 
@@ -113,5 +113,6 @@ if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__);p.add_argument("mode",choices=("xsim","synth"))
     p.add_argument("--post",choices=MAPPING,default="fabric");p.add_argument("--messages",choices=MAPPING[1:],default="ultra")
     p.add_argument("--layer",type=int,choices=range(29),default=1)
-    p.add_argument("--bounded",action="store_true");p.add_argument("--carry",choices=(0,1),type=int,default=1);a=p.parse_args()
-    run(a.mode,MAPPING.index(a.post),MAPPING.index(a.messages),a.layer,a.bounded,a.carry)
+    p.add_argument("--bounded",action="store_true");p.add_argument("--carry",choices=(0,1),type=int,default=1)
+    p.add_argument("--threshold",action="store_true");a=p.parse_args()
+    run(a.mode,MAPPING.index(a.post),MAPPING.index(a.messages),a.layer,a.bounded,a.carry,a.threshold)

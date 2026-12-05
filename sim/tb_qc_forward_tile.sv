@@ -5,7 +5,7 @@ module tb_qc_forward_tile;
     reg write_valid=0,write_page=0,issue=0,page=0,clean,full;reg [4:0] wa,ra;
     reg [5:0] context_id;reg [1623:0] data,want_p;reg [319:0] want_s;
     wire valid;wire [10:0] addr;wire [1623:0] posterior;wire [319:0] state;
-    neon_qc_forward_tile #(.SHIFTS(OFFSETS),.EXPLICIT_CARRY(CARRY),.POST_WIDTHS(PW),.CAVITY_WIDTHS(CW))
+    neon_qc_forward_tile #(.SHIFTS(OFFSETS),.EXPLICIT_CARRY(CARRY),.THRESHOLD_MIN(THRESHOLD),.POST_WIDTHS(PW),.CAVITY_WIDTHS(CW))
         dut(clk,rst,write_valid,write_page,wa,data,
         issue,page,ra,context_id,clean,full,valid,addr,posterior,state);
     reg [1623:0] pg[0:15];reg [319:0] sg[0:15];reg [10:0] ag[0:15];

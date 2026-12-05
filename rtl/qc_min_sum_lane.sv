@@ -1,6 +1,6 @@
 // One lifted check per clock. A layer has 28 or 29 edges. Store two
 // normalized magnitudes, the first minimum's index and one sign per edge.
-module neon_qc_min_sum_lane #(parameter EXPLICIT_CARRY=0,
+module neon_qc_min_sum_lane #(parameter EXPLICIT_CARRY=0,THRESHOLD_MIN=0,
     parameter [86:0] POST_WIDTHS={29{3'd7}},CAVITY_WIDTHS={29{3'd7}})(
     input wire clk,rst,in_valid,use_edge28,input wire [202:0] posterior_in,
     input wire [39:0] old_state,output reg out_valid,output wire [202:0] posterior_out,
@@ -49,7 +49,7 @@ module neon_qc_min_sum_lane #(parameter EXPLICIT_CARRY=0,
         assign tree[32+e]={magnitude,3'd7,e[4:0]};
     end
     for(genvar e=29;e<32;e=e+1) assign tree[32+e]={3'd7,3'd7,e[4:0]};
-    for(genvar level=0;level<5;level=level+1) begin : reduce
+    if(!THRESHOLD_MIN) for(genvar level=0;level<5;level=level+1) begin : reduce
         localparam COUNT=16>>level;
         for(genvar n=COUNT;n<2*COUNT;n=n+1) begin : pair
             wire [10:0] a=tree[2*n],b=tree[2*n+1];
@@ -62,6 +62,10 @@ module neon_qc_min_sum_lane #(parameter EXPLICIT_CARRY=0,
                 assign tree[n]=saved;
             end else assign tree[n]=combined;
         end
+    end else begin : threshold_minima
+        wire [86:0] magnitudes;
+        for(genvar e=0;e<29;e=e+1) assign magnitudes[3*e+:3]=tree[32+e][10:8];
+        neon_qc_rank_threshold ranks(clk,magnitudes,tree[1]);
     end
     wire [202:0] final_q;wire active28;wire [28:0] final_negative;wire parity;
     neon_qc_delay #(.WIDTH(203),.DEPTH(4)) q_delay(clk,cavities,final_q);
@@ -90,6 +94,54 @@ module neon_qc_min_sum_lane #(parameter EXPLICIT_CARRY=0,
         if(rst) begin valid<=0;out_valid<=0;end
         else begin valid<={valid[3:0],in_valid};out_valid<=valid[4];end
     end
+endmodule
+
+// For each of the seven non-saturating thresholds count zero, one or at
+// least two qualifying magnitudes. These are sufficient to recover both
+// order statistics. Carry the magnitudes through the two count stages so
+// the original edge order breaks ties exactly as in the comparison tree.
+module neon_qc_rank_threshold(input wire clk,input wire [86:0] magnitudes,output reg [10:0] ranked);
+    function automatic [63:0] at_least_two;
+        integer k;
+        begin
+            for(k=0;k<64;k=k+1) at_least_two[k]=(k & (k-1))!=0;
+        end
+    endfunction
+    localparam [63:0] TWO=at_least_two();
+    wire [6:0] any_hit,two_hits;
+    for(genvar t=0;t<7;t=t+1) begin : threshold
+        wire [29:0] hit;assign hit[29]=0;
+        for(genvar e=0;e<29;e=e+1) assign hit[e]=magnitudes[3*e+:3]<=t;
+        reg [4:0] group_hit,group_two;
+        for(genvar g=0;g<5;g=g+1) begin : group_count
+            wire [5:0] x=hit[6*g+:6];wire multiple;
+            LUT6 #(.INIT(TWO)) count(.I0(x[0]),.I1(x[1]),.I2(x[2]),.I3(x[3]),.I4(x[4]),.I5(x[5]),.O(multiple));
+            always @(posedge clk) begin group_hit[g]<=|x;group_two[g]<=multiple;end
+        end
+        wire two_groups;
+        LUT6 #(.INIT(TWO)) count_groups(.I0(group_hit[0]),.I1(group_hit[1]),.I2(group_hit[2]),
+                                       .I3(group_hit[3]),.I4(group_hit[4]),.I5(1'b0),.O(two_groups));
+        assign any_hit[t]=|group_hit;
+        assign two_hits[t]=two_groups || (|group_two);
+    end
+    function automatic [2:0] quantile(input [6:0] hits);
+        begin
+            quantile=7;
+            for(integer k=6;k>=0;k=k-1) if(hits[k]) quantile=k;
+        end
+    endfunction
+    reg [2:0] lo,hi;
+    always @(posedge clk) begin lo<=quantile(any_hit);hi<=quantile(two_hits);end
+    wire [86:0] delayed;
+    neon_qc_delay #(.WIDTH(87),.DEPTH(2)) keep_magnitudes(clk,magnitudes,delayed);
+    wire [28:0] is_first;
+    for(genvar e=0;e<29;e=e+1) assign is_first[e]=delayed[3*e+:3]==lo;
+    reg [4:0] index;
+    always @* begin
+        index=0;
+        for(integer k=28;k>=0;k=k-1) if(is_first[k]) index=k;
+    end
+    always @(posedge clk) ranked<={lo,hi,index};
 endmodule
 
 // Fuse sign, conditional complement and the carry-in of a signed-magnitude update.

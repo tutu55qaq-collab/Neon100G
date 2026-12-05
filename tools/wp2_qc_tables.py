@@ -53,6 +53,12 @@ def generate():
     logs = {v: j for j, v in enumerate(powers)}
     if len(logs) != 1023:
         raise ValueError("Incorrect GF(1024) generator")
+    tags=[powers[i] | (powers[(3*i)%1023] << 10) for i in range(1023)]
+    masks=[sum(((value>>k)&1)<<i for i,value in enumerate(tags)) for k in range(20)]
+    clauses=[f"        {k}: qc_bch_mask=1023'h{mask:0256x};" for k,mask in enumerate(masks)]
+    header=["function automatic [1022:0] qc_bch_mask(input integer k);","    case(k)",*clauses,
+            "        default: qc_bch_mask=0;","    endcase","endfunction",""]
+    (ROOT/"rtl/qc_outer_masks.svh").write_bytes("\n".join(header).encode("ascii"))
     write_table("qc_outer_log", [0] + [((3 * logs[v] % 1023) << 10) | logs[v]
                                        for v in range(1, 1024)], 5)
     roots = [0] * 1024

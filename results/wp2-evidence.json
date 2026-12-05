@@ -95,6 +95,12 @@
   "input_coded_bits_per_104_dp_beat": 416,
   "component_decodes_per_beat_at_104_dp": 13.0,
   "syndrome_locator_queries_per_beat_at_104_dp": 832.0,
+  "direct_replicated_table_assumptions": "One complete 17-bit-address, 18-bit-result ROM copy per two simultaneously independent Chase syndrome queries.",
+  "direct_replicated_table_storage_bits": 981467136,
+  "direct_replicated_table_storage_uram288_capacity_equivalents": 3328,
+  "straight_row_column_store_assumptions": "Read four-bit channel plus four-bit extrinsic, write four-bit extrinsic, for every bit at every component; no local reuse or register forwarding.",
+  "straight_row_column_store_bits_per_beat": 39936,
+  "two_ports_of_200_uram_maximum_aggregate_bits_per_beat": 28800,
   "source_sha256": {
     "wp2-refined.json": "0898562a225ba3b0f78f24dc37cce623e2187f6a730591b50baf91f3a6ba92c7",
     "wp2-locator-xsim.json": "11952136365fde740e8ccf41b4f6e9388368780e4b62efc3e4228ed2a45d36b4"

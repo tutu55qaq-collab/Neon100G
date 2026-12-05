@@ -1,0 +1,89 @@
+{
+  "source": "Vivado 2019.1 submodule OOC placement and routing",
+  "top": "neon_bch256_locator",
+  "expected_memory_and_dsp": true,
+  "part": "xcvu13p-flga2577-2-i",
+  "clock_ns": 3.2,
+  "metrics": {
+    "wns_ns": 1.671,
+    "tns_ns": 0.0,
+    "setup_fail": 0,
+    "setup_endpoints": 161,
+    "whs_ns": -0.078,
+    "ths_ns": -1.342,
+    "hold_fail": 26,
+    "hold_endpoints": 161,
+    "wpws_ns": 1.068,
+    "tpws_ns": 0.0,
+    "pulse_fail": 0,
+    "pulse_endpoints": 104,
+    "lut": 247,
+    "ff": 103,
+    "dsp": 0,
+    "bram36_equivalent": 0.0,
+    "uram": 0,
+    "routable_nets": 166,
+    "routed_nets": 166,
+    "route_errors": 0,
+    "physical_counts_slr0_to_slr3": {
+      "lut": [
+        0,
+        0,
+        0,
+        247
+      ],
+      "ff": [
+        0,
+        0,
+        0,
+        103
+      ],
+      "dsp": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "bram36_equivalent": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "uram": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "dsp_slr": "SLR3",
+    "drc_violations": 0,
+    "drc_by_rule": {}
+  },
+  "register_paths": {
+    "setup_slack_ns": 1.671,
+    "setup_from": "l1_reg[8]/C",
+    "setup_to": "ratio_reg_rep[6]/D",
+    "hold_slack_ns": 0.074,
+    "hold_from": "l1_reg[12]/C",
+    "hold_to": "ratio_reg_rep[4]/D"
+  },
+  "inputs_sha256": {
+    "rtl/bch256_locator.sv": "fa4802edfa3b058a4b0ebc37449e235dd9c3fa9db0ebc3698d149f2e7f469694",
+    "rtl/bch256_log.mem": "2e1f6f73361fc6bd03a1ba421460157670874194ba5b6db1e08b057d087ae4ac",
+    "rtl/bch256_roots.mem": "cef3a9e2be41b4e4e3dc648664d39bccd19e79fa2e81a86181c5b661d76588b8",
+    "vivado/wp2_unit.tcl": "e39bb04a0d08055c7d22ed69016210c2c408a41fbb2a8f60155986a220dcb72a",
+    "vivado/group.xdc": "df8cad0fb6e62fa196aa4d45305f7dd91bb1a168f73d0f5fe20f74e008a89d47"
+  },
+  "evidence_sha256": {
+    "timing.rpt": "6ffb5c93d1c0cff7d8e5a211afc56186f78c54914c475414d350c4cbd5ad8bfa",
+    "utilization.rpt": "ce9e6e11c65384c8cd2dcca6806d69395993d93c2caa9343065ebc8f89fff65c",
+    "route.rpt": "8923f7de4d597be8620b0c457f10b505ebfaf037689b771ae744ae0260d150b3",
+    "drc.rpt": "8c75ffaa8d3a6c22e60332bedee3581ba7a3d4f755e8340ea0076b02d72dcebd",
+    "internal-paths.txt": "53548e214679b70a18d60e7dcc4b86a0845abd6ecca05c0d908ce256d2f3805d",
+    "unit.dcp": "6be276911a0fc78d989256a0fd06be9ad627069051dfa2704a20ddb12376dbf4",
+    "native.txt": "39bc01ab6014a1e3a551c906f86cdadd97b826c3ea48bb59abfe127c9a48f518"
+  },
+  "source_commit": "16120a8e48230ed17d9a96fdfc246fd55efd8c89"
+}

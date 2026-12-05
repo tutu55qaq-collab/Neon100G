@@ -1,0 +1,87 @@
+{
+  "source": "Vivado 2019.1 submodule OOC placement and routing",
+  "top": "neon_llr_rate_fifo",
+  "expected_memory_and_dsp": true,
+  "part": "xcvu13p-flga2577-2-i",
+  "clock_ns": 3.2,
+  "metrics": {
+    "wns_ns": 0.175,
+    "tns_ns": 0.0,
+    "setup_fail": 0,
+    "setup_endpoints": 4687,
+    "whs_ns": 0.0,
+    "ths_ns": 0.0,
+    "hold_fail": 0,
+    "hold_endpoints": 4687,
+    "wpws_ns": 0.9,
+    "tpws_ns": 0.0,
+    "pulse_fail": 0,
+    "pulse_endpoints": 237,
+    "lut": 11682,
+    "ff": 197,
+    "dsp": 0,
+    "bram36_equivalent": 12.0,
+    "uram": 16,
+    "routable_nets": 12143,
+    "routed_nets": 12143,
+    "route_errors": 0,
+    "physical_counts_slr0_to_slr3": {
+      "lut": [
+        0,
+        0,
+        0,
+        11682
+      ],
+      "ff": [
+        0,
+        0,
+        0,
+        197
+      ],
+      "dsp": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "bram36_equivalent": [
+        0.0,
+        0.0,
+        0.0,
+        12.0
+      ],
+      "uram": [
+        0,
+        0,
+        0,
+        16
+      ]
+    },
+    "dsp_slr": "SLR3",
+    "drc_violations": 0,
+    "drc_by_rule": {}
+  },
+  "register_paths": {
+    "setup_slack_ns": 0.264,
+    "setup_from": "resident_reg[1]/C",
+    "setup_to": "write_bank_reg[1]_rep__12/D",
+    "hold_slack_ns": 0.066,
+    "hold_from": "resident_reg[10]/C",
+    "hold_to": "resident_reg[10]/D"
+  },
+  "inputs_sha256": {
+    "rtl/llr_rate_fifo.sv": "48ac069d31730d1b5aa3f5c602d0d38342cd42c87695966e682f198fa85c486e",
+    "vivado/wp2_unit.tcl": "e39bb04a0d08055c7d22ed69016210c2c408a41fbb2a8f60155986a220dcb72a",
+    "vivado/group.xdc": "df8cad0fb6e62fa196aa4d45305f7dd91bb1a168f73d0f5fe20f74e008a89d47"
+  },
+  "evidence_sha256": {
+    "timing.rpt": "7ea61eee8c1e2fad08adf022b90a3eb68ec0cf782cf0d2567c9d520b15877808",
+    "utilization.rpt": "7d5c677995d6fddb7fa3ebc7026b586e81d4dfff8138016d664242f5cc892041",
+    "route.rpt": "c240a5a1c2b15ff39832d471b5d67aff6378f2ff65b98b04ddc7580dce9df56b",
+    "drc.rpt": "c5d8e8b3082837a4e5558e90870f31e94d1f859d5b1cc87db1725b5e9f2535c1",
+    "internal-paths.txt": "7e5851d62f092dc8699b829c754534f245b2f300f237a35f719570797df91fd8",
+    "unit.dcp": "613e7adc028b3cbe31c845af9444e4f9542c1827b58e59d8d17249fbcc42325d",
+    "native.txt": "6240efc7aa1f19cfe6777b9b39cff6690845c324183d238649c92f29720351c2"
+  },
+  "source_commit": "16120a8e48230ed17d9a96fdfc246fd55efd8c89"
+}

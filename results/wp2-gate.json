@@ -1,0 +1,58 @@
+{
+  "source": "recorded software AWGN, native XSim and routed submodules",
+  "selected_for_hardware": "damped Chase-6 eBCH(256,239) square product, four row-column iterations",
+  "passed_paired_test_pre_fec_bers": [
+    0.0162966859106924,
+    0.016758099724264706,
+    0.017223762063419117
+  ],
+  "theoretical_frame_payload_gbps": 104.28503787878788,
+  "rate_measured_on_board": false,
+  "sample_gate_pass": true,
+  "overall_floor_1e_minus_15_established": false,
+  "complete_soft_decoder_xsim_worst_case": false,
+  "complete_decoder_routed_ooc": false,
+  "routed_submodules": {
+    "fifo": {
+      "lut": 11682,
+      "ff": 197,
+      "dsp": 0,
+      "uram": 16,
+      "bram36": 12.0,
+      "route_errors": 0,
+      "internal_wns_ns": 0.264,
+      "internal_whs_ns": 0.066,
+      "ooc_wns_ns": 0.175,
+      "ooc_whs_ns": 0.0,
+      "drc_by_rule": {},
+      "expected_memories_and_dsp": true
+    },
+    "locator": {
+      "lut": 247,
+      "ff": 103,
+      "dsp": 0,
+      "uram": 0,
+      "bram36": 0.0,
+      "route_errors": 0,
+      "internal_wns_ns": 1.671,
+      "internal_whs_ns": 0.074,
+      "ooc_wns_ns": 1.671,
+      "ooc_whs_ns": -0.078,
+      "drc_by_rule": {},
+      "expected_memories_and_dsp": true
+    }
+  },
+  "naive_replication_832_standalone_locators_lut": 205504,
+  "replication_note": "Arithmetic projection of separately routed locators only; control, soft candidate selection, memories, packing and interconnect may change the total.",
+  "source_sha256": {
+    "wp2-refined.json": "0898562a225ba3b0f78f24dc37cce623e2187f6a730591b50baf91f3a6ba92c7",
+    "wp2-chase-width.json": "501f5603acc3e2578455e5d90a95c49dbe54d3596e3f4cb8ff0961389d8d465b",
+    "wp2-evidence.json": "c1698bdd21d2fa4b0faaa8ffd6a69b31cfdde8420ae6873ff5de1146ef990098",
+    "wp2-locator-xsim.json": "11952136365fde740e8ccf41b4f6e9388368780e4b62efc3e4228ed2a45d36b4",
+    "wp2-component-xsim.json": "f94fada5c87be5eed62e7f9508bd838ce041ce73f28f732bd040632bdcc82481",
+    "wp2-fifo-xsim.json": "e1aefd76c1f879b1af25541279794ee555cda5a1b383b6c436b2720a10397312",
+    "wp2-locator-ooc.json": "fbdee0c29c10210b131ee5c6b10287839180a728115f05e388f30c19a377eda6",
+    "wp2-fifo-ooc.json": "ab1dabedf6586958d289d19f94cff9bfd3e51b88927003b20cf13216fa6aff53"
+  },
+  "passes_all": false
+}

@@ -1,0 +1,102 @@
+{
+  "source": "analytical budgets and finite-sample interpretation of recorded synthetic AWGN and native XSim",
+  "operating_points": [
+    {
+      "realized_pre_fec_ber": 0.016758099724264706,
+      "frames_per_candidate": 512,
+      "A_delivered": 512,
+      "B_delivered": 512,
+      "A_codeword_failures": 0,
+      "B_codeword_failures": 0,
+      "single_wrong_llr_at_maximum_magnitude_probability": 1.0865021027317567e-07,
+      "any_4x4_all_wrong_saturated_square_union_bound_per_word": 1.1522200340213903e-95
+    },
+    {
+      "realized_pre_fec_ber": 0.0162966859106924,
+      "frames_per_candidate": 512,
+      "A_delivered": 512,
+      "B_delivered": 512,
+      "A_codeword_failures": 0,
+      "B_codeword_failures": 0,
+      "single_wrong_llr_at_maximum_magnitude_probability": 1.1174410025072135e-07,
+      "any_4x4_all_wrong_saturated_square_union_bound_per_word": 1.805676439186335e-95
+    },
+    {
+      "realized_pre_fec_ber": 0.017223762063419117,
+      "frames_per_candidate": 512,
+      "A_delivered": 512,
+      "B_delivered": 506,
+      "A_codeword_failures": 0,
+      "B_codeword_failures": 2,
+      "single_wrong_llr_at_maximum_magnitude_probability": 1.0620993329268913e-07,
+      "any_4x4_all_wrong_saturated_square_union_bound_per_word": 8.011031894559166e-96
+    },
+    {
+      "realized_pre_fec_ber": 0.01845547545189951,
+      "frames_per_candidate": 512,
+      "A_delivered": 376,
+      "B_delivered": 96,
+      "A_codeword_failures": 47,
+      "B_codeword_failures": 187,
+      "single_wrong_llr_at_maximum_magnitude_probability": 9.850970139613224e-08,
+      "any_4x4_all_wrong_saturated_square_union_bound_per_word": 2.4027596258847756e-96
+    }
+  ],
+  "bound_assumptions": "Independent AWGN component signs, fixed quantizer, union over all 4-by-4 position squares. Bounds occurrence of this single saturated pattern class. Other reliabilities, stalls, miscorrections and correlated channels are outside this bound.",
+  "observed_directed_patterns": [
+    {
+      "square": 3,
+      "wrong_magnitude": 1,
+      "valid": 1,
+      "information_errors": 0,
+      "iterations": 1
+    },
+    {
+      "square": 3,
+      "wrong_magnitude": 7,
+      "valid": 1,
+      "information_errors": 0,
+      "iterations": 3
+    },
+    {
+      "square": 4,
+      "wrong_magnitude": 1,
+      "valid": 1,
+      "information_errors": 0,
+      "iterations": 1
+    },
+    {
+      "square": 4,
+      "wrong_magnitude": 7,
+      "valid": 0,
+      "information_errors": 29,
+      "iterations": 4
+    },
+    {
+      "square": 6,
+      "wrong_magnitude": 1,
+      "valid": 1,
+      "information_errors": 0,
+      "iterations": 1
+    },
+    {
+      "square": 6,
+      "wrong_magnitude": 7,
+      "valid": 0,
+      "information_errors": 48,
+      "iterations": 4
+    }
+  ],
+  "word_error_one_sided_95pct_upper_zero_of_255_independent_words": 0.011679231744630147,
+  "floor_1e_minus_15_established": false,
+  "codeword_bits": 65536,
+  "worst_case_component_decodes_per_word": 2048,
+  "tested_patterns_per_component": 64,
+  "input_coded_bits_per_104_dp_beat": 416,
+  "component_decodes_per_beat_at_104_dp": 13.0,
+  "syndrome_locator_queries_per_beat_at_104_dp": 832.0,
+  "source_sha256": {
+    "wp2-refined.json": "bdb19d60886a57a9649df5ce5b75232ca3221212910de7b42534a15a70200461",
+    "wp2-locator-xsim.json": "11952136365fde740e8ccf41b4f6e9388368780e4b62efc3e4228ed2a45d36b4"
+  }
+}

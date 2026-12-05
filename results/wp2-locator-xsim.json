@@ -1,0 +1,21 @@
+{
+  "source": "Vivado 2019.1 behavioral XSim, BCH syndrome-to-position pipeline",
+  "primitive_polynomial": "0x11d",
+  "all_syndromes": 131072,
+  "uncorrectable_syndromes": 98175,
+  "clean": 1,
+  "single": 256,
+  "double": 32640,
+  "initiation_interval": 1,
+  "pipeline_cycles": 4,
+  "mismatches": 0,
+  "golden_vectors_sha256": "9296bb7720af12256fe1f251cb57c83709b3f8148e0d7e354c8b26f6aadc4208",
+  "native_log_sha256": "1ffb8f1b015240b5e5aecd5d368b4392a302833a8d2933fcaf4c62a20915e943",
+  "inputs_sha256": {
+    "rtl/bch256_locator.sv": "fa4802edfa3b058a4b0ebc37449e235dd9c3fa9db0ebc3698d149f2e7f469694",
+    "sim/tb_bch256_locator.sv": "b89329678ab1aed960e88eef08e224c7fa34023e9ad5e9b26c2ca81f159a85dd",
+    "rtl/bch256_log.mem": "2e1f6f73361fc6bd03a1ba421460157670874194ba5b6db1e08b057d087ae4ac",
+    "rtl/bch256_roots.mem": "cef3a9e2be41b4e4e3dc648664d39bccd19e79fa2e81a86181c5b661d76588b8",
+    "tools/wp2_locator.py": "9d1bc9fffe5bcfe771ca182b858bc4fe4fa6e66f29d3636369b1fa3e87d14807"
+  }
+}

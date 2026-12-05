@@ -124,5 +124,6 @@
     "neon100g/fec/product.hpp": "17df9e1dfd20c4a6a05712ba4f95c151e241a1f603e67533583f5b8b0c421cce",
     "neon100g/fec/qc_ldpc.hpp": "9e7273cb4c1139a335605618ba81ca78ff15dd850b828d89254fe2a475cc8edb",
     "tools/wp2_compare.py": "2fa717bd86c971585a3f66920c05dc13335f4e8757e6145aa9d68a1ee1bd03d6"
-  }
+  },
+  "source_commit": "9717dda76a16c08d12afa67210fc624bb8df9759"
 }

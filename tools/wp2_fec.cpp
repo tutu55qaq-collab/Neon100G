@@ -35,10 +35,10 @@ static Bits make_records() {
     return bytes;
 }
 template<class Codec>
-static void measure(Codec& codec,const Bits& bytes,double sigma,const std::string& label) {
+static void measure(Codec& codec,const Bits& bytes,double sigma,const std::string& label,unsigned noise_seed) {
     const int total_info=WORDS*Codec::K, frame_bits=bytes.size()*8;
     if(total_info<frame_bits || WORDS*Codec::N!=FRAMES*4080*8) throw std::logic_error("Frame budget");
-    std::mt19937 fill(0x60652), rng(0x2bc141);
+    std::mt19937 fill(0x60652), rng(noise_seed);
     std::normal_distribution<double> normal(0.,1.);
     Bits recovered(bytes.size()),valid(WORDS);
     long long pre=0,post=0,zeros=0,info_errors=0,false_valid=0;
@@ -137,17 +137,19 @@ static void product_stress(Product256& product) {
 }
 int main(int argc,char** argv) {
     try {
-        if(argc!=2) throw std::invalid_argument("Usage: wp2_fec sigma");
+        if(argc!=2 && argc!=4) throw std::invalid_argument("Usage: wp2_fec sigma [refined noise_seed]");
         double sigma=std::stod(argv[1]);
         if(!(sigma>0 && sigma<2)) throw std::invalid_argument("sigma");
         component_tests();
-        Product256 product;
-        QcBch qc;
+        const bool refined=argc==4 && std::string(argv[2])=="refined";
+        const unsigned noise_seed=argc==4?unsigned(std::stoul(argv[3])):0x2bc141;
+        Product256 product(6,4,refined);
+        QcBch qc(6,refined);
         qc.save_graph("qc-base.txt");
         auto frames=make_records();
         product_stress(product);
-        measure(product,frames,sigma,"product");
-        measure(qc,frames,sigma,"qc_bch");
+        measure(product,frames,sigma,"product",noise_seed);
+        measure(qc,frames,sigma,"qc_bch",noise_seed);
         return 0;
     } catch(const std::exception& e) {std::cerr<<e.what()<<std::endl;return 1;}
 }

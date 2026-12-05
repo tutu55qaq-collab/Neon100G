@@ -11,6 +11,10 @@ class QcBch {
     std::array<std::vector<Edge>,R> layers;
     Bch2 outer{10,0x409,false}; // shortened BCH(1023,1003), not an extra full-rate inner code
     int max_iterations;
+    bool interleave_outer;
+    int inner_position(int outer_position) const {
+        return interleave_outer?(outer_position*257)%INNER_K:outer_position;
+    }
     void make_graph() {
         std::mt19937 rng(0x4e514332);
         std::vector<uint8_t> used(R*R*Z);
@@ -54,7 +58,8 @@ class QcBch {
     }
 public:
     static constexpr int N=C*Z, INNER_K=D*Z, OUTER_WORDS=(INNER_K+1022)/1023, K=INNER_K-20*OUTER_WORDS;
-    explicit QcBch(int iterations=6):max_iterations(iterations) {make_graph();}
+    explicit QcBch(int iterations=6,bool interleave=false):
+        max_iterations(iterations),interleave_outer(interleave) {make_graph();}
     void save_graph(const char* path) const {
         std::ofstream file(path);
         file<<"# QC lift 256. Each row lists variable-column:cyclic-shift pairs.\n";
@@ -71,6 +76,10 @@ public:
             for(int j=20;j<len;++j) bits[off+j]=info[pos++];
             outer.encode(bits.data()+off,len);
             if(outer.syndrome(bits.data()+off,len)) throw std::logic_error("Outer encoder");
+        }
+        if(interleave_outer) {
+            Bits ordered(bits.begin(),bits.begin()+INNER_K);
+            for(int i=0;i<INNER_K;++i) bits[inner_position(i)]=ordered[i];
         }
         for(int r=0;r<R;++r)
             for(int z=0;z<Z;++z) {
@@ -118,6 +127,11 @@ public:
         // Re-encoding uniquely regenerates the inner parity after outer correction.
         bool ok=true;
         Bits info;info.reserve(K);
+        if(interleave_outer) {
+            Bits ordered(INNER_K);
+            for(int i=0;i<INNER_K;++i) ordered[i]=hard[inner_position(i)];
+            std::copy(ordered.begin(),ordered.end(),hard.begin());
+        }
         for(int off=0;off<INNER_K;off+=1023) {
             int len=std::min(1023,INNER_K-off);
             ok=outer.correct(hard.data()+off,len) && ok;

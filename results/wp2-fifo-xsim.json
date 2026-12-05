@@ -1,0 +1,43 @@
+{
+  "source": "Vivado 2019.1 behavioral XSim, ordered four-LLR symbols",
+  "counters": {
+    "ticks": 14606,
+    "symbols": 1366136,
+    "pre_peak": 20204,
+    "peak": 57356,
+    "refused": 583,
+    "both": 2136,
+    "read104": 12721,
+    "write112": 2502
+  },
+  "symbol_mismatches": 0,
+  "same_address_collisions": 0,
+  "input_chunks_max": 28,
+  "output_chunks_max": 26,
+  "chunk_bits": 64,
+  "dp_symbols_per_chunk": 4,
+  "bank_rows": 512,
+  "downstream_stall_cycles": [
+    64,
+    120
+  ],
+  "repeated_stall_run_cycles": [
+    64,
+    576
+  ],
+  "repeat_rounds": 4,
+  "full_speed_input_bursts_cycles": [
+    534,
+    1000
+  ],
+  "overload_stall_cycles": 900,
+  "inputs_sha256": {
+    "rtl/llr_rate_fifo.sv": "48ac069d31730d1b5aa3f5c602d0d38342cd42c87695966e682f198fa85c486e",
+    "sim/tb_llr_rate_fifo.sv": "8a25c2d7d04821ce54afcf0cb9989153a72c950ba2efd1d0a866ebee02071369"
+  },
+  "evidence_sha256": {
+    "compile.txt": "95b8c39bc99cc5d179bd400a7b5c8c05c938ab1a758ac44dae2b69728a1c051e",
+    "elab.txt": "f092ace0c1166c92e24fefc608db15b59965f0f22fd189c6bf68b573079d9a20",
+    "sim.txt": "2b11a57c510a1bdff76dab3d6d5525d96bad3dc8c74feb561f68796c57cd92d5"
+  }
+}

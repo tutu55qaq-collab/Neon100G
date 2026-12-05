@@ -25,8 +25,9 @@ struct FlipSet {
 class Product256 {
     Bch2 bch{8,0x11d,true};
     int weak_count, rounds;
+    bool damped;
     void chase(const std::array<int,256>& in,std::array<uint8_t,256>& hard,
-               std::array<int8_t,256>& ext,int start) const {
+               std::array<int8_t,256>& ext,int start,int iteration) const {
         int syndrome=0;
         for(int j=0;j<256;++j) {
             hard[j]=in[j]<0;
@@ -71,12 +72,16 @@ class Product256 {
             }
             int sign=hard[i]?-1:1;
             // Finite extrinsic corroboration for a missing competing codeword.
-            ext[i]=int8_t(rival==10000?sign*4:sat(sign*(rival-best_cost)-in[i]));
+            int vote=sign*(rival-best_cost)-in[i];
+            if(rival==10000) vote=sign*(damped?std::min(4,iteration+1):4);
+            else if(damped) vote=(vote+(vote>0?1:-1))/2;
+            ext[i]=int8_t(sat(vote));
         }
     }
 public:
     static constexpr int K=239*239, N=256*256;
-    Product256(int weak=6,int iterations=4):weak_count(weak),rounds(iterations) {
+    Product256(int weak=6,int iterations=4,bool use_damping=false):
+        weak_count(weak),rounds(iterations),damped(use_damping) {
         if(weak<1 || weak>6 || iterations<1) throw std::invalid_argument("Invalid product schedule");
     }
     bool valid(const Bits& word) const {
@@ -120,7 +125,7 @@ public:
                         int pos=dir?j*256+l:l*256+j;
                         in[j]=sat(int(llr[pos])+extrinsic[pos]);
                     }
-                    chase(in,hard,ext,(53*l+17*iteration+dir*7)&255);
+                    chase(in,hard,ext,(53*l+17*iteration+dir*7)&255,iteration);
                     for(int j=0;j<256;++j) {
                         int pos=dir?j*256+l:l*256+j;
                         extrinsic[pos]=ext[j];

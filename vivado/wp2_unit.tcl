@@ -1,12 +1,18 @@
 if {[version -short] ne "2019.1"} {error "Expected Vivado 2019.1"}
 set part xcvu13p-flga2577-2-i
 set top [lindex $argv 0]
-if {$top ni {neon_llr_rate_fifo neon_bch256_locator}} {error "Unknown WP2 unit $top"}
-set_param general.maxThreads 2
+if {$top ni {neon_llr_rate_fifo neon_bch256_locator neon_bch256_chase_pair neon_chase_component neon_product_decoder neon_product_rx neon_soft_store}} {error "Unknown WP2 unit $top"}
+set_param general.maxThreads [expr {$top eq "neon_product_rx" ? 1 : 2}]
 create_project -in_memory -part $part
 read_verilog -sv [glob rtl/*.sv]
 read_xdc vivado/group.xdc
-synth_design -top $top -part $part -mode out_of_context
+if {$top eq "neon_product_decoder"} {
+    set taper [lindex $argv 1]
+    if {$taper ni {0 1}} {error "Expected product search selection"}
+    synth_design -top $top -part $part -mode out_of_context -generic TAPERED=$taper
+} else {
+    synth_design -top $top -part $part -mode out_of_context
+}
 opt_design
 create_pblock rate_slr3
 resize_pblock [get_pblocks rate_slr3] -add {CLOCKREGION_X0Y12:CLOCKREGION_X7Y15}
@@ -30,5 +36,18 @@ foreach {kind name} {max setup min hold} {
     puts $out "${name}_slack_ns [get_property SLACK $path]"
     puts $out "${name}_from [get_property STARTPOINT_PIN $path]"
     puts $out "${name}_to [get_property ENDPOINT_PIN $path]"
+}
+if {$top eq "neon_soft_store"} {
+    set memories [get_cells -hier -filter {REF_NAME =~ RAMB36* || REF_NAME =~ URAM*}]
+    set fabric [get_cells -hier -filter {REF_NAME =~ FD*}]
+    foreach {src dst domain} [list $memories $fabric memory_to_ff $fabric $memories ff_to_memory] {
+        foreach {kind name} {max setup min hold} {
+            set p [get_timing_paths -from $src -to $dst -delay_type $kind -max_paths 1 -nworst 1]
+            if {[llength $p]!=1} {error "No $domain $name path in routed memory boundary"}
+            puts $out "${domain}_${name}_ns [get_property SLACK $p]"
+            puts $out "${domain}_${name}_start [get_property STARTPOINT_PIN $p]"
+            puts $out "${domain}_${name}_end [get_property ENDPOINT_PIN $p]"
+        }
+    }
 }
 close $out

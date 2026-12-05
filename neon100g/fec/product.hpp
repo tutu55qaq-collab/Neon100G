@@ -6,6 +6,12 @@
 
 namespace neon {
 struct DecodeResult { Bits info; bool valid; int iterations; };
+struct IntersectionTrace {
+    int rows=0, cols=0;
+    bool final_tried=false, final_repaired=false, channel_tried=false, channel_repaired=false;
+};
+
+enum class IntersectionMode { none, final_only, final_and_channel };
 
 // A Chase test flips at most six unreliable bits, followed by at most two BCH repairs.
 struct FlipSet {
@@ -26,6 +32,8 @@ class Product256 {
     Bch2 bch{8,0x11d,true};
     int weak_count, rounds;
     bool damped;
+    bool tapered;
+    IntersectionMode intersections;
     void chase(const std::array<int,256>& in,std::array<uint8_t,256>& hard,
                std::array<int8_t,256>& ext,int start,int iteration) const {
         int syndrome=0;
@@ -36,8 +44,9 @@ class Product256 {
         std::array<int,6> weak{};
         int count=0;
         // Rotate equal-reliability ties by component/iteration; never consult transmitted bits.
-        for(int mag=0;mag<=7 && count<weak_count;++mag)
-            for(int t=0;t<256 && count<weak_count;++t) {
+        const int width=tapered && iteration>=2 ? (iteration==2?5:3) : weak_count;
+        for(int mag=0;mag<=7 && count<width;++mag)
+            for(int t=0;t<256 && count<width;++t) {
                 int j=(start+t)&255;
                 if(std::abs(in[j])==mag) weak[count++]=j;
             }
@@ -80,9 +89,14 @@ class Product256 {
     }
 public:
     static constexpr int K=239*239, N=256*256;
-    Product256(int weak=6,int iterations=4,bool use_damping=false):
-        weak_count(weak),rounds(iterations),damped(use_damping) {
+    Product256(int weak=6,int iterations=4,bool use_damping=false,bool taper=false,
+               IntersectionMode repair=IntersectionMode::none):
+        weak_count(weak),rounds(iterations),damped(use_damping),tapered(taper),intersections(repair) {
         if(weak<1 || weak>6 || iterations<1) throw std::invalid_argument("Invalid product schedule");
+    }
+    void decode_component(const std::array<int,256>& llr,std::array<uint8_t,256>& hard,
+                          std::array<int8_t,256>& feedback,int start,int iteration) const {
+        chase(llr,hard,feedback,start,iteration);
     }
     bool valid(const Bits& word) const {
         std::array<int,256> columns{};
@@ -108,7 +122,27 @@ public:
         if(!valid(out)) throw std::logic_error("Product encoder/parity disagreement");
         return out;
     }
-    DecodeResult decode(const Soft& llr) const {
+    // A rectangle is a valid correction iff its syndrome cancels *every* row and column.
+    // Testing before the write makes a rejected proposal leave the estimate intact.
+    bool rectangle(Bits& word,int& nr,int& nc,bool& tried) const {
+        std::array<int,256> rows{},cols{};
+        for(int r=0;r<256;++r) for(int c=0;c<256;++c) if(word[256*r+c]) {
+            rows[r]^=bch.check_bit(c); cols[c]^=bch.check_bit(r);
+        }
+        nr=nc=0; int row_tag=0,col_tag=0;
+        for(int i=0;i<256;++i) {
+            if(rows[i]) {++nr;row_tag^=bch.check_bit(i);}
+            if(cols[i]) {++nc;col_tag^=bch.check_bit(i);}
+        }
+        tried=nr>=3 && nr<=4 && nc>=3 && nc<=4;
+        if(!tried) return false;
+        for(int i=0;i<256;++i)
+            if((rows[i] && rows[i]!=col_tag) || (cols[i] && cols[i]!=row_tag)) return false;
+        for(int r=0;r<256;++r) if(rows[r])
+            for(int c=0;c<256;++c) if(cols[c]) word[256*r+c]^=1;
+        return true;
+    }
+    DecodeResult decode(const Soft& llr,IntersectionTrace* trace=nullptr,Bits* full_word=nullptr) const {
         if(llr.size()!=N) throw std::invalid_argument("Product LLR length");
         Bits out(N);
         for(int i=0;i<N;++i) out[i]=llr[i]<0;
@@ -134,8 +168,24 @@ public:
                 }
             ++iteration;success=valid(out);
         }
+        IntersectionTrace record;
+        if(!success && intersections!=IntersectionMode::none) {
+            success=rectangle(out,record.rows,record.cols,record.final_tried);
+            record.final_repaired=success;
+            if(!success && intersections==IntersectionMode::final_and_channel) {
+                Bits initial(N);
+                for(int i=0;i<N;++i) initial[i]=llr[i]<0;
+                int nr,nc;
+                if(rectangle(initial,nr,nc,record.channel_tried)) {
+                    out.swap(initial); success=true; record.channel_repaired=true;
+                }
+            }
+            if(success && !valid(out)) throw std::logic_error("Residual after rectangle repair");
+        }
         Bits info;info.reserve(K);
         for(int r=16;r<255;++r) for(int c=16;c<255;++c) info.push_back(out[r*256+c]);
+        if(trace) *trace=record;
+        if(full_word) *full_word=std::move(out);
         return {std::move(info),success,iteration};
     }
 };

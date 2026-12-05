@@ -71,6 +71,7 @@ static void measure(Codec& codec,const Bits& bytes,double sigma,const std::strin
         if((w+1)%64==0) std::cerr<<label<<" words "<<w+1<<"/"<<WORDS<<std::endl;
     }
     int accepted=0,crc_fail=0,seq_fail=0,app_errors=0,delivered_errors=0;
+    int corrupt_frames=0,crc_misses=0,missed_bits=0,code_rejects=0,delivered_corrupt=0;
     for(int i=0;i<FRAMES;++i) {
         const uint8_t* out=recovered.data()+i*RECORD;
         const uint8_t* ref=bytes.data()+i*RECORD;
@@ -83,7 +84,9 @@ static void measure(Codec& codec,const Bits& bytes,double sigma,const std::strin
         int errors=0;
         for(int j=0;j<APP;++j) errors+=pop8(ref[j+8]^out[j+8]);
         app_errors+=errors;crc_fail+=!crc_ok;seq_fail+=!seq_ok;
-        if(seq_ok && crc_ok && code_ok) {++accepted;delivered_errors+=errors;}
+        corrupt_frames+=errors!=0; code_rejects+=!code_ok;
+        if(errors && crc_ok) {++crc_misses; missed_bits+=errors;}
+        if(seq_ok && crc_ok && code_ok) {++accepted;delivered_errors+=errors;delivered_corrupt+=errors!=0;}
     }
     std::ofstream out(label+".json");
     out<<"{\"name\":\""<<label<<"\",\"n\":"<<Codec::N<<",\"k\":"<<Codec::K
@@ -95,6 +98,9 @@ static void measure(Codec& codec,const Bits& bytes,double sigma,const std::strin
        <<",\"zero_llrs\":"<<zeros<<",\"invalid_words\":"<<std::count(valid.begin(),valid.end(),0)
        <<",\"undetected_wrong_words\":"<<false_valid<<",\"information_bit_errors\":"<<info_errors
        <<",\"crc_failed_frames\":"<<crc_fail<<",\"sequence_failed_frames\":"<<seq_fail
+       <<",\"corrupt_payload_frames_before_crc\":"<<corrupt_frames<<",\"crc_missed_corrupt_payload_frames\":"<<crc_misses
+       <<",\"wrong_payload_bits_passing_crc_alone\":"<<missed_bits<<",\"frames_rejected_by_fec\":"<<code_rejects
+       <<",\"delivered_corrupt_frames\":"<<delivered_corrupt
        <<",\"delivered_frames\":"<<accepted<<",\"known_application_errors\":"<<app_errors
        <<",\"delivered_application_errors\":"<<delivered_errors<<",\"iteration_histogram\":{";
     bool comma=false;
@@ -139,15 +145,20 @@ int main(int argc,char** argv) {
     try {
         const bool refined=argc==4 && std::string(argv[2])=="refined";
         const bool sweep=argc==5 && std::string(argv[2])=="product";
-        if(argc!=2 && !refined && !sweep)
-            throw std::invalid_argument("Usage: wp2_fec sigma [refined seed | product seed weak_bits]");
+        const bool release=argc==5 && std::string(argv[2])=="release";
+        if(argc!=2 && !refined && !sweep && !release)
+            throw std::invalid_argument("Usage: wp2_fec sigma [refined seed | product seed weak_bits | release seed flat/taper]");
         double sigma=std::stod(argv[1]);
         if(!(sigma>0 && sigma<2)) throw std::invalid_argument("sigma");
         component_tests();
         const unsigned noise_seed=argc>=4?unsigned(std::stoul(argv[3])):0x2bc141;
-        Product256 product(sweep?std::stoi(argv[4]):6,4,refined || sweep);
+        if(release && std::string(argv[4])!="flat" && std::string(argv[4])!="taper")
+            throw std::invalid_argument("Unknown Chase schedule");
+        Product256 product(sweep?std::stoi(argv[4]):6,4,refined || sweep || release,
+                           release && std::string(argv[4])=="taper",
+                           release?IntersectionMode::final_and_channel:IntersectionMode::none);
         auto frames=make_records();
-        if(sweep) {
+        if(sweep || release) {
             measure(product,frames,sigma,"product",noise_seed);
             return 0;
         }

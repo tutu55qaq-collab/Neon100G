@@ -1,0 +1,93 @@
+{
+  "source": "GF(256) construction and exhaustive row/column parity checks of the witness",
+  "component_weight_six_systematic_positions": [
+    16,
+    17,
+    18,
+    19,
+    32,
+    114
+  ],
+  "product_weight": 36,
+  "observed_negative_llr_positions": [
+    [
+      16,
+      16
+    ],
+    [
+      16,
+      18
+    ],
+    [
+      16,
+      32
+    ],
+    [
+      17,
+      17
+    ],
+    [
+      17,
+      19
+    ],
+    [
+      17,
+      114
+    ],
+    [
+      18,
+      16
+    ],
+    [
+      18,
+      18
+    ],
+    [
+      18,
+      32
+    ],
+    [
+      19,
+      17
+    ],
+    [
+      19,
+      19
+    ],
+    [
+      19,
+      114
+    ],
+    [
+      32,
+      16
+    ],
+    [
+      32,
+      18
+    ],
+    [
+      32,
+      32
+    ],
+    [
+      114,
+      17
+    ],
+    [
+      114,
+      19
+    ],
+    [
+      114,
+      114
+    ]
+  ],
+  "negative_llr": -7,
+  "all_other_llr": 7,
+  "distance_to_zero_word": 18,
+  "distance_to_alternate_word": 18,
+  "distinct_systematic_bits": 36,
+  "universal_correction_of_all_weight_18_patterns_possible": false,
+  "scope": "Inner code with decoder input restricted to the 4-bit LLR. This does not bound AWGN BER or CRC-undetected BER."
+}

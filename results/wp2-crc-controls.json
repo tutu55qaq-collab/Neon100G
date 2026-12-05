@@ -1,0 +1,42 @@
+{
+  "source": "Directed terminal software counter calibration, outside the AWGN population",
+  "reference_file_sha256": "925010ca435b2c7fbf4549a11b731feb01b3d2e92b8b4bd2725d8e342bbf5514",
+  "patterns": {
+    "clean": {
+      "wrong_payload_bits": 0,
+      "fec_ok": true,
+      "crc_ok": true,
+      "sequence_ok": true,
+      "crc_missed_corrupt_payload": false,
+      "delivered": true,
+      "delivered_wrong_bits": 0
+    },
+    "single_payload_flip": {
+      "wrong_payload_bits": 1,
+      "fec_ok": true,
+      "crc_ok": false,
+      "sequence_ok": true,
+      "crc_missed_corrupt_payload": false,
+      "delivered": false,
+      "delivered_wrong_bits": 0
+    },
+    "generator_burst_fec_valid": {
+      "wrong_payload_bits": 15,
+      "fec_ok": true,
+      "crc_ok": true,
+      "sequence_ok": true,
+      "crc_missed_corrupt_payload": true,
+      "delivered": true,
+      "delivered_wrong_bits": 15
+    },
+    "generator_burst_fec_rejected": {
+      "wrong_payload_bits": 15,
+      "fec_ok": false,
+      "crc_ok": true,
+      "sequence_ok": true,
+      "crc_missed_corrupt_payload": true,
+      "delivered": false,
+      "delivered_wrong_bits": 0
+    }
+  }
+}

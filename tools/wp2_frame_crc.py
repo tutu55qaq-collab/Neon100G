@@ -36,24 +36,40 @@ def mask_source():
     return "\n".join(lines)+"\n"
 
 
-def from_awgn():
-    population=json.loads((ROOT/"results/wp2-span-awgn.json").read_bytes())
-    samples=[r for r in population["fresh_seeds"] if r["attempted"]]
+def from_awgn(varied=False):
+    name="wp2-varied-awgn" if varied else "wp2-span-awgn"
+    manifest=ROOT/"results"/(name+".json")
+    population=json.loads(manifest.read_bytes())
+    if varied:
+        samples=[dict(zip(population["columns"],row)) for row in population["observations"]]
+        clean=next(r["noise_seed"] for r in samples if r["delivered_frames"]==512 and not r["known_application_errors"])
+        samples=[r for r in samples if r["noise_seed"]==clean or r["delivered_frames"]!=512 or r["known_application_errors"]]
+    else:
+        samples=[r for r in population["fresh_seeds"] if r["attempted"]]
     sources,work,env,exe=build()
     sigma=1/NormalDist().inv_cdf(1-.017)
     groups={}
     for sample in samples:
-        path=work/str(sample["seed"]);path.mkdir()
-        subprocess.run([str(exe),str(sigma),"release",str(sample["seed"]),"span"],cwd=path,
+        seed=sample["noise_seed" if varied else "seed"]
+        path=work/str(seed);path.mkdir()
+        opts=[str(sample["payload_seed"])] if varied else []
+        subprocess.run([str(exe),str(sigma),"release",str(seed),"span",*opts],cwd=path,
                        env=dict(env,NEON_CAPTURE_RECEIVED_RECORDS="1"),stderr=subprocess.DEVNULL,check=True)
         rx=(path/"rx-records.bin").read_bytes();tx=(path/"tx-records.bin").read_bytes()
         flags=(path/"frame-fec.bin").read_bytes()
         if len(flags)!=512 or len(rx)!=len(tx) or len(rx)!=len(flags)*RECORD: raise ValueError("Incomplete AWGN capture")
         current=json.loads((path/"product.json").read_bytes())
-        if any(sample[k]!=v for k,v in current.items()): raise ValueError("Changed frozen holdout observations")
-        groups["AWGN "+str(sample["seed"])]=[(rx[i*RECORD:(i+1)*RECORD],tx[i*RECORD:(i+1)*RECORD],
-                                             bool(ok),BASE+i,i==0) for i,ok in enumerate(flags)]
-    return groups,{f:digest(work/f) for f in sources}
+        current.update(json.loads((path/"span-counters.json").read_bytes()))
+        if any(sample[k]!=v for k,v in current.items() if k in sample): raise ValueError("Changed frozen holdout observations")
+        selected=list(range(512))
+        if varied and seed!=clean:
+            affected=[i for i,ok in enumerate(flags) if not ok or rx[i*RECORD:(i+1)*RECORD]!=tx[i*RECORD:(i+1)*RECORD]]
+            selected=sorted({j for i in affected for j in (i-1,i,i+1) if 0<=j<512})
+        groups["AWGN "+str(seed)]=[(rx[i*RECORD:(i+1)*RECORD],tx[i*RECORD:(i+1)*RECORD],bool(flags[i]),BASE+i,
+                                    j==0 or i!=selected[j-1]+1) for j,i in enumerate(selected)]
+    hashes={f:digest(work/f) for f in sources}
+    if varied: hashes[manifest.name]=digest(manifest)
+    return groups,hashes
 
 
 def from_word_xsim():
@@ -99,12 +115,13 @@ def from_native_windows(four_rounds=False):
     return groups,{path.name:digest(path)}
 
 
-def main(windows=False,four_rounds=False):
+def main(windows=False,four_rounds=False,varied=False):
     if (ROOT/MASKS).read_text()!=mask_source(): raise ValueError("CRC matrix differs from the generating polynomial")
     files=["rtl/fec_frame_check.sv",MASKS,"sim/tb_fec_frame_check.sv","tools/wp2_frame_crc.py"]
-    name="wp2-frame-crc-four-round-xsim" if four_rounds else "wp2-frame-crc-window-xsim" if windows else "wp2-frame-crc-xsim"
+    name="wp2-frame-crc-varied-xsim" if varied else "wp2-frame-crc-four-round-xsim" if four_rounds else "wp2-frame-crc-window-xsim" if windows else "wp2-frame-crc-xsim"
     work=stage(name,files)
-    if windows or four_rounds: groups,source_hash=from_native_windows(four_rounds)
+    if varied: groups,source_hash=from_awgn(True)
+    elif windows or four_rounds: groups,source_hash=from_native_windows(four_rounds)
     else:
         groups,source_hash=from_awgn()
         groups["FIFO-to-product native XSim"]=from_word_xsim()
@@ -144,6 +161,12 @@ def main(windows=False,four_rounds=False):
     out={"source":"Vivado 2019.1 XSim on aligned FEC records, independent Python zlib and sequence oracle",
          "input_bytes_per_beat":64,"input_beats_per_record":56,"corpus":rows,"observed_native_counters":counts,
          "awgn_decoder_inputs_sha256":source_hash}
+    if varied:
+        totals=json.loads((ROOT/"results/wp2-varied-awgn.json").read_bytes())["totals"]
+        for hardware,model in (("wrong_bits","known_application_errors"),("rejected","rejected_frames"),
+                               ("crc_misses","crc_missed_corrupt_payload_frames"),("delivered_wrong_bits","delivered_application_errors")):
+            if counts[hardware]!=totals[model]: raise ValueError("A varied-payload error event was missed: "+hardware)
+        out["sample_selection"]="One clean superframe, every changed or FEC-rejected record, and their immediate neighbors"
     publish(name,work,files,["frame-input.txt","compile.txt","elab.txt","sim.txt"],out)
 
 
@@ -165,7 +188,8 @@ if __name__=="__main__":
     mode.add_argument("--ooc",action="store_true",help="Route the isolated checker in SLR3")
     mode.add_argument("--windows",action="store_true",help="Use complete received frames assembled from neighboring native RTL words")
     mode.add_argument("--four-rounds",action="store_true",help="Use received frames from six valid consecutive four-round words")
+    mode.add_argument("--varied",action="store_true",help="Replay changed or rejected records from the 1,024 independent payload and noise seeds")
     args=p.parse_args()
     if args.write_masks: (ROOT/MASKS).write_bytes(mask_source().encode("ascii"))
     elif args.ooc: route()
-    else: main(args.windows,args.four_rounds)
+    else: main(args.windows,args.four_rounds,args.varied)

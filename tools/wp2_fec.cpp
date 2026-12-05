@@ -23,8 +23,8 @@ static int pop8(unsigned x) {
     for(;x;x&=x-1) ++n;
     return n;
 }
-static Bits make_records() {
-    std::mt19937 rng(0x71000321); Bits bytes(FRAMES*RECORD);
+static Bits make_records(unsigned payload_seed=0x71000321) {
+    std::mt19937 rng(payload_seed); Bits bytes(FRAMES*RECORD);
     for(int i=0;i<FRAMES;++i) {
         uint8_t* f=bytes.data()+i*RECORD;
         uint64_t seq=0x100000000ULL+i;
@@ -261,9 +261,9 @@ int main(int argc,char** argv) {
         if(argc==2 && std::string(argv[1])=="--four-round-window") {four_round_window();return 0;}
         const bool refined=argc==4 && std::string(argv[2])=="refined";
         const bool sweep=argc==5 && std::string(argv[2])=="product";
-        const bool release=argc==5 && std::string(argv[2])=="release";
+        const bool release=(argc==5 || argc==6) && std::string(argv[2])=="release";
         if(argc!=2 && !refined && !sweep && !release)
-            throw std::invalid_argument("Usage: wp2_fec sigma [refined seed | product seed weak_bits | release seed flat/taper]");
+            throw std::invalid_argument("Usage: wp2_fec sigma [refined seed | product seed weak_bits | release seed flat/taper/span [payload_seed]]");
         double sigma=std::stod(argv[1]);
         if(!(sigma>0 && sigma<2)) throw std::invalid_argument("sigma");
         component_tests();
@@ -273,7 +273,7 @@ int main(int argc,char** argv) {
         Product256 product(sweep?std::stoi(argv[4]):6,4,refined || sweep || release,
                            release && std::string(argv[4])=="taper",
                            release?IntersectionMode::final_and_channel:IntersectionMode::none);
-        auto frames=make_records();
+        auto frames=argc==6?make_records(unsigned(std::stoul(argv[5]))):make_records();
         if(release && std::string(argv[4])=="span") {
             SpanProduct extended;
             measure(extended,frames,sigma,"product",noise_seed);

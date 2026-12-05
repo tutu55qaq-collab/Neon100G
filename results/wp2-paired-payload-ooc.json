@@ -1,0 +1,101 @@
+{
+  "source": "Vivado 2019.1 SLR3 placement and routing",
+  "top": "neon_fec_paired_payload",
+  "metrics": {
+    "wns_ns": 0.105,
+    "tns_ns": 0.0,
+    "setup_fail": 0,
+    "setup_endpoints": 10301,
+    "whs_ns": -0.08,
+    "ths_ns": -24.207,
+    "hold_fail": 504,
+    "hold_endpoints": 10301,
+    "wpws_ns": 1.058,
+    "tpws_ns": 0.0,
+    "pulse_fail": 0,
+    "pulse_endpoints": 3138,
+    "lut": 5591,
+    "ff": 2477,
+    "dsp": 0,
+    "bram36_equivalent": 7.5,
+    "uram": 0,
+    "routable_nets": 6889,
+    "routed_nets": 6889,
+    "route_errors": 0,
+    "physical_counts_slr0_to_slr3": {
+      "lut": [
+        0,
+        0,
+        0,
+        5591
+      ],
+      "ff": [
+        0,
+        0,
+        0,
+        2477
+      ],
+      "dsp": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "bram36_equivalent": [
+        0.0,
+        0.0,
+        0.0,
+        7.5
+      ],
+      "uram": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "dsp_slr": "SLR3",
+    "drc_violations": 1,
+    "drc_by_rule": {
+      "RTSTAT-10": {
+        "severity": "Warning",
+        "count": 1
+      }
+    }
+  },
+  "register_paths": {
+    "setup_slack_ns": "0.105",
+    "setup_from": "pack/advance_reg/C",
+    "setup_to": "pack/source_reg[425]/CE",
+    "hold_slack_ns": "0.065",
+    "hold_from": "terminal/out_valid_reg/C",
+    "hold_to": "terminal/out_valid_reg/D"
+  },
+  "critical_internal_setup": {
+    "data_ns": 2.99,
+    "logic_ns": 0.155,
+    "routing_ns": 2.835,
+    "routing_percent": 94.816,
+    "logic_levels": 2
+  },
+  "inputs_sha256": {
+    "rtl/fec_crc_masks.svh": "0b0ccf177cd209f64012169700d30f8962e571fa8748697b75e23b14bd97f5d6",
+    "rtl/fec_frame_check.sv": "d526dcf1c1b4e395d1857e3e8a5cc9b26fb6d974b235ef945750dcf32d745e40",
+    "rtl/fec_payload.sv": "5bd0fca7880b30ff7df96e5dbe0b47f7d6855a15a82693a88450fb7e2a55a813",
+    "rtl/fec_paired_payload.sv": "34a810c2d3d568b1db2354fffa211aac5f45f2e623669741789e1ce34baf9d12",
+    "vivado/wp2_unit.tcl": "5cad9a037481c747bde5401c87350dda430f795f3e691967641049a632ccc414",
+    "vivado/group.xdc": "df8cad0fb6e62fa196aa4d45305f7dd91bb1a168f73d0f5fe20f74e008a89d47"
+  },
+  "evidence_sha256": {
+    "native.txt": "25bb31a8646d9fda6402fadc2425f6346e31f84245fcea3d48f11469218384df",
+    "route.rpt": "794f23cbcdfaaf6fb08d3811c7ad7634feec374f99d3aee672ae7d24d938d66f",
+    "timing.rpt": "19462b97f7f09d212ef838806f425e9eed68178eecba331a7d1b4659cc594c8e",
+    "utilization.rpt": "3aa203e3d7f435ef45144a4c25b7ad50f0fdf56900f87fb71a32a04fcd6bbdda",
+    "drc.rpt": "ed9fd18140da232c72750e36a332c8a66c9a5d697013a53cebaa1ce08c082173",
+    "internal-paths.txt": "fa9b2d8dcd87fd0991a22c57999a6f6351cb207912bca003b53dcb44016ec025",
+    "unit.dcp": "59dcf4795b0c7b14fd51b0869f16608280ef7535dd3de69562d5dffeead95658",
+    "hierarchy.rpt": "5fc37f94a3be0b34f455dbf9cc565fc512a3b95dd2e0f8fc4b8bef6643f87fd8",
+    "internal-setup.rpt": "e3e8cb84fc96b7a809379a1fc15d635818c5ae9c27bd5028c6a5897dd2c3feed",
+    "internal-hold.rpt": "64c949e66370f94a64d79937584eb8246959ca54dc3ef745a78b6cb5239d50b8"
+  }
+}

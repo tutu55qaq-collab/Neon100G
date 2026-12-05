@@ -7,13 +7,14 @@ from common import ROOT,digest
 
 
 def plan_sources(variant):
-    stems={'original':'qc_link','local':'qc_local_link','grouped':'qc_grouped_link','near':'qc_near_link'}
+    stems={'original':'qc_link','local':'qc_local_link','grouped':'qc_grouped_link','near':'qc_near_link','ordered':'qc_ordered_link'}
     stem=stems[variant]
     tables=[f'rtl/{stem}_{suffix}' for suffix in ('banks.mem','slots.mem','layout.svh')]
     receipt='results/wp2-'+stem.replace('_','-')+'-banks.json'
     extra={'original':[], 'local':['tools/wp2_qc_local_links.py'],
            'grouped':['tools/wp2_qc_bank_groups.py','results/wp2-qc-bank-groups.json'],
-           'near':['tools/wp2_qc_bank_groups.py','results/wp2-qc-bank-groups.json','results/wp2-qc-near-bank-assignment.json']}[variant]
+           'near':['tools/wp2_qc_bank_groups.py','results/wp2-qc-bank-groups.json','results/wp2-qc-near-bank-assignment.json'],
+           'ordered':['tools/wp2_qc_bank_groups.py','results/wp2-qc-ordered-groups.json','results/wp2-qc-ordered-bank-assignment.json']}[variant]
     return tables,receipt,extra
 
 
@@ -136,15 +137,15 @@ def allocation():
     return rows,entries
 
 
-def main(local=False,grouped=False,near=False):
+def main(local=False,grouped=False,near=False,ordered=False):
     rows,links=allocation()
     stem='qc_link'
     if local:
         from wp2_qc_local_links import recolour
         links=recolour(links);stem='qc_local_link'
-    if grouped or near:
+    if grouped or near or ordered:
         from wp2_qc_bank_groups import colour
-        links=colour(links,near);stem='qc_near_link' if near else 'qc_grouped_link'
+        links=colour(links,near or ordered,ordered);stem='qc_ordered_link' if ordered else 'qc_near_link' if near else 'qc_grouped_link'
     colour_at={(a["consumer"],a["read_edge"]):a["bank"] for a in links}
     # Each write goes to the producing layer's slot. Its reader uses that
     # slot on the next occurrence, including the wrap between two passes.
@@ -205,7 +206,10 @@ def main(local=False,grouped=False,near=False):
     if local: receipt['local_colour_sha256']=digest(ROOT/'tools/wp2_qc_local_links.py')
     if grouped or near: receipt['column_partition_sha256']=digest(ROOT/'results/wp2-qc-bank-groups.json')
     if near: receipt['bank_assignment_sha256']=digest(ROOT/'results/wp2-qc-near-bank-assignment.json')
-    result_name=plan_sources('near' if near else 'grouped' if grouped else 'local' if local else 'original')[1]
+    if ordered:
+        receipt['column_partition_sha256']=digest(ROOT/'results/wp2-qc-ordered-groups.json')
+        receipt['bank_assignment_sha256']=digest(ROOT/'results/wp2-qc-ordered-bank-assignment.json')
+    result_name=plan_sources('ordered' if ordered else 'near' if near else 'grouped' if grouped else 'local' if local else 'original')[1]
     (ROOT/result_name).write_bytes((json.dumps(receipt,indent=2)+"\n").encode())
     print(receipt,flush=True)
 
@@ -213,5 +217,5 @@ def main(local=False,grouped=False,near=False):
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__);variants=p.add_mutually_exclusive_group()
     variants.add_argument('--local',action='store_true');variants.add_argument('--grouped',action='store_true')
-    variants.add_argument('--near',action='store_true')
-    args=p.parse_args();main(args.local,args.grouped,args.near)
+    variants.add_argument('--near',action='store_true');variants.add_argument('--ordered',action='store_true')
+    args=p.parse_args();main(args.local,args.grouped,args.near,args.ordered)

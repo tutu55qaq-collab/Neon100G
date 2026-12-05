@@ -1,0 +1,29 @@
+{
+  "source": "Native Vivado 2019.1 all 29 main final-sign banks and one full capture, 16 contexts",
+  "metrics": {
+    "lut": 384.0,
+    "lutram": 0.0,
+    "ff": 65561.0,
+    "uram": 0.0,
+    "bram36": 116.0,
+    "dsp": 0.0
+  },
+  "word_bits": 65536,
+  "application_port_measured": false,
+  "inputs_sha256": {
+    "rtl/qc_wide_post.sv": "9957edea024452948e2efd86bdd5ec7b9a0e28383c57fd297410a93e4a84e971",
+    "rtl/qc_hard_snapshot256.sv": "789fcd50f3926cb169463ff6e2bca4733e9a62e3e41d72767921eab58dedc786",
+    "rtl/qc_link_layout.svh": "9bd4041f03a00d24a4db1d43a94d2f98733df9155a3c33d458ade6c65f34fa09",
+    "rtl/qc_matrix_geometry.svh": "166f496f654f5f39ec952d4d3841e7e2ac8e03bbbc37609dae1023b8caa40a47",
+    "results/wp2-qc-base.txt": "727cc50cef95733e434111894f64acb3ea6708b21bb4e900da9a9a72de627a82",
+    "tools/wp2_qc_wide_hard.py": "03b7f7fdbac7c6a1a2e4b619c97a1a82892366065fa3c83d95bdbd6acccea615",
+    "vivado/group.xdc": "df8cad0fb6e62fa196aa4d45305f7dd91bb1a168f73d0f5fe20f74e008a89d47",
+    "vivado/qc_storage_cut.tcl": "d0876721aeb8fcddc1cc8657b3d222a9e72d362ae9971cba4bd2ce337d702c4a"
+  },
+  "evidence_sha256": {
+    "native.txt": "6e094c1db4fcc8702c6eaf44ad8667f1a8c68677da05c1cf5ba274a01b7d8eb8",
+    "utilization.rpt": "65ee0af9451627101bdbe5977b49ef602afa1b03c174bece4999821b823e0767",
+    "hierarchy.rpt": "46e8f323598dca31800ed7376afc4bae0b9c05c19acc2f938fa6abcc26a1033b",
+    "storage.dcp": "affbfd6fb9ac8cca0212db51275b94c0874d8793b4f90beea47b74f408b52569"
+  }
+}

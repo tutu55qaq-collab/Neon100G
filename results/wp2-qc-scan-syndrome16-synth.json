@@ -1,0 +1,26 @@
+{
+  "source": "Vivado 2019.1 technology synthesis of the folded QC syndrome scanner",
+  "checked_bits_per_cycle": 464,
+  "metrics": {
+    "lut": 10779.0,
+    "lutram": 0.0,
+    "ff": 18745.0,
+    "uram": 0.0,
+    "bram36": 0.0,
+    "dsp": 0.0
+  },
+  "inputs_sha256": {
+    "rtl/qc_scan_syndrome16.sv": "95a9d96158b5fb42bf18876dd6f9d9e9669179828251243543d9a1293a5ecc67",
+    "rtl/qc_matrix_geometry.svh": "166f496f654f5f39ec952d4d3841e7e2ac8e03bbbc37609dae1023b8caa40a47",
+    "results/wp2-qc-base.txt": "727cc50cef95733e434111894f64acb3ea6708b21bb4e900da9a9a72de627a82",
+    "tools/wp2_qc_syndrome.py": "9ee6ddb87a3ad840702fa427000125c967369968b75f2ba9380d03c35003bcad",
+    "vivado/qc_storage_cut.tcl": "f55dbe9461bb187c5a838e8eb689355838c9f5a983613a5f319e0d52f89fd334",
+    "vivado/group.xdc": "df8cad0fb6e62fa196aa4d45305f7dd91bb1a168f73d0f5fe20f74e008a89d47"
+  },
+  "evidence_sha256": {
+    "utilization.rpt": "3608ca2e8f0663bf7e643888d3d2ff59efc8674cd4e0d2b1409373452eb1aa40",
+    "hierarchy.rpt": "aa19274e203e22315c1de27b2fc5e2a7994f3945f56436d92ce9f50bf6cb24ea",
+    "storage.dcp": "2dd61d3f58bb0c5f935dcd458b2649495f8e29fa6d7fb9055f09264ea96ec069",
+    "native.txt": "42f753e587a2d519f483422fa2b250449fdb6bb9fd10e31a4b2dc6cb13ec813a"
+  }
+}

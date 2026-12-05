@@ -20,11 +20,13 @@ def utilization(path):
     return counts
 
 
-def main(strided=False):
+def main(strided=False,variant='original',state38=False,resource_gate=False):
     suffix = '-strided' if strided else ''
-    unit = 'wp2-qc-batch-word8'+suffix+'-synth'
-    name = 'wp2-qc-batch264'+suffix+'-linked-ooc'
-    simulation = 'wp2-qc-batch2x8'+suffix+'-word-update-xsim'
+    bank_tag='' if variant=='original' else '-'+variant
+    state_tag='-state38' if state38 else ''
+    unit = 'wp2-qc-batch-word8'+suffix+bank_tag+'-synth'
+    name = 'wp2-qc-batch264'+suffix+state_tag+bank_tag+('-gated' if resource_gate else '')+'-linked-ooc'
+    simulation = 'wp2-qc-batch2x8'+suffix+state_tag+bank_tag+'-word-update-xsim'
     receipt = json.loads((ROOT/'results'/(unit+'.json')).read_bytes())
     simulated = json.loads((ROOT/'results'/(simulation+'.json')).read_bytes())
     tcl = 'vivado/qc_batch_synth.tcl'
@@ -52,19 +54,21 @@ def main(strided=False):
     error = None
     try:
         command=['-mode','batch','-nolog','-nojournal','-source',tcl]
-        if strided: command+=['-tclargs','strided']
+        if strided or state38 or resource_gate:
+            command+=['-tclargs','strided' if strided else 'adjacent',str(int(state38)),str(int(resource_gate))]
         run_tool(DEFAULT_BIN, 'vivado', command, work, 'native.txt')
     except RuntimeError as exc:
         error = str(exc)
     reports = ['bank-shell.rpt','linked-utilization.rpt','linked-hierarchy.rpt','linked.dcp',
-               'optimized-utilization.rpt','pblock-demand.rpt','utilization.rpt','route.rpt','timing.rpt','unit.dcp','native.txt']
+               'optimized-utilization.rpt','pblock-demand.rpt','resource-gate.txt','utilization.rpt','route.rpt','timing.rpt','unit.dcp','native.txt']
     present = [f for f in reports if (work/f).is_file()]
     measurements = {p:utilization(work/p) for p in ('bank-shell.rpt','linked-utilization.rpt',
                     'optimized-utilization.rpt','utilization.rpt') if p in present}
     result = dict(source='Vivado 2019.1 hierarchical SLR3 implementation of the 33x8 update engine',
                   check_lanes=264, linked_without_black_boxes='linked-utilization.rpt' in present,
                   routed='route.rpt' in present, clock_ns=3.2, measured=measurements, tool_error=error,
-                  word_checkpoint_sha256=digest(work/'word.dcp'), application_port_measured=False,
+                  word_checkpoint_sha256=digest(work/'word.dcp'), bank_plan=variant,stored_state_bits=38 if state38 else 40,
+                  stopped_at_resource_gate='resource-gate.txt' in present,application_port_measured=False,
                   excludes='raw-codeword admission, stopping logic, hard decisions, BCH, CRC and application port')
     publish(name, work, files+[stub], present, result)
     if error:
@@ -74,4 +78,7 @@ def main(strided=False):
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--strided',action='store_true')
-    main(parser.parse_args().strided)
+    parser.add_argument('--state38',action='store_true')
+    parser.add_argument('--bank-plan',choices=('original','grouped','near','ordered'),default='original')
+    parser.add_argument('--resource-gate',action='store_true',help='stop before placement when the optimized compute core alone exceeds the entire WP2 LUT limit')
+    args=parser.parse_args();main(args.strided,args.bank_plan,args.state38,args.resource_gate)

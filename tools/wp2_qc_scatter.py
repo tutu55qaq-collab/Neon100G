@@ -55,7 +55,8 @@ def run(physical,helper=False,fold=False,word_count=2):
            'results/wp2-qc-scatter-plan.json','tools/wp2_qc_scatter.py']
     if fold and not helper: raise ValueError('Folded decision storage belongs to the complete helper')
     if word_count!=2 and (not helper or physical): raise ValueError('Multiple hard-decision words require a helper simulation')
-    name='wp2-qc-scatter16-'+('helper-' if helper else '')+('folded-' if fold else '')+(f'{word_count}words-' if word_count!=2 else '')+('synth' if physical else 'xsim')
+    fold_tag={0:'',1:'folded-',2:'scanned-'}[fold]
+    name='wp2-qc-scatter16-'+('helper-' if helper else '')+fold_tag+(f'{word_count}words-' if word_count!=2 else '')+('synth' if physical else 'xsim')
     spec=json.loads((ROOT/files[5]).read_bytes())
     if digest(ROOT/TABLE)!=spec['layout_sha256'] or digest(ROOT/files[2])!=spec['link_rom_sha256']:
         raise ValueError('Input scatter and first-use map differ')
@@ -63,10 +64,12 @@ def run(physical,helper=False,fold=False,word_count=2):
         files+=['rtl/'+f for f in ('qc_min_sum_lane.sv','qc_wide_post.sv','qc_link_update.sv','qc_matrix_bank.sv',
                                      'qc_outer_probe.sv','qc_matrix_engine.sv','qc_outer_masks.svh','qc_load_cases.svh','qc_link_slots.mem')]
     if fold: files.append('rtl/qc_hard_snapshot16.sv')
+    if fold==2: files.append('rtl/qc_scan_syndrome16.sv')
     tb='sim/tb_qc_scatter_helper.sv' if helper else 'sim/tb_qc_scatter.sv';tcl='vivado/qc_storage_cut.tcl'
     work=stage(name,files+([tcl,XDC] if physical else [tb]))
     if physical:
-        retries=run_synthesis(work,tcl,['scatter16-helper-folded' if fold else 'scatter16-helper' if helper else 'scatter16'])
+        mode='scatter16-helper'+{0:'',1:'-folded',2:'-scanned'}[fold] if helper else 'scatter16'
+        retries=run_synthesis(work,tcl,[mode])
         publish(name,work,files+[tcl,XDC],['utilization.rpt','hierarchy.rpt','storage.dcp','native.txt',*retries],
                 dict(source=('Vivado 2019.1 synthesis, real 16-lift QC helper with compact channel, 4 contexts and seventh-pass probe' if helper
                              else 'Vivado 2019.1 technology synthesis, entire narrow channel input including staging and all operand banks'),
@@ -94,7 +97,7 @@ def run(physical,helper=False,fold=False,word_count=2):
                 for k in range(0,58112,1023):
                     expected.write(f'{sum(v<<j for j,v in enumerate(hard[k:k+1023])):x}\n')
         run_tool(DEFAULT_BIN,'xvlog',['--sv',*[f for f in files if f.endswith('.sv')],tb],work,'compile.txt')
-        bench='tb_qc_scatter_folded' if fold else 'tb_qc_scatter_helper'
+        bench={0:'tb_qc_scatter_helper',1:'tb_qc_scatter_folded',2:'tb_qc_scatter_scanned'}[fold]
         run_tool(DEFAULT_BIN,'xelab',['--mt','2','-L','unisims_ver','--timescale','1ns/1ps',bench,'-s','helper'],work,'elab.txt')
         run_tool(DEFAULT_BIN,'xsim',['helper','-R'],work,'sim.txt')
         marker=f'NEON_SCATTER_HELPER_PASS words={word_count} llrs={word_count*65536} hard_bits={word_count*58112}'
@@ -102,7 +105,8 @@ def run(physical,helper=False,fold=False,word_count=2):
         publish(name,work,files+[tb],['word-count.txt','input.hex','outer.hex','compile.txt','elab.txt','sim.txt'],
                 dict(source='Native XSim, actual six-bit QC helper, all decoded hard decisions vs independent receive decoder',
                      noise_seed=28570723,frame_words_zero_based=chosen,passes=[passes[w] for w in chosen],llrs=word_count*65536,
-                     verified_outer_input_bits=word_count*58112,mismatched_hard_bits=0,folded_decisions=fold,application_port_measured=False))
+                     verified_outer_input_bits=word_count*58112,mismatched_hard_bits=0,folded_decisions=bool(fold),
+                     streamed_syndrome=fold==2,application_port_measured=False))
         return
     rows,links=allocation()
     first={a['column']:a for a in sorted(links,key=lambda a:-a['consumer'])}
@@ -132,7 +136,11 @@ def run(physical,helper=False,fold=False,word_count=2):
 
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('mode',choices=('plan','xsim','synth'));p.add_argument('--helper',action='store_true');p.add_argument('--fold-hard',action='store_true')
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('mode',choices=('plan','xsim','synth'));p.add_argument('--helper',action='store_true')
+    storage=p.add_mutually_exclusive_group()
+    storage.add_argument('--fold-hard',dest='fold_hard',action='store_const',const=1)
+    storage.add_argument('--scan-syndrome',dest='fold_hard',action='store_const',const=2)
+    p.set_defaults(fold_hard=0)
     p.add_argument('--helper-words',type=int,choices=(2,6),default=2)
     args=p.parse_args();mode=args.mode
     if mode=='plan': plan()

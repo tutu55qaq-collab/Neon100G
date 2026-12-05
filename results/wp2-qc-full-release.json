@@ -89,12 +89,38 @@
   "compact_link29_six_bit": {
     "forced_six": {
       "evidence": "wp2-qc-full-272-leading-link-sixbit-forced-255-xsim",
-      "complete": false,
+      "complete": true,
+      "words": 255,
+      "frames": 512,
+      "bytes": 1804288,
+      "stalls": 10087,
+      "sixth_word_iterations": 6,
+      "steady_gbps": 81.18479512917558,
+      "witness_gbps": 154.56140350877192,
+      "first_to_last_gbps": 86.2319229222135,
+      "cold_gbps": 79.12988562206161,
+      "max_word_interval_clocks": 2562,
+      "max_interval_ending_word": 68,
+      "intervals_over_200_clocks": 14,
+      "intervals_over_200_ending_on_main": 0,
       "pass": false
     },
     "adaptive_seven": {
       "evidence": "wp2-qc-full-272-leading-link-sixbit-255-xsim",
-      "complete": false,
+      "complete": true,
+      "words": 255,
+      "frames": 512,
+      "bytes": 1804288,
+      "stalls": 8300,
+      "sixth_word_iterations": 7,
+      "steady_gbps": 82.59317387574026,
+      "witness_gbps": 154.56140350877192,
+      "first_to_last_gbps": 87.62330180232784,
+      "cold_gbps": 81.6390356910157,
+      "max_word_interval_clocks": 2564,
+      "max_interval_ending_word": 136,
+      "intervals_over_200_clocks": 16,
+      "intervals_over_200_ending_on_main": 2,
       "pass": false
     },
     "slr3_ooc": {
@@ -144,8 +170,8 @@
         }
       }
     },
-    "same_xsim_rtl": false,
-    "same_xsim_and_implementation_rtl": false,
+    "same_xsim_rtl": true,
+    "same_xsim_and_implementation_rtl": true,
     "released": false
   },
   "work_balanced_column36": {
@@ -162,9 +188,23 @@
     "slr3_ooc": {
       "evidence": "wp2-qc-full-272-strict-period25-oldest-adaptive-balance-hier-ooc",
       "complete": false,
-      "attempt_receipt_available": false,
+      "attempt_receipt_available": true,
       "routed": false,
-      "pass": false
+      "pass": false,
+      "native_synthesis_stages": {
+        "channel-cut-utilization.rpt": {
+          "lut": 49948.0,
+          "bram36": 1086.5,
+          "uram": 0.0,
+          "dsp": 0.0
+        }
+      },
+      "full_linked_utilization_available": false,
+      "timing_available": false,
+      "failed_stage": "SLR3 placement of helper-bank cut with posterior writes disabled",
+      "required_ramb36e2": 994,
+      "available_slr3_ramb36e2": 672,
+      "failed_cut_checkpoint_sha256": "8c0843a72b6dacef40d1e9ac298fba3ba4d720d6cb37fb543315875b8030f69c"
     },
     "same_xsim_rtl": false,
     "same_xsim_and_implementation_rtl": false,

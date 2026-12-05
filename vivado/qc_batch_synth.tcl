@@ -7,6 +7,7 @@ if {[file exists rtl/qc_state38.sv]} {read_verilog -sv rtl/qc_state38.sv}
 read_xdc vivado/group.xdc
 set config [list WORDS=33]
 if {[lindex $argv 0] eq "strided"} {lappend config STRIDED=1}
+if {[lindex $argv 1] eq "1"} {lappend config STATE38=1}
 synth_design -top neon_qc_batch_update -part $part -mode out_of_context -generic $config -flatten_hierarchy none
 report_utilization -file bank-shell.rpt
 set words [get_property NAME [get_cells -hier -filter {IS_BLACKBOX == 1}]]
@@ -26,6 +27,16 @@ add_cells_to_pblock [get_pblocks batch_slr3] [get_cells -hier -filter {IS_PRIMIT
 set_property IS_SOFT 0 [get_pblocks batch_slr3]
 report_utilization -file optimized-utilization.rpt
 report_utilization -pblocks [get_pblocks batch_slr3] -file pblock-demand.rpt
+if {[lindex $argv 2] eq "1"} {
+    set fd [open optimized-utilization.rpt r];set report [read $fd];close $fd
+    if {![regexp -line {^\|\s*CLB LUTs\*?\s*\|\s*([0-9,]+)} $report _ used]} {error "Missing optimized LUT usage"}
+    set used [string map {, {}} $used]
+    if {$used>265000} {
+        set fd [open resource-gate.txt w]
+        puts $fd "optimized_compute_luts $used";puts $fd "full_wp2_limit 265000";puts $fd "placement_started 0"
+        close $fd;exit 0
+    }
+}
 set_clock_uncertainty -hold 0.050 [get_clocks compute]
 place_design
 phys_opt_design

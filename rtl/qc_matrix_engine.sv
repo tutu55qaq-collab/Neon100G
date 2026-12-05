@@ -98,14 +98,21 @@ module neon_qc_matrix_engine #(parameter L=256,C=32,OUTER_EARLY=0,LINK_BANKS=0,P
     // Each column's final occurrence latches its natural-order hard
     // decisions. A later layer cannot change those bits in the same pass.
     wire [65535:0] verify_bits,emit_bits;
+    wire snapshot_bad;
     if(FOLD_HARD) begin : local_decisions
         wire needs_probe=probe_busy && !probe_draining;
         wire [CW-1:0] wanted=needs_output?emit_ctx:needs_probe?probe_ctx:verify_ctx;
-        neon_qc_hard_snapshot16 #(.C(C)) snapshot(clk,rst,retire,wr_ctx,wr_layer,wr_group,results,
-            needs_output || needs_probe || verify,wanted,passes[wanted],snapshot_valid,snapshot_ctx,snapshot_pass,verify_bits);
+        if(L==256) begin : wide_snapshot
+            neon_qc_hard_snapshot256 #(.C(C)) snapshot(clk,rst,retire,wr_ctx,wr_layer,results,
+                needs_output || needs_probe || verify,wanted,passes[wanted],snapshot_valid,snapshot_ctx,snapshot_pass,verify_bits);
+            assign snapshot_bad=0;
+        end else begin : narrow_snapshot
+            neon_qc_hard_snapshot16 #(.C(C),.SCAN_SYNDROME(FOLD_HARD==2)) snapshot(clk,rst,retire,wr_ctx,wr_layer,wr_group,results,
+                needs_output || needs_probe || verify,wanted,passes[wanted],snapshot_valid,snapshot_ctx,snapshot_pass,verify_bits,snapshot_bad);
+        end
         assign emit_bits=verify_bits;
     end else begin : parallel_decisions
-    assign {snapshot_valid,snapshot_ctx,snapshot_pass}=0;
+    assign {snapshot_valid,snapshot_ctx,snapshot_pass,snapshot_bad}=0;
     for(genvar c=0;c<256;c=c+1) begin : last_decisions
         localparam R=qc_last_row(c),E=LINK_BANKS?qc_link_last_bank(c):qc_last_edge(c),SHIFT=qc_last_shift(c);
         wire [255:0] check_verify,check_emit;
@@ -124,7 +131,8 @@ module neon_qc_matrix_engine #(parameter L=256,C=32,OUTER_EARLY=0,LINK_BANKS=0,P
     wire [CW-1:0] verdict_ctx=FOLD_HARD?snapshot_ctx:verify_ctx;
     wire verdict=FOLD_HARD?(snapshot_valid && state[snapshot_ctx]==TEST && snapshot_pass==passes[snapshot_ctx]):verify;
     wire [28:0] bad_rows;
-    for(genvar r=0;r<29;r=r+1) begin : parity_row
+    if(FOLD_HARD==2) assign bad_rows={28'd0,snapshot_bad};
+    else for(genvar r=0;r<29;r=r+1) begin : parity_row
         localparam D=qc_check_degree(r);
         wire [255:0] partial[0:D];
         assign partial[0]=0;
@@ -152,10 +160,24 @@ module neon_qc_matrix_engine #(parameter L=256,C=32,OUTER_EARLY=0,LINK_BANKS=0,P
     wire early=verdict && !(|bad_rows) && passes[verdict_ctx]<6;
     wire add_pass=(verdict && (|bad_rows) && passes[verdict_ctx]==6 && !OUTER_EARLY) ||
                   (checked && checked_last && (probe_bad || nonzero));
+    // All seven savings are compile-time constants. Selecting the count
+    // avoids a DSP multiplier in the dispatch work counter.
+    reg [15:0] cancelled_groups;
+    always @* begin
+        case(passes[verdict_ctx])
+            0: cancelled_groups=174*G;
+            1: cancelled_groups=145*G;
+            2: cancelled_groups=116*G;
+            3: cancelled_groups=87*G;
+            4: cancelled_groups=58*G;
+            5: cancelled_groups=29*G;
+            default: cancelled_groups=0;
+        endcase
+    end
     always @(posedge clk) begin
         if(rst) pending_work<=0;
         else pending_work<=pending_work+(load && pair_index==127?6*29*G:0)
-                        +(add_pass?29*G:0)-(early?(6-passes[verdict_ctx])*29*G:0)-issue;
+                        +(add_pass?29*G:0)-(early?cancelled_groups:16'd0)-issue;
     end
 
     always @(posedge clk) begin

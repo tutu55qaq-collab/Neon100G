@@ -6,6 +6,8 @@
 
 ## 放行口径
 
+压缩 29 银行、16 个主上下文的完整超帧也已跑完。强制六轮与自适应七轮各交付 512 帧、1,804,288 字节，逐字节正确。输入分别反压 10,087 和 8,300 拍。按固定第 32 至 480 帧窗口为 **81.185 / 82.593 Gb/s**，第 1 至 512 帧为 86.232 / 87.623 Gb/s。指定难例仍在第七轮结束。[六轮原生 XSim](../results/wp2-qc-full-272-leading-link-sixbit-forced-255-xsim.json) · [七轮原生 XSim](../results/wp2-qc-full-272-leading-link-sixbit-255-xsim.json)
+
 | 实验 | 达标条件 |
 |---|---|
 | XSim 强制六轮 | 关闭早停、连续输入、应用端口 ≥104.000 Gb/s、零输入反压、逐字节正确 |
@@ -152,6 +154,26 @@ CRC-32 对错误记录的漏检概率等于其错误多项式落入 CRC 核的�
 
 辅助单元另将同一层最后一次更新的硬判按共同写地址打包。每组 16 个提升位置写一次，验证、外码综合征探测与有序输出共用一个按上下文及轮数标记的快照。新快照经过 16 次读出后生效。两枚真实码字在五轮和七轮分别停下，116,224 个外码输入位逐位正确。该次 XSim 覆盖辅助单元，整机业务口速率另行计量。[折叠硬判 RTL](../rtl/qc_hard_snapshot16.sv) · [真实接收软值 XSim](../results/wp2-qc-scatter16-helper-folded-xsim.json)
 
+36 银行版采用按剩余工作量派发的 RTL 快照后，对同一版 16 路辅助银行关闭后验写回，保留真实软值装载、层地址和读出。Vivado 优化后，该切片已需 **49,948 LUT、994 个 RAMB36E2 加 185 个 RAMB18，合计 1,086.5 个 BRAM36 等效**。SLR3 只有 672 个 RAMB36 位置，放置器报出 `Place 30-640`。此次实现止于辅助银行放置，整核时序没有生成。[同快照布局日志与资源报告凭据](../results/wp2-qc-full-272-strict-period25-oldest-adaptive-balance-hier-ooc.json)
+
+将辅助单元的逐轮校验折叠到 16 个提升位置一组后，每个快照读取 31 组，在后 16 组的每拍算出 29 × 16 个综合征。独立自然下标模型覆盖合法码字、随机位图和跨越提升边界的稀疏错位。原生 XSim 逐项核对 35 个码字的 259,840 个综合征位，差异为零。[综合征扫描 RTL](../rtl/qc_scan_syndrome16.sv) · [逐位对照](../results/wp2-qc-scan-syndrome16-xsim.json)
+
+在六码字辅助译码测试中，四个上下文循环复用。接收序号按 0、5、6、1、2、3 取自相同 AWGN 向量，停止轮数为 5、7、6、6、6、6。每个码字交付期间对两个 BCH 分量各停读 11 拍，393,216 个输入软值最终产生 348,672 个正确的外码输入位。流式综合征单元独立技术综合为 **10,779 LUT、18,745 FF、0 DSP**。[上下文复用与停读](../results/wp2-qc-scatter16-helper-folded-6words-xsim.json) · [综合征单元资源](../results/wp2-qc-scan-syndrome16-synth.json)
+
+冻结矩阵的 256 列中，有 210 列的操作数位置在所有相邻层中相同，其余 46 列只跨一个相邻位置。按这些固定边界分为九组银行后，实际需要跨银行的转发由上版的 483 处降至 332 处，每个写口最多选三个来源。三轮地址遍历核对 637,440 次写入和 571,904 次转发读，端口冲突为零。定点饱和掩码随每个银行中的最大列度数生成。[冻结图分组](../results/wp2-qc-ordered-groups.json) · [地址与端口核对](../results/wp2-qc-ordered-link-banks.json)
+
+九组银行的八路实际计算通路综合为 **11,865 LUT**，比上一版的 12,628 少 763。两枚真实码字的六轮 XSim 复核了 2,549,760 次边更新，外码输入与独立译码器逐位相符。按 33 份计算通路相乘为 391,545 LUT，共用硬存储控制、接收 FIFO 与业务后段尚需额外资源。[八路综合](../results/wp2-qc-batch-word8-strided-ordered-synth.json) · [原生 XSim](../results/wp2-qc-batch2x8-strided-state38-ordered-word-update-xsim.json)
+
+流式综合征接入辅助译码器后的六码字 XSim 同样在 5、7、6、6、6、6 轮结束，348,672 个外码输入位全部一致。256 路主单元的硬判快照改用每列最后一个操作数所在的银行，每个银行每拍取一列，最多 16 拍取齐。另以 21 个独立位图验证同时写入与读出、16 个上下文回绕，以及上下文和轮数标签相同的重新写入，共比对 1,376,256 个自然下标硬判位。[接入真实辅助译码器](../results/wp2-qc-scatter16-helper-scanned-6words-xsim.json) · [主单元硬判缓存](../results/wp2-qc-main256-hard-xsim.json)
+
+主单元硬判缓存独立综合用 384 LUT、65,561 FF、116 BRAM36 和 0 DSP。16 路辅助译码器接入分散写入和折叠硬判、仍并行计算全部综合征的版本用 126,519 LUT、89,257 FF、308 BRAM36 和 1 DSP，LUTRAM 为零。原生分层报告将此 DSP 定位到顶层剩余工作量计数；该计数的各项现已改成常量选择。[主硬判综合](../results/wp2-qc-main256-hard-synth.json) · [16 路辅助译码器综合](../results/wp2-qc-scatter16-helper-folded-synth.json)
+
+### 分层状态存储端口
+
+将 29 层固定分给 64、64、64、64、16 路计算组，每 28 拍引入一次码字轮次，13 个上下文循环。每轮需保存 212,480 个 6 位后验和 7,424 个 38 位校验状态，共 1,556,992 位。冻结图给出每份数据的产生和使用时刻，允许写端延后或读端提前至多一拍后，可用 264 个 72 位 URAM 端口和 1,041 个 36 位 RAMB18 端口排下所有读写，每个银行有 448 个地址。相位边界最多 60,848 位需暂存于端口寄存器。[地址排程与配额](../results/wp2-qc-segmented-ports.json)
+
+物理端口 RTL 在 36 个访问周期、1,008 拍中运行。每个银行每拍注入独立数据，记分器按原生产生时刻核对两次地址回绕。1,305 个端口共比对 **48,175,236 位，零差异**。后验与校验消息的算术、计算组到银行的数据选择、输入装载和输出交付另需计入整核。[全部端口原生 XSim](../results/wp2-qc-segmented-ports-xsim.json) · [分银行 RTL](../rtl/qc_phase_fabric.sv)
+
 ## 复核入口
 
 在仓库根目录运行以下命令。`link-sixbit` 的仿真、强制六轮重放和实现可以使用同一快照内的 RTL 与 ROM。原生运行目录由命令在启动时打印。`--snapshot` 接受该目录的实际路径。所有试验的数值结果与输入 SHA-256 在 `results/`，原生报告、记分器输出和检查点在对应的 `build/` 子目录。
@@ -167,6 +189,9 @@ python tools/wp2_qc_full.py strict --words 255 --helper-period 25 --oldest-helpe
 python tools/wp2_qc_link_update.py --six-bit --compact --grouped --pipe-input --ooc
 python tools/wp2_qc_scatter.py xsim --helper
 python tools/wp2_qc_scatter.py xsim --helper --fold-hard --helper-words 6
+python tools/wp2_qc_scatter.py xsim --helper --scan-syndrome --helper-words 6
+python tools/wp2_qc_segmented_ports.py xsim
+python tools/wp2_qc_segmented_ports.py synth
 python tools/wp2_qc_release.py --archive
 ```
 

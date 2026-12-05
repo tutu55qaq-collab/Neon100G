@@ -108,6 +108,7 @@ if __name__=='__main__':
     plans=p.add_mutually_exclusive_group()
     plans.add_argument('--grouped',dest='variant',action='store_const',const='grouped')
     plans.add_argument('--near',dest='variant',action='store_const',const='near')
+    plans.add_argument('--ordered',dest='variant',action='store_const',const='ordered')
     p.set_defaults(variant='original')
     args=p.parse_args()
     if args.word_synth: synthesize_word(args.strided,args.variant)

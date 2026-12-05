@@ -46,3 +46,7 @@ endmodule
 module tb_qc_scatter_folded;
     tb_qc_scatter_helper #(.FOLD(1)) test();
 endmodule
+
+module tb_qc_scatter_scanned;
+    tb_qc_scatter_helper #(.FOLD(2)) test();
+endmodule

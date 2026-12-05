@@ -1,0 +1,23 @@
+{
+  "source": "Native XSim, simultaneous writes and snapshots vs natural-index final occurrences",
+  "contexts": 16,
+  "words": 21,
+  "compared_natural_signs": 1376256,
+  "bit_mismatches": 0,
+  "inputs_sha256": {
+    "rtl/qc_wide_post.sv": "9957edea024452948e2efd86bdd5ec7b9a0e28383c57fd297410a93e4a84e971",
+    "rtl/qc_hard_snapshot256.sv": "789fcd50f3926cb169463ff6e2bca4733e9a62e3e41d72767921eab58dedc786",
+    "rtl/qc_link_layout.svh": "9bd4041f03a00d24a4db1d43a94d2f98733df9155a3c33d458ade6c65f34fa09",
+    "rtl/qc_matrix_geometry.svh": "166f496f654f5f39ec952d4d3841e7e2ac8e03bbbc37609dae1023b8caa40a47",
+    "results/wp2-qc-base.txt": "727cc50cef95733e434111894f64acb3ea6708b21bb4e900da9a9a72de627a82",
+    "tools/wp2_qc_wide_hard.py": "03b7f7fdbac7c6a1a2e4b619c97a1a82892366065fa3c83d95bdbd6acccea615",
+    "sim/tb_qc_hard_snapshot256.sv": "edcb17075cc37df0f4e1025e46651356690416e9205c55129e4c84dfe946d524"
+  },
+  "evidence_sha256": {
+    "compile.txt": "f5ff6070bdb71cfce8303f5f3e0a7eb4ac162711b3363506100c2c3078c41362",
+    "elab.txt": "d1eae11ca29b654605fd5fe51bc27e1025155df37d8e963f767d5bc24e048e96",
+    "sim.txt": "c495e0c26200dc473b0d2fed614f96d9ac2cd1ff07180b4a1922bbe49e263b4d",
+    "natural.hex": "ade63a89b3f2f16f529fe0e9ce5eae0ae158ccae9bb3c940c32e62af061c36c4",
+    "layers.hex": "cb836d3c62e1ebabdc623a268dd1272f41279fe733b5587f4b9ddf0f1b17e80f"
+  }
+}

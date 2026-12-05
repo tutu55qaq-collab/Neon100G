@@ -6,6 +6,7 @@ set link_banks [expr {[lindex $argv 0] in {link-hierarchical link-sixbit}}]
 set sixbit [expr {[lindex $argv 0] eq "link-sixbit"}]
 set rx_extra {}
 set narrow_extra {}
+set wide_extra {}
 if {[llength $argv]>=5} {
     lassign [lrange $argv 1 4] period priority balance scatter
     set rx_extra [list HELPER_PERIOD=$period OLDEST_HELPER=$priority BALANCE_WORK=$balance]
@@ -14,10 +15,16 @@ if {[llength $argv]>=5} {
         lappend rx_extra SCATTER_HELPER=1
         lappend narrow_extra SCATTER_CHANNEL=1
     }
-    if {[lindex $argv 5] eq "1"} {
-        lappend rx_extra FOLD_HELPER=1
-        lappend narrow_extra FOLD_HARD=1
+    set decision_mode [lindex $argv 5]
+    if {$decision_mode in {1 2}} {
+        lappend rx_extra FOLD_HELPER=$decision_mode
+        lappend narrow_extra FOLD_HARD=$decision_mode
     }
+    if {[lindex $argv 6] eq "1"} {
+        lappend rx_extra FOLD_MAIN=1
+        lappend wide_extra FOLD_HARD=1
+    }
+    if {[lindex $argv 7] eq "1"} {lappend rx_extra MAIN_QUEUE=1}
 }
 proc read_sources {exclude} {
     foreach f [glob rtl/*.sv] {
@@ -110,6 +117,7 @@ if {$hierarchical} {
         read_sources {qc_min_sum_lane.sv qc_engine_shell.sv}
         set word_config [concat $config [list L=$lanes C=$contexts]]
         if {$name eq "narrow"} {set word_config [concat $word_config $narrow_extra]}
+        if {$name eq "wide"} {set word_config [concat $word_config $wide_extra]}
         synth_design -top neon_qc_matrix_engine -part $part -mode out_of_context \
             -generic $word_config -flatten_hierarchy none
         report_utilization -file ${name}-shell.rpt

@@ -118,20 +118,25 @@ def place_partition(snapshot):
     if error: raise RuntimeError(error)
 
 
-def go(mode,words,snapshot=None,helper_period=17,oldest=False,replay=False,balance=False,scatter=False,fold=False):
+def go(mode,words,snapshot=None,helper_period=17,oldest=False,replay=False,balance=False,scatter=False,fold=False,fold_main=False,queue=False):
     link=mode.startswith("link-")
     six_bit="sixbit" in mode
-    varied=helper_period!=17 or oldest or balance or scatter or fold
+    varied=helper_period!=17 or oldest or balance or scatter or fold or fold_main or queue
     if not 2<=helper_period<=32: raise ValueError("Helper period exceeds the dispatch counter")
-    if (scatter or fold) and (not link or replay): raise ValueError("The compact helper requires real forwarding-bank RTL")
+    if (scatter or fold or fold_main) and not link: raise ValueError("The compact memories require the forwarding-bank topology")
     tag=(f"-period{helper_period}"+("-oldest" if oldest else "")) if varied or replay else ""
     if balance: tag+=("-adaptive-balance" if balance==2 else "-balance")
     if scatter: tag+="-scatter"
-    if fold: tag+="-fold"
+    if fold: tag+="-scan" if fold==2 else "-fold"
+    if fold_main: tag+="-mainfold"
+    if queue: tag+="-queue"
     scatter_files=["rtl/qc_channel_scatter.sv","rtl/qc_scatter_layout.svh"] if scatter else []
     if fold: scatter_files.append("rtl/qc_hard_snapshot16.sv")
+    if fold==2: scatter_files.append("rtl/qc_scan_syndrome16.sv")
+    if fold_main: scatter_files.append("rtl/qc_hard_snapshot256.sv")
     control=dict(helper_period=None if balance==1 else helper_period,oldest_ready_helper=oldest,scattered_helper_input=scatter,
-                 folded_helper_decisions=fold,work_balanced={0:"off",1:"both modes",2:"adaptive only"}[balance])
+                 folded_helper_decisions=bool(fold),streamed_helper_syndrome=fold==2,folded_main_decisions=fold_main,main_commit_queue=queue,
+                 work_balanced={0:"off",1:"both modes",2:"adaptive only"}[balance])
     if mode in ("ooc","strict-ooc","link-ooc","link-sixbit-ooc"):
         if replay: raise ValueError("Scheduling replay cannot be implemented as a decoder")
         hierarchical=mode!="ooc" or varied
@@ -166,7 +171,7 @@ def go(mode,words,snapshot=None,helper_period=17,oldest=False,replay=False,balan
         failure=None;prior_logs=[]
         args=["-mode","batch","-nolog","-nojournal","-source","vivado/qc_full.tcl"]
         if hierarchical: args+=["-tclargs","link-sixbit" if six_bit else "link-hierarchical" if link else "strict-hierarchical"]
-        if varied: args += [str(helper_period),str(int(oldest)),str(int(balance)),str(int(scatter)),str(int(fold))]
+        if varied: args += [str(helper_period),str(int(oldest)),str(int(balance)),str(int(scatter)),str(int(fold)),str(int(fold_main)),str(int(queue))]
         for attempt in range(1,4):
             try:
                 run_tool(DEFAULT_BIN,"vivado",args,work,"native.txt")
@@ -226,7 +231,7 @@ def go(mode,words,snapshot=None,helper_period=17,oldest=False,replay=False,balan
         bench="tb_qc_dispatch"
         wrapper="sim/tb_qc_dispatch.sv"
         settings=dict(OUTER_EARLY=int(strict),LINK_BANKS=int(link),POSTERIOR_CAP=31 if six_bit else 0,
-                      HELPER_PERIOD=helper_period,OLDEST_HELPER=int(oldest),BALANCE_WORK=int(balance),SCATTER_HELPER=int(scatter),FOLD_HELPER=int(fold))
+                      HELPER_PERIOD=helper_period,OLDEST_HELPER=int(oldest),BALANCE_WORK=int(balance),SCATTER_HELPER=int(scatter),FOLD_HELPER=int(fold),FOLD_MAIN=int(fold_main),MAIN_QUEUE=int(queue))
         if snapshot:
             original=(cache/wrapper).read_bytes()
             actual={n:int(v) for n,v in re.findall(r'\.(\w+)\((\d+)\)',original.decode())}
@@ -309,9 +314,14 @@ if __name__=="__main__":
     p.set_defaults(balance=0)
     p.add_argument("--control-replay",action="store_true",help="scheduling-only comparison using receive-side events")
     p.add_argument("--scatter-helper",action="store_true",help="repack the helper channel columns into 16-lift hard RAM banks")
-    p.add_argument("--fold-helper",action="store_true",help="store final signs by producing layer and gather each helper snapshot in 16 reads")
+    hard=p.add_mutually_exclusive_group()
+    hard.add_argument("--fold-helper",dest="fold_helper",action="store_const",const=1,help="store final signs by producing layer and gather a 16-read snapshot")
+    hard.add_argument("--scan-helper",dest="fold_helper",action="store_const",const=2,help="fold the helper syndrome checks into 16 lift phases")
+    p.set_defaults(fold_helper=0)
+    p.add_argument("--fold-main",action="store_true",help="capture final signs in 29 hard RAM banks of the wide engine")
+    p.add_argument("--main-queue",action="store_true",help="buffer completed main BCH groups while the oldest helper is still running")
     args=p.parse_args()
     if args.mode=="partition-narrow-ooc":
         if not args.snapshot: p.error("partition-narrow-ooc requires the parent --snapshot")
         place_partition(args.snapshot)
-    else: go(args.mode,args.words,args.snapshot,args.helper_period,args.oldest_helper,args.control_replay,args.balance,args.scatter_helper,args.fold_helper)
+    else: go(args.mode,args.words,args.snapshot,args.helper_period,args.oldest_helper,args.control_replay,args.balance,args.scatter_helper,args.fold_helper,args.fold_main,args.main_queue)

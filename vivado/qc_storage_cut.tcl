@@ -7,11 +7,15 @@ read_xdc vivado/group.xdc
 set mode [lindex $argv 0]
 set top [expr {$mode in {word8 word8-strided} ? "neon_qc_batch_word" : "neon_qc_storage_cut"}]
 if {$mode eq "scatter16"} {set top neon_qc_channel_scatter}
+if {$mode eq "scan-syndrome16"} {set top neon_qc_scan_syndrome16}
+if {$mode eq "final-hard256"} {set top neon_qc_hard_snapshot256}
+if {$mode eq "phase-fabric"} {set top neon_qc_phase_fabric}
 set options {}
-if {$mode in {scatter16-helper scatter16-helper-folded}} {
+if {$mode in {scatter16-helper scatter16-helper-folded scatter16-helper-scanned}} {
     set top neon_qc_matrix_engine
     set config {L=16 C=4 LINK_BANKS=1 OUTER_EARLY=1 POSTERIOR_CAP=31 COMPACT=1 SCATTER_CHANNEL=1}
     if {$mode eq "scatter16-helper-folded"} {lappend config FOLD_HARD=1}
+    if {$mode eq "scatter16-helper-scanned"} {lappend config FOLD_HARD=2}
     set options [list -generic $config]
 }
 if {$mode eq "word8-strided"} {set options [list -generic STRIDED=1]}

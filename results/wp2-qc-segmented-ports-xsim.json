@@ -1,0 +1,25 @@
+{
+  "source": "Native XSim of every scheduled RAM port with independent bank data, 36 visit epochs",
+  "physical_ports": 1305,
+  "cycles": 1008,
+  "compared_physical_read_bits": 48175236,
+  "mismatches": 0,
+  "excludes": "QC arithmetic and the endpoint data-selection network",
+  "inputs_sha256": {
+    "rtl/qc_phase_fabric.sv": "123946b87fb69ca13a231c9f8e944e75eee47a13270b64d515bd3acecf6817bf",
+    "results/wp2-qc-base.txt": "727cc50cef95733e434111894f64acb3ea6708b21bb4e900da9a9a72de627a82",
+    "results/wp2-qc-segmented-ports.json": "ee8bb544273d31247a5c025de728f74f988ab606cdecd2777d0fa0a14ef0b70a",
+    "tools/wp2_qc_segmented_ports.py": "4c3b72ba1f26e18b7c0954b26dd32df63531d59fb7c30b23a63c8f5b7fd5575a",
+    "sim/tb_qc_phase_fabric.sv": "f2bf3c78f6823767e4b71f518d59e0049095eaf443dc13ff38fcc3476a206700"
+  },
+  "evidence_sha256": {
+    "rtl/qc_phase_config.svh": "ce2e3fd9d4e267763b60982553f312921fcb20d1c3f8392572c6fc59a35cb1c0",
+    "rtl/phase_transport.mem": "75d4b22a4aa62a0ed47e56c91565ed43d62bd10165d33cb826e2d08a3289bdce",
+    "compile.txt": "e3387704b1fdb75038bf04b4f7b98b95d316320f99fe337123362b3447d3409c",
+    "elab.txt": "cfcd7fedacd48e872063c5762e7378b8d67c852675353386aeb4cc2835682f60",
+    "sim.txt": "ccf2a4b60471a97c4306e02e98aedd2823fb0b74d4eeb00d64a7f98c433c8885",
+    "write.hex": "a7fe548206180d612c9dc15930b0ff5a6b5727d2afca88ab2871918845ed4fcc",
+    "read.hex": "1a156f5939fc2d4f7f9dde41c59b506fee97ef630ba709a24458f88f1ee2e606",
+    "mask.hex": "4a07ff719a543f34293606b046612310e879af110d22e6fc78ffd76e2ae01975"
+  }
+}

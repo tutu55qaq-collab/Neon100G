@@ -82,6 +82,15 @@ def placement(name):
             status['native_synthesis_stages'] = stages
             status['full_linked_utilization_available'] = 'synth-utilization.rpt' in stages
             status['timing_available'] = False
+            if 'channel-cut-utilization.rpt' in stages and not status['full_linked_utilization_available']:
+                native=directory/'native.txt'
+                if digest(native)!=record['evidence_sha256']['native.txt']: raise ValueError('Changed helper-bank placement log')
+                error=re.search(r'\[Place 30-640\][^\n]*?more RAMB36E2 cells[^\n]*?requires (\d+) of such cell types but only (\d+) compatible sites',native.read_text(errors='replace'))
+                if error:
+                    status['failed_stage']='SLR3 placement of helper-bank cut with posterior writes disabled'
+                    status['required_ramb36e2']=int(error[1])
+                    status['available_slr3_ramb36e2']=int(error[2])
+                    status['failed_cut_checkpoint_sha256']=record['evidence_sha256']['channel-cut.dcp']
             partition_name='wp2-qc-partition-narrow-sixbit-ooc'
             partition=load_result(partition_name)
             checkpoint=record['evidence_sha256'].get('narrow-linked.dcp')
@@ -129,7 +138,7 @@ def archive(names):
             # HDL and native text are portable. Full dcp and large binary
             # stimuli remain in their per-run directory, addressed by SHA-256.
             for filename, checksum in receipt.get("evidence_sha256", {}).items():
-                if Path(filename).suffix not in (".rpt", ".txt", ".svh", ".sv") or filename in {
+                if Path(filename).suffix not in (".rpt", ".txt", ".svh", ".sv", ".mem") or filename in {
                         "outer.txt", "ingress.txt", "seed.txt", "requests.txt", "responses.txt"}:
                     continue
                 add(folder / filename, name + "/" + filename, checksum)
@@ -158,7 +167,9 @@ def candidate(force_name, adaptive_name, physical_name):
     def design(record):
         return (rtl_identity(record),record.get("helper_period",17),record.get("oldest_ready_helper",False),
                 record.get("work_balanced","off"),record.get("scattered_helper_input",False),
-                record.get("folded_helper_decisions",False),record.get("posterior_banks"),record.get("posterior_magnitude_limit"))
+                record.get("folded_helper_decisions",False),record.get("streamed_helper_syndrome",False),
+                record.get("folded_main_decisions",False),record.get("main_commit_queue",False),
+                record.get("posterior_banks"),record.get("posterior_magnitude_limit"))
     same = bool(a and b and c and design(a) == design(b) == design(c))
     same_sim = bool(a and b and design(a) == design(b))
     return dict(forced_six=forced, adaptive_seven=adaptive, slr3_ooc=physical, same_xsim_rtl=same_sim,
@@ -184,7 +195,7 @@ def main(pack):
     if pack:
         families = ("full-272*", "burst-records*", "burst-hard-cut*", "column36-posterior*", "link29-posterior*",
                     "batch*","1-check-sixbit-local-*","local-link-banks","grouped-link-banks","bank-groups","pair-buffer*","banked-input-shell*",
-                    "dispatch-replay*","partition-narrow*","near-*","fixed-layer*","scatter*",
+                    "dispatch-replay*","partition-narrow*","near-*","ordered-*","fixed-layer*","segmented-ports*","scatter*","scan-syndrome*","main256-hard*",
                     "link-banks", "link-update*", "outer-zero-probe*", "quantization", "adaptive*", "outer-stop", "sixbit",
                     "working-points-7pass*")
         names = [p.stem for suffix in families for p in file.parent.glob("wp2-qc-" + suffix + ".json")]

@@ -8,6 +8,9 @@ module neon_qc_batch_word #(parameter STRIDED=0)(
     output wire [319:0] new_state,output wire valid
 );
     `include "rtl/qc_link_layout.svh"
+    function automatic [28:0] high_degree_banks(input [86:0] widths);
+        for(integer b=0;b<29;b=b+1) high_degree_banks[b]=widths[3*b+:3]==7;
+    endfunction
     wire [47:0] operands[0:28];
     wire [7:0] valid_lanes;
     for(genvar b=0;b<29;b=b+1) begin : bank
@@ -37,7 +40,7 @@ module neon_qc_batch_word #(parameter STRIDED=0)(
             wire [5:0] value=operands[b][6*j+:6];
             assign inputs[7*b+:7]={value[5],value};
         end
-        neon_qc_min_sum_lane #(.POSTERIOR_CAP(31),.CAP_EDGES(29'h00000fff)) calc(
+        neon_qc_min_sum_lane #(.POSTERIOR_CAP(31),.CAP_EDGES(high_degree_banks(QC_LINK_WIDTHS))) calc(
             clk,rst,calc_valid,full,inputs,clean?40'd0:old_state[40*j+:40],valid_lanes[j],
             posterior[203*j+:203],new_state[40*j+:40]);
     end

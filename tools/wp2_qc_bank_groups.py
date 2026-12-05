@@ -8,6 +8,23 @@ from wp2_qc_link_banks import allocation
 
 CERTIFICATE = ROOT/'results/wp2-qc-bank-groups.json'
 NEAR_CERTIFICATE = ROOT/'results/wp2-qc-near-bank-assignment.json'
+ORDERED_GROUPS = ROOT/'results/wp2-qc-ordered-groups.json'
+ORDERED_ASSIGNMENT = ROOT/'results/wp2-qc-ordered-bank-assignment.json'
+
+
+def ordered_groups():
+    rows,_=allocation()
+    positions={c:[e for row in rows for e,(col,_) in enumerate(row) if col==c] for c in range(256)}
+    # A cut between operand positions is free when no variable ever crosses it.
+    ends=[i for i in range(1,29) if all(not min(v)<i<=max(v) for v in positions.values())]+[29]
+    groups=[];first=0
+    for stop in ends:
+        columns=[c for c,edges in positions.items() if first<=min(edges)<stop]
+        groups.append(dict(first=first,width=stop-first,columns=columns));first=stop
+    histogram=Counter(max(edges)-min(edges) for edges in positions.values())
+    record=dict(source='Maximal cuts with no variable crossing in the frozen row operand order',
+                graph_sha256=digest(ROOT/'results/wp2-qc-base.txt'),operand_span_histogram=histogram,groups=groups)
+    ORDERED_GROUPS.write_bytes((json.dumps(record,indent=2)+'\n').encode())
 
 
 def matching(links, pool, vertices):
@@ -31,8 +48,10 @@ def matching(links, pool, vertices):
     return set(assigned.values())
 
 
-def colour(links,near=False):
-    groups=json.loads(CERTIFICATE.read_bytes())['groups']
+def colour(links,near=False,ordered=False):
+    group_file=ORDERED_GROUPS if ordered else CERTIFICATE
+    assignment_file=ORDERED_ASSIGNMENT if ordered else NEAR_CERTIFICATE
+    groups=json.loads(group_file.read_bytes())['groups']
     result=[dict(a) for a in links]
     counts=Counter(a['producer'] for a in links)
     full={r for r in range(29) if counts[r]==29}
@@ -48,8 +67,8 @@ def colour(links,near=False):
             pool-=chosen
         if pool: raise ValueError('Unassigned physical link')
     if near:
-        saved=json.loads(NEAR_CERTIFICATE.read_bytes())
-        if saved['groups_sha256']!=digest(CERTIFICATE) or saved['graph_sha256']!=digest(ROOT/'results/wp2-qc-base.txt'):
+        saved=json.loads(assignment_file.read_bytes())
+        if saved['groups_sha256']!=digest(group_file) or saved['graph_sha256']!=digest(ROOT/'results/wp2-qc-base.txt'):
             raise ValueError('Neighbour assignment does not match the frozen graph and partition')
         groups_by_col={c:g for g in groups for c in g['columns']}
         if len(saved['banks'])!=len(result): raise ValueError('Wrong edge count in bank assignment')
@@ -64,11 +83,35 @@ def colour(links,near=False):
     return result
 
 
-def nearby():
+def nearby(ordered=False):
     from ortools.sat.python import cp_model
     rows,original=allocation()
-    edges=colour(original)
-    groups=json.loads(CERTIFICATE.read_bytes())['groups']
+    if ordered: ordered_groups()
+    group_file=ORDERED_GROUPS if ordered else CERTIFICATE
+    assignment_file=ORDERED_ASSIGNMENT if ordered else NEAR_CERTIFICATE
+    edges=colour(original,ordered=ordered)
+    groups=json.loads(group_file.read_bytes())['groups']
+    if ordered:
+        from ortools.graph.python import linear_sum_assignment
+        # A row's natural operand numbers are already close across visits.
+        # Use that fact to seed the legal pair matching before reducing mux fan-in.
+        for group in groups:
+            pool={i for i,a in enumerate(edges) if a['column'] in group['columns']}
+            for bank_number in reversed(range(group['first'],group['first']+group['width'])):
+                vertices={r:i for i,r in enumerate(r for r,row in enumerate(rows) if bank_number<len(row))}
+                assignment=linear_sum_assignment.SimpleLinearSumAssignment();arc={}
+                for i in sorted(pool):
+                    a=edges[i];src,dst=a['producer'],a['consumer']
+                    if src not in vertices or dst not in vertices: continue
+                    cost=abs(a['write_edge']-bank_number)+abs(a['read_edge']-bank_number)
+                    pair=(vertices[src],vertices[dst])
+                    if pair not in arc or (cost,i)<arc[pair]: arc[pair]=(cost,i)
+                for (src,dst),(cost,i) in arc.items(): assignment.add_arc_with_cost(src,dst,cost)
+                if assignment.solve()!=assignment.OPTIMAL: raise ValueError('Infeasible ordered bank matching')
+                for src in vertices.values():
+                    chosen=arc[src,assignment.right_mate(src)][1]
+                    edges[chosen]['bank']=bank_number;pool.remove(chosen)
+            if pool: raise ValueError('Unmatched ordered bank links')
     before={(a['consumer'],a['column']):i for i,a in enumerate(edges)}
     studies=[]
     for group in groups:
@@ -121,10 +164,10 @@ def nearby():
             stats['candidate']=score
         studies.append(stats);print(stats,flush=True)
     saved=dict(source='Finite SAT search over conflict-free physical links inside permanent bank groups',
-               graph_sha256=digest(ROOT/'results/wp2-qc-base.txt'),groups_sha256=digest(CERTIFICATE),
+               graph_sha256=digest(ROOT/'results/wp2-qc-base.txt'),groups_sha256=digest(group_file),
                banks=[a['bank'] for a in edges],group_search=studies)
-    NEAR_CERTIFICATE.write_bytes((json.dumps(saved,indent=2)+'\n').encode())
-    colour(original,near=True)
+    assignment_file.write_bytes((json.dumps(saved,indent=2)+'\n').encode())
+    colour(original,near=True,ordered=ordered)
 
 
 def search():
@@ -187,6 +230,8 @@ def search():
 
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--near',action='store_true')
-    if p.parse_args().near: nearby()
+    p=argparse.ArgumentParser(description=__doc__);variant=p.add_mutually_exclusive_group()
+    variant.add_argument('--near',action='store_true');variant.add_argument('--ordered',action='store_true')
+    args=p.parse_args()
+    if args.near or args.ordered: nearby(args.ordered)
     else: search()

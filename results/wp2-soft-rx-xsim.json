@@ -1,0 +1,54 @@
+{
+  "source": "Vivado 2019.1 behavioral XSim, terminal C++ comparison",
+  "counters": {
+    "words": 5,
+    "checked_bits": 327680,
+    "accepted_chunks": 20480,
+    "offered_104dp_beats_accepted": 787,
+    "input_backpressure": 881,
+    "output_backpressure": 5,
+    "ticks": 330558
+  },
+  "terminal_software_crc_from_rtl_capture": {
+    "frames": 10,
+    "valid_delivered": 8,
+    "rejected": 2,
+    "crc_failures": 2,
+    "sequence_failures": 0,
+    "known_payload_errors": 16,
+    "delivered_payload_errors": 0
+  },
+  "candidate_schedule": [
+    64,
+    64,
+    64,
+    64
+  ],
+  "inputs_sha256": {
+    "rtl/bch256_locator.sv": "fa4802edfa3b058a4b0ebc37449e235dd9c3fa9db0ebc3698d149f2e7f469694",
+    "rtl/bch256_chase_pair.sv": "91adc79688cc3992282df36c9fa4a064b45f7291d80e38675ea6727d71e41910",
+    "rtl/bch256_log.mem": "2e1f6f73361fc6bd03a1ba421460157670874194ba5b6db1e08b057d087ae4ac",
+    "rtl/bch256_roots.mem": "cef3a9e2be41b4e4e3dc648664d39bccd19e79fa2e81a86181c5b661d76588b8",
+    "rtl/bch256_single.mem": "532737833d9914b096ae877ae1e44861d9c8cb3235128a62b1e66b5861fcc0b4",
+    "rtl/bch256_math.svh": "a2dc9272af7d9b2dbd7be4746497156320562ee34b674ea70d6660c9d3baceb8",
+    "rtl/chase_component.sv": "c85bf3b84fe98afe2ca172801726a165e22011428189c705fb7505bbc7e70a32",
+    "rtl/rectangle_check.sv": "da9691e3097457b5689080f6afb531cdfa2dc9815d8451ba5abdc7ba4fcddda8",
+    "rtl/syndrome_span.sv": "203225350815ed3926d0b0caee061cd8fa2a8d5155110d6407b90b6746ca73b8",
+    "rtl/syndrome_span_pipe.sv": "222a4b361b067a4b528ea2d66426a11fd9fb54aa615d32fd8c2a364f8c507ce3",
+    "rtl/product_decoder.sv": "7eb1ba767b6f4c921ce6bf359f8f82fbdf5129c74a534c2f9d4aae4a1a0f25d5",
+    "rtl/llr_rate_fifo.sv": "48ac069d31730d1b5aa3f5c602d0d38342cd42c87695966e682f198fa85c486e",
+    "rtl/product_rx.sv": "91c7e24ad278216e8f77a6b80d28f26a57f19eec9abedb78033ee4e9639b1a0d",
+    "sim/tb_product_rx.sv": "c0ca9abb438b5fe2bb0a5d4fdadce79cb7c38bada4c752bbb68840b7fb7dd051",
+    "tools/wp2_soft_vectors.cpp": "2f31d4246e61aa51b447b60611c924ad002de892787a0bbc4840ec53b15f606e",
+    "neon100g/fec/product.hpp": "85a938eb2be7ffe2a5676097e84e98be5570fad713f26f30b5a2e653e0414d49",
+    "neon100g/fec/bch.hpp": "08894c54fb1055384f450163c9c9f9627a63b3ccf39201c333a6b188d4fa0a60"
+  },
+  "evidence_sha256": {
+    "compile.txt": "26307194ba679dd5a30746dcf289a8be1ac788b982df64c1059d2a65b6e6acbb",
+    "elab.txt": "72e8edf7a635408456ca63e2c8276e0f20220beb9c52634dae742ecdf827203f",
+    "sim.txt": "df140a27e46d90a66eb9d8b40896cf36a9b8a3038a57fae751a269d36bb205be",
+    "soft-words.txt": "4f0dd986779b73a83f84630be86d6199e32fca35ab7bce72d3c40ca185113fd8",
+    "reference-frames.bin": "925010ca435b2c7fbf4549a11b731feb01b3d2e92b8b4bd2725d8e342bbf5514",
+    "word-capture.txt": "7082ec1ab97c344082a449bebf30de5797631064f9aeabee628bf4e17df6dff3"
+  }
+}

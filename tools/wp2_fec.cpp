@@ -1,5 +1,6 @@
 // Complete 512-frame superframe: 255 words of 65,536 coded bits, 4,080 coded bytes/frame.
 #include "../neon100g/fec/qc_ldpc.hpp"
+#include "../neon100g/fec/syndrome_span.hpp"
 #include <cmath>
 #include <iomanip>
 #include <iostream>
@@ -67,11 +68,19 @@ static void measure(Codec& codec,const Bits& bytes,double sigma,const std::strin
             if(b<frame_bits) recovered[b/8]|=uint8_t(d.info[j]<<(7-b%8));
         }
         valid[w]=d.valid; info_errors+=delta; false_valid+=d.valid && delta!=0;
+        if((!d.valid || delta) && std::getenv("NEON_CAPTURE_FAILED_WORDS")) {
+            const std::string stem=label+"-w"+std::to_string(w);
+            std::ofstream soft_file(stem+".llr",std::ios::binary),reference_file(stem+".tx",std::ios::binary);
+            soft_file.write(reinterpret_cast<const char*>(llr.data()),llr.size());
+            reference_file.write(reinterpret_cast<const char*>(word.data()),word.size());
+            if(!soft_file || !reference_file) throw std::runtime_error("Failed word capture");
+        }
         ++histogram[d.iterations];
         if((w+1)%64==0) std::cerr<<label<<" words "<<w+1<<"/"<<WORDS<<std::endl;
     }
     int accepted=0,crc_fail=0,seq_fail=0,app_errors=0,delivered_errors=0;
     int corrupt_frames=0,crc_misses=0,missed_bits=0,code_rejects=0,delivered_corrupt=0;
+    Bits frame_valid(FRAMES);
     for(int i=0;i<FRAMES;++i) {
         const uint8_t* out=recovered.data()+i*RECORD;
         const uint8_t* ref=bytes.data()+i*RECORD;
@@ -81,12 +90,24 @@ static void measure(Codec& codec,const Bits& bytes,double sigma,const std::strin
         bool crc_ok=crc==saved;
         int first=i*RECORD*8/Codec::K,last=((i+1)*RECORD*8-1)/Codec::K;
         bool code_ok=std::all_of(valid.begin()+first,valid.begin()+last+1,[](int x){return x!=0;});
+        frame_valid[i]=code_ok;
         int errors=0;
         for(int j=0;j<APP;++j) errors+=pop8(ref[j+8]^out[j+8]);
         app_errors+=errors;crc_fail+=!crc_ok;seq_fail+=!seq_ok;
         corrupt_frames+=errors!=0; code_rejects+=!code_ok;
         if(errors && crc_ok) {++crc_misses; missed_bits+=errors;}
         if(seq_ok && crc_ok && code_ok) {++accepted;delivered_errors+=errors;delivered_corrupt+=errors!=0;}
+    }
+    if(std::getenv("NEON_CAPTURE_RECEIVED_RECORDS")) {
+        for(const auto& item : {std::make_pair("rx-records.bin",&recovered),
+                                std::make_pair("frame-fec.bin",&frame_valid)}) {
+            std::ofstream file(item.first,std::ios::binary);
+            file.write(reinterpret_cast<const char*>(item.second->data()),item.second->size());
+            if(!file) throw std::runtime_error("Cannot write received record capture");
+        }
+        std::ofstream reference("tx-records.bin",std::ios::binary);
+        reference.write(reinterpret_cast<const char*>(bytes.data()),bytes.size());
+        if(!reference) throw std::runtime_error("Cannot write terminal comparison records");
     }
     std::ofstream out(label+".json");
     out<<"{\"name\":\""<<label<<"\",\"n\":"<<Codec::N<<",\"k\":"<<Codec::K
@@ -141,6 +162,26 @@ static void product_stress(Product256& product) {
     }
     out<<"]\n";
 }
+class SpanProduct {
+    Product256 codec{6,4,true,false,IntersectionMode::final_and_channel};
+    Bch2 bch{8,0x11d,true};
+public:
+    static constexpr int K=Product256::K,N=Product256::N;
+    unsigned attempted=0,certified=0;
+    Bits encode(const Bits& info) const {return codec.encode(info);}
+    DecodeResult decode(const Soft& llr) {
+        Bits word,proposal;
+        auto result=codec.decode(llr,nullptr,&word);
+        if(result.valid) return result;
+        ++attempted;
+        if(!syndrome_span(word,bch,false,proposal).valid) return result;
+        ++certified;
+        result.valid=true;
+        int i=0;
+        for(int r=16;r<255;++r) for(int c=16;c<255;++c) result.info[i++]=proposal[r*256+c];
+        return result;
+    }
+};
 int main(int argc,char** argv) {
     try {
         const bool refined=argc==4 && std::string(argv[2])=="refined";
@@ -152,12 +193,19 @@ int main(int argc,char** argv) {
         if(!(sigma>0 && sigma<2)) throw std::invalid_argument("sigma");
         component_tests();
         const unsigned noise_seed=argc>=4?unsigned(std::stoul(argv[3])):0x2bc141;
-        if(release && std::string(argv[4])!="flat" && std::string(argv[4])!="taper")
+        if(release && std::string(argv[4])!="flat" && std::string(argv[4])!="taper" && std::string(argv[4])!="span")
             throw std::invalid_argument("Unknown Chase schedule");
         Product256 product(sweep?std::stoi(argv[4]):6,4,refined || sweep || release,
                            release && std::string(argv[4])=="taper",
                            release?IntersectionMode::final_and_channel:IntersectionMode::none);
         auto frames=make_records();
+        if(release && std::string(argv[4])=="span") {
+            SpanProduct extended;
+            measure(extended,frames,sigma,"product",noise_seed);
+            std::ofstream counters("span-counters.json");
+            counters<<"{\"attempted\":"<<extended.attempted<<",\"certified\":"<<extended.certified<<"}\n";
+            return 0;
+        }
         if(sweep || release) {
             measure(product,frames,sigma,"product",noise_seed);
             return 0;

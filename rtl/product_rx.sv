@@ -1,5 +1,5 @@
 // Native WP2 path from bounded 112-DP LLR bursts through the front buffer to decoded words.
-module neon_product_rx(
+module neon_product_rx #(parameter SPAN=0)(
     input wire clk,rst,in_valid,input wire [4:0] in_chunks,input wire [1791:0] in_data,
     output wire in_ready,input wire out_ready,output wire out_valid,out_last,
     output wire [255:0] out_hard,output wire word_ok,used_channel_rectangle,output wire [2:0] iterations_used
@@ -29,6 +29,6 @@ module neon_product_rx(
         if(rst) count<=0;
         else count<=kept+(push?fifo_chunks:5'd0);
     end
-    neon_product_decoder decoder(clk,rst,row_valid,window_q[1023:0],row_ready,
+    neon_product_decoder #(.SPAN(SPAN)) decoder(clk,rst,row_valid,window_q[1023:0],row_ready,
         out_ready,out_valid,out_last,out_hard,word_ok,used_channel_rectangle,iterations_used);
 endmodule

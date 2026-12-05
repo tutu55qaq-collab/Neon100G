@@ -14,8 +14,13 @@ XDC="vivado/group.xdc"
 def publish(name,work,files,logs,result):
     dest=ROOT/"build"/name
     dest.mkdir(parents=True,exist_ok=True)
+    for file in files:
+        target=dest/file
+        target.parent.mkdir(parents=True,exist_ok=True)
+        shutil.copyfile(work/file,target)
     for file in logs:
         shutil.copyfile(work/file,dest/file)
+    (dest/"work.txt").write_text(str(work),encoding="utf-8")
     result["inputs_sha256"]={f:digest(work/f) for f in files}
     result["evidence_sha256"]={f:digest(work/f) for f in logs}
     out=ROOT/"results"/(name+".json")

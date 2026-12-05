@@ -1,0 +1,22 @@
+{
+  "source": "Vivado 2019.1 behavioral XSim",
+  "complete_row_components_per_tick": 9,
+  "additional_components_per_two_ticks": 8,
+  "packed_bits_per_direction_per_tick": 26624,
+  "local_word_contexts": [
+    2,
+    2
+  ],
+  "checked_read_beats": 2048,
+  "overlapping_read_write_beats": 1536,
+  "byte_mismatches": 0,
+  "inputs_sha256": {
+    "rtl/soft_store.sv": "4ae827b8e777cdcdc527b2b4be634a2059a5e817fda112050b841775454619ac",
+    "sim/tb_soft_store.sv": "b1acdec01ff408de4381a7495b01b72850a6bf4fab4d9d1efb41a9939a337f9e"
+  },
+  "evidence_sha256": {
+    "compile.txt": "c12c6c16297aa4050f4b1a7aeb5d3343f633c7a45abe5a0be07568d322481697",
+    "elab.txt": "5230221e0b3c92039ad6cd7895701e941c0e1860fe09ec1de8bffcec9a7197ec",
+    "sim.txt": "5340eec3251657741af2d8a558764c14383b90ef919c6b6ae955402c01d76b23"
+  }
+}

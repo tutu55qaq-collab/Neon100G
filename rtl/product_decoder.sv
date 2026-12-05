@@ -12,13 +12,14 @@ endmodule
 
 // Complete one-word scheduling reference for the eBCH product. Each folded Chase instance
 // visits a full component, writes its extrinsic feedback, and then releases the next component.
-module neon_product_decoder #(parameter TAPERED=0)(
+module neon_product_decoder #(parameter TAPERED=0,SPAN=0)(
     input wire clk,rst,in_valid,input wire [1023:0] in_llr,output wire in_ready,
     input wire out_ready,output wire out_valid,out_last,output wire [255:0] out_hard,
     output reg word_ok,used_channel_rectangle,output reg [2:0] iterations_used
 );
     localparam LOAD=0,SCAN_BEGIN=1,SCAN_READ=2,SCAN_FEED=3,SCAN_WAIT=4,
-               COMP_READ=5,COMP_START=6,COMP_WAIT=7,OUT_READ=8,OUT_SEND=9;
+               COMP_READ=5,COMP_START=6,COMP_WAIT=7,OUT_READ=8,OUT_SEND=9,
+               SPAN_START=10,SPAN_FEED=11,SPAN_WAIT=12;
     reg [3:0] state;
     reg [7:0] line;
     reg [1:0] iteration;
@@ -31,7 +32,25 @@ module neon_product_decoder #(parameter TAPERED=0)(
     assign in_ready=state==LOAD && !rst;
     assign out_valid=state==OUT_SEND && !rst;
     assign out_last=line==255 && out_valid;
-    assign out_hard=hard_row^(flip_rows[line]?flip_cols:256'd0);
+    reg span_applied;
+    wire [16:0] row_query,col_query;
+    wire span_done,span_accept;
+    wire [255:0] span_patch;
+    if(SPAN) begin : postpass
+        wire [7:0] selected;wire [63:0] positions;wire span_ready;
+        if(SPAN==2) begin : registered
+            neon_syndrome_span_pipe recovery(clk,rst,state==SPAN_START,state==SPAN_FEED,row_query,col_query,
+                span_ready,span_done,span_accept,line,selected,positions);
+        end else begin : combinational
+            neon_syndrome_span recovery(clk,rst,state==SPAN_START,state==SPAN_FEED,row_query,col_query,
+                span_ready,span_done,span_accept,line,selected,positions);
+        end
+        wire [255:0] partial[0:8];assign partial[0]=0;
+        for(genvar j=0;j<8;j=j+1)
+            assign partial[j+1]=partial[j]|(selected[j]?(256'd1<<positions[8*j+:8]):256'd0);
+        assign span_patch=span_applied?partial[8]:256'd0;
+    end else begin assign span_done=0;assign span_accept=0;assign span_patch=0;end
+    assign out_hard=hard_row^(flip_rows[line]?flip_cols:256'd0)^span_patch;
 
     function automatic [3:0] sat_add(input signed [3:0] a,b);
         reg signed [4:0] v;
@@ -69,8 +88,8 @@ module neon_product_decoder #(parameter TAPERED=0)(
     wire [7:0] rotate=(line<<5)+(line<<4)+(line<<2)+line+(iteration*8'd17)+(col?8'd7:8'd0);
     neon_chase_component component(clk,rst,state==COMP_START,input_soft,rotate,iteration,TAPERED!=0,
                                   comp_ready,comp_done,comp_hard,comp_ext);
-    neon_rectangle_check checker_core(clk,rst,state==SCAN_BEGIN,state==SCAN_FEED,hard_row,
-                                     scan_done,scan_clean,scan_rect,failed_rows,failed_cols);
+    neon_rectangle_check #(.EXPORT_SYNDROMES(SPAN)) checker_core(clk,rst,state==SCAN_BEGIN,state==SCAN_FEED,
+        hard_row,scan_done,scan_clean,scan_rect,failed_rows,failed_cols,line,row_query,col_query);
     always @(posedge clk) begin
         if(rst) begin state<=LOAD; line<=0; end
         else case(state)
@@ -78,7 +97,7 @@ module neon_product_decoder #(parameter TAPERED=0)(
                 line<=line+1;
                 if(line==255) begin
                     state<=SCAN_BEGIN; iteration<=0; col<=0; initial_scan<=1; source_channel<=1;
-                    channel_rect<=0; used_channel_rectangle<=0; iterations_used<=0; flip_rows<=0; flip_cols<=0;
+                    channel_rect<=0;used_channel_rectangle<=0;iterations_used<=0;flip_rows<=0;flip_cols<=0;span_applied<=0;
                 end
             end
             SCAN_BEGIN: begin line<=0; state<=SCAN_READ; end
@@ -98,7 +117,7 @@ module neon_product_decoder #(parameter TAPERED=0)(
                         flip_rows<=channel_rows; flip_cols<=channel_cols;
                         source_channel<=1; used_channel_rectangle<=1;
                     end
-                    state<=OUT_READ;
+                    state<=SPAN && !scan_rect && !channel_rect?SPAN_START:OUT_READ;
                 end
             end
             COMP_READ: state<=COMP_START;
@@ -108,6 +127,9 @@ module neon_product_decoder #(parameter TAPERED=0)(
                 if(line==255 && col) begin iterations_used<={1'b0,iteration}+1; state<=SCAN_BEGIN; end
                 else begin if(line==255) col<=1; state<=COMP_READ; end
             end
+            SPAN_START: begin line<=0;state<=SPAN_FEED;end
+            SPAN_FEED: begin line<=line+1;if(line==255) state<=SPAN_WAIT;end
+            SPAN_WAIT: if(span_done) begin word_ok<=span_accept;span_applied<=span_accept;state<=OUT_READ;end
             OUT_READ: state<=OUT_SEND;
             OUT_SEND: if(out_ready) begin
                 line<=line+1; state<=line==255?LOAD:OUT_READ;

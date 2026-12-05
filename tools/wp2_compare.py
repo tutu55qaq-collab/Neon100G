@@ -10,7 +10,8 @@ import subprocess
 from common import ROOT, digest, stage
 
 def build():
-    sources=["tools/wp2_fec.cpp","neon100g/fec/bch.hpp","neon100g/fec/product.hpp","neon100g/fec/qc_ldpc.hpp"]
+    sources=["tools/wp2_fec.cpp","neon100g/fec/bch.hpp","neon100g/fec/product.hpp","neon100g/fec/qc_ldpc.hpp",
+             "neon100g/fec/syndrome_span.hpp"]
     work=stage("wp2-codes",sources)
     compiler=os.environ.get("CXX") or shutil.which("g++") or shutil.which("clang++")
     if compiler is None:

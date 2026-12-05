@@ -1,7 +1,8 @@
 // Scan a hard word in row order. A proposed flip commits only if its full syndrome is zero.
-module neon_rectangle_check(
+module neon_rectangle_check #(parameter EXPORT_SYNDROMES=0)(
     input wire clk,rst,start,row_valid,input wire [255:0] data,
-    output reg done,clean,rectangle,output reg [255:0] failed_rows,failed_cols
+    output reg done,clean,rectangle,output reg [255:0] failed_rows,failed_cols,
+    input wire [7:0] query,output wire [16:0] query_row,query_col
 );
     `include "rtl/bch256_math.svh"
     localparam IDLE=0,ROWS=1,COLS=2,REPORT=3;
@@ -15,6 +16,13 @@ module neon_rectangle_check(
         assign row_s[k]=^(data&MASK);
     end
     reg [16:0] columns[0:255];
+    if(EXPORT_SYNDROMES) begin : retain
+        (* ram_style="distributed" *) reg [16:0] rows[0:255];
+        always @(posedge clk) if(state==ROWS && row_valid) rows[index_q]<=row_s;
+        assign query_row=rows[query];assign query_col=columns[query];
+    end else begin
+        assign query_row=0;assign query_col=0;
+    end
     reg [16:0] row_common,col_common,row_tag,col_tag;
     reg [2:0] nr,nc;
     reg inconsistent;

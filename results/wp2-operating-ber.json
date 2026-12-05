@@ -1,5 +1,6 @@
 {
-  "source": "C++ AWGN software, fixed payloads, independent noise seeds, paired eBCH schedules and rectangle checks",
+  "source": "C++ AWGN software, fixed payloads and independent noise seeds, eBCH and rectangle checks",
+  "planned_seeds_per_point": 16,
   "totals": [
     {
       "target": 0.016,
@@ -2394,5 +2395,5 @@
     "neon100g/fec/product.hpp": "85a938eb2be7ffe2a5676097e84e98be5570fad713f26f30b5a2e653e0414d49",
     "neon100g/fec/qc_ldpc.hpp": "7d1630b5c1c86359e1118d5f7703ee4a8a32f45af1bd62084f6c8be53482798a"
   },
-  "script_sha256": "ddabbf08335710d462d7c39956eac75a23230b77e6140eb6a727e84355c077ac"
+  "script_sha256": "464e9125d70214c3fa2d9d14b5002ee39d592e7ee8821d70f87708329724c3e5"
 }

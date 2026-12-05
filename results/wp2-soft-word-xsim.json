@@ -1,0 +1,45 @@
+{
+  "source": "Vivado 2019.1 behavioral XSim, terminal C++ comparison",
+  "counters": {
+    "words": 5,
+    "checked_bits": 327680,
+    "four_round_words": 2,
+    "replays": 1,
+    "rejected": 1,
+    "worst_clocks": 76310,
+    "no_stall_four": 76303,
+    "backpressure": 24
+  },
+  "terminal_software_crc_from_rtl_capture": {
+    "frames": 10,
+    "valid_delivered": 8,
+    "rejected": 2,
+    "crc_failures": 2,
+    "sequence_failures": 0,
+    "known_payload_errors": 16,
+    "delivered_payload_errors": 0
+  },
+  "inputs_sha256": {
+    "rtl/bch256_locator.sv": "fa4802edfa3b058a4b0ebc37449e235dd9c3fa9db0ebc3698d149f2e7f469694",
+    "rtl/bch256_chase_pair.sv": "91adc79688cc3992282df36c9fa4a064b45f7291d80e38675ea6727d71e41910",
+    "rtl/bch256_log.mem": "2e1f6f73361fc6bd03a1ba421460157670874194ba5b6db1e08b057d087ae4ac",
+    "rtl/bch256_roots.mem": "cef3a9e2be41b4e4e3dc648664d39bccd19e79fa2e81a86181c5b661d76588b8",
+    "rtl/bch256_single.mem": "532737833d9914b096ae877ae1e44861d9c8cb3235128a62b1e66b5861fcc0b4",
+    "rtl/bch256_math.svh": "a2dc9272af7d9b2dbd7be4746497156320562ee34b674ea70d6660c9d3baceb8",
+    "rtl/chase_component.sv": "c85bf3b84fe98afe2ca172801726a165e22011428189c705fb7505bbc7e70a32",
+    "rtl/rectangle_check.sv": "0f84f18ad0a00f685e5be4a1be8c5263cd98273ce312db441cc0c072f6b99289",
+    "rtl/product_decoder.sv": "f3ae482cef1f130d2f4bd9029d6a796a67c2a4d8755390ed9688d4b4aaf18ec9",
+    "sim/tb_product_decoder.sv": "7cbb1455e9ffd2183db1d28ae24b32d1fa6ec719799d6806738c81f4577f7491",
+    "tools/wp2_soft_vectors.cpp": "1d2f7a90aa4c6b226a2ecd533f9f474363857c2b37b6db14366574a317357739",
+    "neon100g/fec/product.hpp": "85a938eb2be7ffe2a5676097e84e98be5570fad713f26f30b5a2e653e0414d49",
+    "neon100g/fec/bch.hpp": "08894c54fb1055384f450163c9c9f9627a63b3ccf39201c333a6b188d4fa0a60"
+  },
+  "evidence_sha256": {
+    "compile.txt": "91c9140aad167b1d2a076ba30d662ee797e272229a7a732432b13bdf89ef9e11",
+    "elab.txt": "2e09e684d61c603e67c30f59e333b89817e670c3b98df61eff21f5f5fa25c8e2",
+    "sim.txt": "3b121346725dc819ef6cc996942fd6c56c413f074c0c89563ee54dbedfd10e70",
+    "soft-words.txt": "4f0dd986779b73a83f84630be86d6199e32fca35ab7bce72d3c40ca185113fd8",
+    "reference-frames.bin": "925010ca435b2c7fbf4549a11b731feb01b3d2e92b8b4bd2725d8e342bbf5514",
+    "word-capture.txt": "7082ec1ab97c344082a449bebf30de5797631064f9aeabee628bf4e17df6dff3"
+  }
+}

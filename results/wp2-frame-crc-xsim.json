@@ -1,0 +1,84 @@
+{
+  "source": "Vivado 2019.1 XSim on aligned FEC records, independent Python zlib and sequence oracle",
+  "input_bytes_per_beat": 64,
+  "input_beats_per_record": 56,
+  "corpus": {
+    "AWGN 19976568": {
+      "frames": 512,
+      "accepted": 512,
+      "rejected": 0,
+      "crc_misses": 0,
+      "wrong_bits": 0,
+      "delivered_wrong_bits": 0,
+      "corrupt_payload_frames": 0,
+      "crc_failures": 0,
+      "sequence_failures": 0,
+      "fec_rejected": 0
+    },
+    "AWGN 19992348": {
+      "frames": 512,
+      "accepted": 509,
+      "rejected": 3,
+      "crc_misses": 0,
+      "wrong_bits": 94,
+      "delivered_wrong_bits": 0,
+      "corrupt_payload_frames": 3,
+      "crc_failures": 3,
+      "sequence_failures": 0,
+      "fec_rejected": 3
+    },
+    "FIFO-to-product native XSim": {
+      "frames": 10,
+      "accepted": 8,
+      "rejected": 2,
+      "crc_misses": 0,
+      "wrong_bits": 16,
+      "delivered_wrong_bits": 0,
+      "corrupt_payload_frames": 2,
+      "crc_failures": 2,
+      "sequence_failures": 0,
+      "fec_rejected": 2
+    },
+    "directed controls": {
+      "frames": 5,
+      "accepted": 2,
+      "rejected": 3,
+      "crc_misses": 2,
+      "wrong_bits": 31,
+      "delivered_wrong_bits": 15,
+      "corrupt_payload_frames": 3,
+      "crc_failures": 1,
+      "sequence_failures": 1,
+      "fec_rejected": 1
+    }
+  },
+  "observed_native_counters": {
+    "frames": 1039,
+    "accepted": 1031,
+    "rejected": 8,
+    "crc_misses": 2,
+    "wrong_bits": 141,
+    "delivered_wrong_bits": 15,
+    "decision_stalls": 68,
+    "longest_input_run": 1736
+  },
+  "awgn_decoder_inputs_sha256": {
+    "tools/wp2_fec.cpp": "4301265401c222f6694c7bae20e01b10371bb73dfeea85fe181e49c8386fba33",
+    "neon100g/fec/bch.hpp": "08894c54fb1055384f450163c9c9f9627a63b3ccf39201c333a6b188d4fa0a60",
+    "neon100g/fec/product.hpp": "85a938eb2be7ffe2a5676097e84e98be5570fad713f26f30b5a2e653e0414d49",
+    "neon100g/fec/qc_ldpc.hpp": "7d1630b5c1c86359e1118d5f7703ee4a8a32f45af1bd62084f6c8be53482798a",
+    "neon100g/fec/syndrome_span.hpp": "5b12a76112d3ccf26b5a893575f6b7a3d56d6753ca845039a3382b26b53e7fb5"
+  },
+  "inputs_sha256": {
+    "rtl/fec_frame_check.sv": "d526dcf1c1b4e395d1857e3e8a5cc9b26fb6d974b235ef945750dcf32d745e40",
+    "rtl/fec_crc_masks.svh": "0b0ccf177cd209f64012169700d30f8962e571fa8748697b75e23b14bd97f5d6",
+    "sim/tb_fec_frame_check.sv": "46b8bcef3eb66463471a7e149149a0bbc794ef340a48972e664a301f87686259",
+    "tools/wp2_frame_crc.py": "06b56f6b1b1b06d9734267cdd80fd833f6947a66915c5d537512ad38585589a6"
+  },
+  "evidence_sha256": {
+    "frame-input.txt": "77467deb6725803375202e56f60999e3cd3b6c3ce7ba2df9c1e7dd4a5b2acaaa",
+    "compile.txt": "a1b8981c8c570a21dbcd313eae1758b130ae8b132cfcf8ee52ee882877f567ee",
+    "elab.txt": "5f9a20ec9c37a0115c94b33ef94e67b5b99e4875dd08ac257f6561ae285997fb",
+    "sim.txt": "6fd68f8fb3e4693228ac73acd103597c0cc5a0a3a34820b586e9e1816b1c4193"
+  }
+}

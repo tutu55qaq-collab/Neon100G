@@ -1,0 +1,22 @@
+{
+  "source": "Vivado 2019.1 XSim, independent weight 0/1/2 enumeration",
+  "base_syndromes": 131072,
+  "candidate_outputs": 262144,
+  "pipeline_cycles": 5,
+  "mismatches": 0,
+  "inputs_sha256": {
+    "rtl/bch256_locator.sv": "fa4802edfa3b058a4b0ebc37449e235dd9c3fa9db0ebc3698d149f2e7f469694",
+    "rtl/bch256_chase_pair.sv": "91adc79688cc3992282df36c9fa4a064b45f7291d80e38675ea6727d71e41910",
+    "rtl/bch256_log.mem": "2e1f6f73361fc6bd03a1ba421460157670874194ba5b6db1e08b057d087ae4ac",
+    "rtl/bch256_roots.mem": "cef3a9e2be41b4e4e3dc648664d39bccd19e79fa2e81a86181c5b661d76588b8",
+    "rtl/bch256_single.mem": "532737833d9914b096ae877ae1e44861d9c8cb3235128a62b1e66b5861fcc0b4",
+    "sim/tb_bch256_chase_pair.sv": "060fb00ecad267dadf6d0c1c24a620d247d3416c5799ac9b9b062dca8062c0f7"
+  },
+  "evidence_sha256": {
+    "compile.txt": "e81cc0a3ed541521150d4b2e58a09b19557ff142df4958878363e139158459d9",
+    "elab.txt": "0df257d7b289442790b31d98394a70dc9268e525886d2ba7f1fe24070f256267",
+    "sim.txt": "3b564a584582a744217b1906ae42452913c32e5a6fdb7276b10ef3b091240cfc",
+    "syndromes.mem": "9296bb7720af12256fe1f251cb57c83709b3f8148e0d7e354c8b26f6aadc4208",
+    "tags.mem": "df1701f1d20a30c5cb6ae44007ae34a27b54c77492d0767a4b38f00a92e2064a"
+  }
+}

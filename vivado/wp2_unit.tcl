@@ -1,8 +1,8 @@
 if {[version -short] ne "2019.1"} {error "Expected Vivado 2019.1"}
 set part xcvu13p-flga2577-2-i
 set top [lindex $argv 0]
-if {$top ni {neon_llr_rate_fifo neon_bch256_locator neon_bch256_chase_pair neon_chase_component neon_product_decoder neon_product_rx neon_soft_store}} {error "Unknown WP2 unit $top"}
-set_param general.maxThreads [expr {$top eq "neon_product_rx" ? 1 : 2}]
+if {$top ni {neon_llr_rate_fifo neon_bch256_locator neon_bch256_chase_pair neon_chase_component neon_product_decoder neon_product_rx neon_soft_store neon_syndrome_span neon_syndrome_span_pipe neon_fec_frame_check}} {error "Unknown WP2 unit $top"}
+set_param general.maxThreads [expr {$top in {neon_product_rx neon_syndrome_span_pipe neon_fec_frame_check} ? 1 : 2}]
 create_project -in_memory -part $part
 read_verilog -sv [glob rtl/*.sv]
 read_xdc vivado/group.xdc

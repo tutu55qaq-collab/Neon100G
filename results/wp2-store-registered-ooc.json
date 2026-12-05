@@ -1,0 +1,110 @@
+{
+  "source": "Vivado 2019.1 SLR3 OOC placement and routing",
+  "complete_row_components_per_tick": 9,
+  "additional_components_per_two_ticks": 8,
+  "packed_bits_per_direction_per_tick": 26624,
+  "local_word_contexts": [
+    2,
+    2
+  ],
+  "metrics": {
+    "wns_ns": 1.068,
+    "tns_ns": 0.0,
+    "setup_fail": 0,
+    "setup_endpoints": 125865,
+    "whs_ns": -0.08,
+    "ths_ns": -2723.215,
+    "hold_fail": 35329,
+    "hold_endpoints": 125865,
+    "wpws_ns": 0.9,
+    "tpws_ns": 0.0,
+    "pulse_fail": 0,
+    "pulse_endpoints": 63076,
+    "lut": 2857,
+    "ff": 62468,
+    "dsp": 0,
+    "bram36_equivalent": 224.0,
+    "uram": 160,
+    "routable_nets": 65411,
+    "routed_nets": 65411,
+    "route_errors": 0,
+    "physical_counts_slr0_to_slr3": {
+      "lut": [
+        0,
+        0,
+        0,
+        2857
+      ],
+      "ff": [
+        0,
+        0,
+        0,
+        62468
+      ],
+      "dsp": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "bram36_equivalent": [
+        0.0,
+        0.0,
+        0.0,
+        224.0
+      ],
+      "uram": [
+        0,
+        0,
+        0,
+        160
+      ]
+    },
+    "dsp_slr": "SLR3",
+    "drc_violations": 48,
+    "drc_by_rule": {
+      "RTSTAT-10": {
+        "severity": "Warning",
+        "count": 1
+      },
+      "CHECK-2": {
+        "severity": "Advisory",
+        "count": 47
+      }
+    }
+  },
+  "register_paths": {
+    "setup_slack_ns": "1.068",
+    "setup_from": "folded[46].bank/r_control_reg[9]/C",
+    "setup_to": "folded[46].bank/uram.mem_reg_uram_0/ADDR_A[4]",
+    "hold_slack_ns": "0.066",
+    "hold_from": "folded[13].bank/w_control_reg[4]/C",
+    "hold_to": "folded[13].bank/uram.mem_reg_uram_0/ADDR_B[5]",
+    "memory_to_ff_setup_ns": "1.340",
+    "memory_to_ff_setup_start": "full[149].bank/bram.mem_reg/CLKARDCLK",
+    "memory_to_ff_setup_end": "full[149].bank/fabric_output_reg[31]/D",
+    "memory_to_ff_hold_ns": "0.149",
+    "memory_to_ff_hold_start": "full[108].bank/bram.mem_reg/CLKARDCLK",
+    "memory_to_ff_hold_end": "full[108].bank/fabric_output_reg[30]/D",
+    "ff_to_memory_setup_ns": "1.068",
+    "ff_to_memory_setup_start": "folded[46].bank/r_control_reg[9]/C",
+    "ff_to_memory_setup_end": "folded[46].bank/uram.mem_reg_uram_0/ADDR_A[4]",
+    "ff_to_memory_hold_ns": "0.066",
+    "ff_to_memory_hold_start": "folded[13].bank/w_control_reg[4]/C",
+    "ff_to_memory_hold_end": "folded[13].bank/uram.mem_reg_uram_0/ADDR_B[5]"
+  },
+  "inputs_sha256": {
+    "rtl/soft_store.sv": "dd708d82d91964935af6aa7f451ffccc4447c5abd5a82b0c720fbcd3decc9857",
+    "vivado/wp2_unit.tcl": "7f04dde1b64baebd8b62b84b204eb3e9383c63286e96839abe7d2416442adf17",
+    "vivado/group.xdc": "df8cad0fb6e62fa196aa4d45305f7dd91bb1a168f73d0f5fe20f74e008a89d47"
+  },
+  "evidence_sha256": {
+    "native.txt": "e29b1bdcdf2576edfa96ef43d797510b83e005ac37ff13a40bcd85270c66f5bf",
+    "timing.rpt": "a959b0825dbe7e26781f07be51d00b2a99f4d7f021f9ab414414af6c40ae6378",
+    "utilization.rpt": "bd9549091fd0d9f71d4c3ee4760d377aea434abdb45656f69fd771108bb21d09",
+    "route.rpt": "64aba0677f7cbd7efc4059df847be97104f37e8f6f721911e5990bde9c2e38e1",
+    "drc.rpt": "2b2ee08e56a1cf11d150cfef1f0ad86e37616c2880f802e0c24df2a6ef9acd64",
+    "internal-paths.txt": "ff2b0427da4d2fafc5c91fb7d7023146ab7d88b9896f0ac4a71f6d8b341ddecc",
+    "unit.dcp": "2bf30ebd768ee30cd974b5a561ae06999d32e1c62d067ab1fc5b9352f9e4b68c"
+  }
+}

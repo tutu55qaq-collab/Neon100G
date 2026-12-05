@@ -54,7 +54,7 @@ def main(unit,mode,schedule):
     tb={"component":"tb_chase_component","word":"tb_product_decoder","rx":"tb_product_rx"}[unit]
     files=[*FILES,"rtl/bch256_math.svh","rtl/chase_component.sv"]
     if unit!="component":
-        files+=["rtl/rectangle_check.sv","rtl/product_decoder.sv"]
+        files+=["rtl/rectangle_check.sv","rtl/syndrome_span.sv","rtl/syndrome_span_pipe.sv","rtl/product_decoder.sv"]
     if unit=="rx":
         if schedule!="flat": raise ValueError("The integrated front buffer uses the selected 64-candidate schedule")
         files+=["rtl/llr_rate_fifo.sv","rtl/product_rx.sv"]

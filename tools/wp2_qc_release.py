@@ -174,6 +174,8 @@ def archive(names):
                 continue
             add(ROOT / "results" / (name+".json"), "results/" + name + ".json")
             folder = ROOT / "build" / name
+            if name=="wp2-qc-recycling-fabric":
+                add(folder/"layout.json",name+"/layout.json",receipt["layout_sha256"])
             # HDL and native text are portable. Full dcp and large binary
             # stimuli remain in their per-run directory, addressed by SHA-256.
             for filename, checksum in receipt.get("evidence_sha256", {}).items():
@@ -229,6 +231,23 @@ def main(pack):
                        "link-sixbit-"+compact_schedule+"-hier-ooc")
     prefetched=compact_schedule+"-prefetch-ahead"
     early=candidate("link-sixbit-forced-"+prefetched,"link-sixbit-"+prefetched,"link-sixbit-"+prefetched+"-hier-ooc")
+    witness_name="wp2-qc-ahead-memory-occupancy-ooc"
+    witness=load_result(witness_name)
+    if witness and witness.get("placement_failure"):
+        folder=ROOT/"build"/witness_name
+        for path in ("optimized-utilization.rpt","demand.rpt","native.txt"):
+            if digest(folder/path)!=witness["evidence_sha256"][path]:
+                raise ValueError("Changed physical memory capacity evidence: "+path)
+        same_sources={}
+        diff_files=("qc_link_layout.svh","qc_link_update.sv","qc_matrix_engine.sv","qc_full_receiver.sv",
+                    "qc_wide_post.sv","qc_channel_prefetch.sv","qc_prefetch_map.svh")
+        for gate in ("forced_six","adaptive_seven","slr3_ooc"):
+            record=load_result(early[gate]["evidence"])
+            if record:
+                same_sources[gate]=all(record["inputs_sha256"].get("rtl/"+p)==witness["inputs_sha256"]["rtl/"+p] for p in diff_files)
+        early["slr3_ooc"]["physical_memory_subset"]=dict(evidence=witness_name,
+            optimized=witness["linked_optimized"],native_placement_error=witness["placement_failure"],
+            verified_source_matches=same_sources,complete_receiver=False)
     output = dict(production_fec="QC-LDPC + 56 BCH(1023,1003) + 1 shortened BCH(824,804)",
                   column36=column,link29=forwarded,compact_link29_six_bit=compact,work_balanced_column36=balanced,
                   buffered_main_compact_link29=buffered,prefetched_main_compact_link29=early,actual_hardware_test=False,optical_test=False,
@@ -245,7 +264,7 @@ def main(pack):
         families = ("full-272*", "burst-records*", "burst-hard-cut*", "column36-posterior*", "link29-posterior*",
                     "batch*","1-check-sixbit-local-*","local-link-banks","grouped-link-banks","bank-groups","pair-buffer*","banked-input-shell*",
                     "dispatch-replay*","partition-narrow*","near-*","ordered-*","fixed-layer*","fixed-state*","fixed-compute*","segmented-ports*","phase-endpoints*","scatter*","scan-syndrome*","main256-hard*","channel-prefetch*",
-                    "recycling-ports*", "link-banks", "link-update*", "outer-zero-probe*", "quantization", "adaptive*", "outer-stop", "sixbit",
+                    "recycling-*", "ahead-memory-occupancy*", "link-banks", "link-update*", "outer-zero-probe*", "quantization", "adaptive*", "outer-stop", "sixbit",
                     "working-points-7pass*")
         names = [p.stem for suffix in families for p in file.parent.glob("wp2-qc-" + suffix + ".json")]
         print(archive(names + [name]))

@@ -2,7 +2,7 @@
 
 2026-12-06。生产码型锁定为提升因子 256 的 QC-LDPC，加 56 个 BCH(1023,1003) 和 1 个缩短至 (824,804) 的分量。TPC 已归档。每个超帧的 255 个内码字对应 512 个业务帧，每帧交付 3,524 字节。每个内码字有 29 × 256 = 7,424 个校验，每轮实际参加 830 × 256 = 212,480 条边更新。[冻结校验矩阵](../results/wp2-qc-base.txt) · [历史裁决](WP2-Top4与QC切换.md)
 
-**WP2 尚未放行。** 272 路首版在强制六轮和自适应七轮下分别交付完整超帧。两档都是 512 帧、1,804,288 字节，输入反压与业务错位均为零。第 32 至 480 帧实交分别为 101.527 和 99.873 Gb/s。264 路批次内码经过局部写回重排，优化后从 824,589 降至 440,863 LUT，与 265,000 LUT 的整核上限相差 175,863。另一套 272 路整核在主计算单元的首轮读口就遇到 SLR3 硬存储容量限制。WP3 至 WP5 等待同一实现满足业务吞吐与物理门限。[整核放行记录](../results/wp2-qc-full-release.json) · [264 路原生实现](../results/wp2-qc-batch264-strided-state38-ordered-gated-linked-ooc.json)
+**WP2 尚未放行。** 36 银行、按剩余工作量派发的 272 路完整接收机在 1.65% AWGN 自适应七轮下完成 255 枚码字，交付全部 512 帧、1,804,288 字节，零反压、零错位。第 32 至 480 帧实交 **107.471 Gb/s**，按整个输入期折合 **104.284 Gb/s**。29 银行提前预取方案的后验、校验消息和首轮缓存合计占用 **747 个 BRAM36 等效**，已经超过 SLR3 的物理容量。264 路批次内码经局部写回重排，从 824,589 降至 440,863 LUT，与 265,000 LUT 整核上限相差 175,863。WP3 至 WP5 等待同一实现满足业务吞吐与物理门限。[七轮整链 XSim](../results/wp2-qc-full-272-leading-strict-period25-oldest-adaptive-balance-255-xsim.json) · [实际存储放置](../results/wp2-qc-ahead-memory-occupancy-ooc.json) · [整核放行记录](../results/wp2-qc-full-release.json)
 
 ## 放行口径
 
@@ -206,6 +206,20 @@ CRC-32 对错误记录的漏检概率等于其错误多项式落入 CRC 核的�
 
 另外验证了后验原址复用。冻结校验图中，两条来自不同层的 18 位流共用一个 RAMB18E2 的两个端口，各占互不相交的地址区。每拍先读旧值再写新值。原生 XSim 连续 4,096 拍完成 8,192 次写入，比对 129,024 个到期读取的数据位，零差异。完整端口分配、地址发生器面积和 267 路计算组的物理资源另需核验。[完整调度及局部地址证明](../results/wp2-qc-recycling-ports.json) · [厂商 RAM 原语 XSim](../results/wp2-qc-recycling-ports-xsim.json)
 
+29 银行提前预取版采用了与完整接收机相同的 16 个主计算上下文、4 个辅助上下文、六位后验、40 位校验消息和压缩地址。将全部 89 个真实后验及消息阵列与同一版本的首轮缓存检查点链接，确认零黑盒并运行 `opt_design`。结果为 **36,360 LUT、264 URAM、701 RAMB36E2、92 RAMB18E2、0 DSP**。仅这部分已经用到 747 个 BRAM36 等效，比整核配额多 187 个。实际放置因 SLR3 只有 672 个整块位置报 `Place 30-640`。算术、附加输入及硬判缓存、BCH 和 CRC 均在该计数之外。[同版存储放置、检查点摘要与原生报错](../results/wp2-qc-ahead-memory-occupancy-ooc.json)
+
+### 267 路后验存储与真实码字的逐拍复核
+
+固定 89 个提升计算位置，每个位置并行处理三枚码字。29 层每层每拍有三个固定位置，另两个位置分担每层多出的四个提升校验。每 84 拍接受一组三枚码字的一次迭代，14 组复用。按线上载荷计算，连续六轮的理想计算上限为 105.292 Gb/s。每组需要传输 637,440 个独立六位后验。
+
+冻结图的 2,490 条常设 18 位流和 3,320 次额外位置传输已逐一排到物理端口。123 个 URAM 承载 460 条时间对齐的流，其余后验用 11 个 RAMB36E2 和 1,024 个 RAMB18E2。每个 BRAM 同时服务的两条流使用互不相交的地址区。每轮校验状态按 141 个 URAM 计入。加上已测前后段后，硬存储小计为 **280 URAM、559 BRAM36 等效**。URAM 两端所需固定延迟为 110,844 个数据寄存器。首次软值装载、最终硬判和判断早停所需的附加电路仍需纳入整核。[逐拍物理分配](../results/wp2-qc-recycling-fabric.json)
+
+用种子 28,570,723 的第一、第六、第二枚码字，按实际地址读写共享存储。空槽每拍覆盖旧数据。标量参考按自然变量地址、逐边排除本边计算最小值。软件逐拍模型运行 8,274 拍，核对 **4,462,080 次边更新、133,632 次非首轮校验状态读回和 174,336 个外码输入位**，全部一致。三枚码字各自的内外综合征给出 **5 / 7 / 6 轮**，与独立接收机一致。模型对三枚均计算满七轮，以便比较后续迭代。[逐拍码字结果与输入摘要](../results/wp2-qc-recycling-awgn.json)
+
+原生 RTL 样本包含浅 BRAM、深 BRAM 和 72 位 URAM 各一块。八条实际分配流的地址均由片内相位和轮次计数器产生。XSim 在 10,752 拍、558 拍暂停、两次复位中核对 1,210,716 位，零差异。该测试覆盖真实存储和地址逻辑，业务交付仍以完整接收机为准。[内部寻址 XSim](../results/wp2-qc-recycling-control-xsim.json)
+
+同一组存储及地址发生器已在 SLR3 布通，实占 **914 LUT、1,048 FF、1 URAM、1.5 BRAM36 等效、0 DSP**，1,577 条网络全部布通。内部建立 / 保持为 **+0.413 / +0.067 ns**。完整校验状态与整个后验阵列另行计费。[内部寻址 SLR3 布线](../results/wp2-qc-recycling-control-ooc.json)
+
 ## 复核入口
 
 在仓库根目录运行以下命令。`link-sixbit` 的仿真、强制六轮重放和实现可以使用同一快照内的 RTL 与 ROM。原生运行目录由命令在启动时打印。`--snapshot` 接受该目录的实际路径。所有试验的数值结果与输入 SHA-256 在 `results/`，原生报告、记分器输出和检查点在对应的 `build/` 子目录。
@@ -233,6 +247,9 @@ python tools/wp2_qc_channel_prefetch.py ooc
 python tools/wp2_qc_fixed_compute.py xsim
 python tools/wp2_qc_fixed_compute.py ooc
 python tools/wp2_qc_recycling_ports.py xsim
+python tools/wp2_qc_recycling_fabric.py
+python tools/wp2_qc_recycling_awgn.py
+python tools/wp2_qc_recycling_control.py xsim
 python tools/wp2_qc_lane.py xsim --six-bit --selected-carry
 python tools/wp2_qc_local_endpoints.py synth --sweeps 4
 python tools/wp2_qc_release.py --archive

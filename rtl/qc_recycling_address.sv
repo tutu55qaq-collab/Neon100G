@@ -1,0 +1,72 @@
+// One address every enabled clock. Each phase returns to the same physical
+// address exactly when the next check consumes its old posterior.
+module neon_qc_recycling_address #(
+    parameter W=10,K=1,SEL=1,ARRAY_ROM=0,
+    parameter [12*K-1:0] PERIODS=1,
+    parameter [84*SEL-1:0] WHICH=0,
+    parameter [84*(W+1)-1:0] LIMITS=0,
+    parameter [84*W-1:0] PLUS=0,WRAP=0
+)(
+    input wire clk,rst,advance,input wire [6:0] phase,output reg [W-1:0] address
+);
+    wire [K*W-1:0] epochs;
+    for(genvar k=0;k<K;k=k+1) begin: orbit_length
+        localparam integer N=PERIODS[12*k+:12];
+        reg [W-1:0] epoch;
+        always @(posedge clk) begin
+            if(rst) epoch<=0;
+            else if(advance && phase==83) epoch<=epoch==N-1?0:epoch+1'b1;
+        end
+        assign epochs[W*k+:W]=epoch;
+    end
+    wire [W-1:0] epoch_value,plus_value,wrap_value;
+    wire [W:0] limit_value;
+    if(ARRAY_ROM) begin : word_addressed
+        wire [SEL-1:0] orbit[0:83];
+        wire [W-1:0] plus_rom[0:83],wrap_rom[0:83],epoch_list[0:K-1];
+        wire [W:0] limit_rom[0:83];
+        for(genvar p=0;p<84;p=p+1) begin
+            assign orbit[p]=WHICH[SEL*p+:SEL];
+            assign plus_rom[p]=PLUS[W*p+:W],wrap_rom[p]=WRAP[W*p+:W];
+            assign limit_rom[p]=LIMITS[(W+1)*p+:W+1];
+        end
+        for(genvar i=0;i<K;i=i+1) assign epoch_list[i]=epochs[W*i+:W];
+        assign epoch_value=epoch_list[orbit[phase]],limit_value=limit_rom[phase];
+        assign plus_value=plus_rom[phase],wrap_value=wrap_rom[phase];
+    end else begin : packed_addressed
+        wire [SEL-1:0] pick=WHICH[SEL*phase+:SEL];
+        assign epoch_value=epochs[W*pick+:W],plus_value=PLUS[W*phase+:W];
+        assign wrap_value=WRAP[W*phase+:W],limit_value=LIMITS[(W+1)*phase+:W+1];
+    end
+    reg [W-1:0] counter0,counter1,positive,wrapped,offset;
+    reg [W:0] limit;
+    always @(posedge clk) if(advance) begin
+        counter0<=epoch_value;
+        positive<=plus_value;
+        wrapped<=wrap_value;
+        limit<=limit_value;
+        counter1<=counter0;
+        offset<=counter0<limit?positive:wrapped;
+        address<=counter1+offset;
+    end
+endmodule
+
+module neon_qc_recycling_deep(input wire clk,enable,input wire [10:0] a,b,
+    input wire [17:0] next_a,next_b,output wire [17:0] prior_a,prior_b);
+    wire [31:0] qa,qb;wire [3:0] pa,pb;
+    assign prior_a={pa[1:0],qa[15:0]},prior_b={pb[1:0],qb[15:0]};
+    RAMB36E2 #(.CLOCK_DOMAINS("COMMON"),.DOA_REG(0),.DOB_REG(0),
+        .READ_WIDTH_A(18),.WRITE_WIDTH_A(18),.READ_WIDTH_B(18),.WRITE_WIDTH_B(18),
+        .WRITE_MODE_A("READ_FIRST"),.WRITE_MODE_B("READ_FIRST")) ram(
+        .CLKARDCLK(clk),.CLKBWRCLK(clk),.ADDRARDADDR({a,4'd0}),.ADDRBWRADDR({b,4'd0}),
+        .DINADIN({16'd0,next_a[15:0]}),.DINPADINP({2'd0,next_a[17:16]}),
+        .DINBDIN({16'd0,next_b[15:0]}),.DINPBDINP({2'd0,next_b[17:16]}),
+        .DOUTADOUT(qa),.DOUTPADOUTP(pa),.DOUTBDOUT(qb),.DOUTPBDOUTP(pb),
+        .ENARDEN(enable),.ENBWREN(enable),.WEA(4'b0011),.WEBWE(8'h03),.SLEEP(1'b0),
+        .ADDRENA(1'b1),.ADDRENB(1'b1),.REGCEAREGCE(1'b1),.REGCEB(1'b1),
+        .RSTRAMARSTRAM(1'b0),.RSTRAMB(1'b0),.RSTREGARSTREG(1'b0),.RSTREGB(1'b0),
+        .CASDIMUXA(1'b0),.CASDIMUXB(1'b0),.CASDOMUXA(1'b0),.CASDOMUXB(1'b0),
+        .CASDOMUXEN_A(1'b0),.CASDOMUXEN_B(1'b0),.CASOREGIMUXA(1'b0),.CASOREGIMUXB(1'b0),
+        .CASOREGIMUXEN_A(1'b0),.CASOREGIMUXEN_B(1'b0),.CASDINA(32'd0),.CASDINB(32'd0),.CASDINPA(4'd0),.CASDINPB(4'd0),
+        .INJECTDBITERR(1'b0),.INJECTSBITERR(1'b0),.CASINDBITERR(1'b0),.CASINSBITERR(1'b0));
+endmodule

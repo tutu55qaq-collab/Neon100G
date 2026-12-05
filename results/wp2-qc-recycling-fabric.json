@@ -1,0 +1,36 @@
+{
+  "source": "Constructive per-clock allocation, frozen QC graph; no synthesized controller area or application throughput in this result",
+  "graph_sha256": "727cc50cef95733e434111894f64acb3ea6708b21bb4e900da9a9a72de627a82",
+  "layout_sha256": "5b32fc0a6c2f3d690ba3798ef7b1ca684f635b06ca70408d17f5bebdf4f167a6",
+  "source_sha256": {
+    "tools/wp2_qc_recycling_fabric.py": "03aaca08514d40d1338c195da2cc94ffbfb38783ca1c4c364f81542180227b15",
+    "tools/wp2_qc_recycling_ports.py": "066c9898459d0ca17d174c8e50875a8ecdca1cef4c5f7375b6f4c15af50ec55b",
+    "tools/wp2_qc_segmented_ports.py": "ffb755a8d12f20a51a64598056a0c166d9d441e6acb52e468353c62c7c22b66f",
+    "tools/wp2_qc_link_banks.py": "808f4e09176b86d31bc61294c3daa44cc5b87f1fc925545a4b5cce1d8dea1919"
+  },
+  "clocks_per_three_words_per_iteration": 84,
+  "word_batch_slots": 14,
+  "physical_checks": 267,
+  "actual_scalar_edge_updates_per_batch": 637440,
+  "fixed_18bit_streams": 2490,
+  "fourth_lift_transfers": 3320,
+  "fourth_lift_18bit_ports": 40,
+  "shared_72bit_uram": 123,
+  "distinct_18bit_fields_in_uram": 460,
+  "uram_boundary_retime_ff": 110844,
+  "max_fixed_boundary_delay_clocks": 32,
+  "bram_primitives": {
+    "RAMB36E2": 11,
+    "RAMB18E2": 1024
+  },
+  "posterior_bram36_equivalent": 523.0,
+  "local_check_state_uram": 141,
+  "known_front_uram": 16,
+  "known_front_and_backend_bram36": 36,
+  "subtotal_uram": 280,
+  "subtotal_bram36": 559.0,
+  "limit_uram": 280,
+  "limit_bram36": 560,
+  "subtotal_inside_storage_quota": true,
+  "excludes": "input admission and first-use storage, final hard decisions and early stop, pin selection, address generation, full timing, bounded queue and application delivery"
+}

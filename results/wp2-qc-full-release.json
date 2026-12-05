@@ -202,8 +202,25 @@
     },
     "adaptive_seven": {
       "evidence": "wp2-qc-full-272-leading-strict-period25-oldest-adaptive-balance-255-xsim",
-      "complete": false,
-      "pass": false
+      "complete": true,
+      "words": 255,
+      "frames": 512,
+      "bytes": 1804288,
+      "stalls": 0,
+      "sixth_word_iterations": 7,
+      "steady_gbps": 107.47120490129339,
+      "witness_gbps": 154.56140350877192,
+      "first_to_last_gbps": 109.4556284950158,
+      "ingress_schedule_clocks": 43254,
+      "ingress_handshake_clocks": 43254,
+      "application_bits_per_ingress_duration_gbps": 104.28445924076387,
+      "clocks_after_last_input": 1579,
+      "cold_gbps": 100.6116030602458,
+      "max_word_interval_clocks": 710,
+      "max_interval_ending_word": 173,
+      "intervals_over_200_clocks": 50,
+      "intervals_over_200_ending_on_main": 50,
+      "pass": true
     },
     "slr3_ooc": {
       "evidence": "wp2-qc-full-272-strict-period25-oldest-adaptive-balance-hier-ooc",
@@ -282,7 +299,21 @@
       "complete": false,
       "attempt_receipt_available": false,
       "routed": false,
-      "pass": false
+      "pass": false,
+      "physical_memory_subset": {
+        "evidence": "wp2-qc-ahead-memory-occupancy-ooc",
+        "optimized": {
+          "lut": 36360.0,
+          "lutram": 0.0,
+          "ff": 40120.0,
+          "uram": 264.0,
+          "bram36": 747.0,
+          "dsp": 0.0
+        },
+        "native_placement_error": "ERROR: [Place 30-640] Place Check : This design requires more RAMB36/FIFO cells than are available in Pblock 'memory_slr3'. This design requires 701 of such cell types but only 672 compatible sites are available in Pblock 'memory_slr3'. Please consider increasing the span of Pblock 'memory_slr3' or removing cells from it.",
+        "verified_source_matches": {},
+        "complete_receiver": false
+      }
     },
     "same_xsim_rtl": false,
     "same_xsim_and_implementation_rtl": false,
@@ -317,7 +348,19 @@
     {
       "real": "wp2-qc-full-272-leading-strict-period25-oldest-adaptive-balance-255-xsim",
       "replay": "wp2-qc-dispatch-replay-strict-period25-oldest-adaptive-balance-255-xsim",
-      "complete": false
+      "complete": true,
+      "words": 255,
+      "frames": 512,
+      "matching_files": {
+        "ingress.txt": true,
+        "outer.txt": true,
+        "app.bin": true,
+        "passes.txt": true,
+        "word-times.txt": true,
+        "frame-times.txt": true
+      },
+      "matching_counters": true,
+      "exact": true
     },
     {
       "real": "wp2-qc-full-272-leading-link-sixbit-forced-period25-oldest-adaptive-balance-scatter-scan-mainhold-queue-255-xsim",

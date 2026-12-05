@@ -1,0 +1,43 @@
+{
+  "source": "Vivado 2019.1 physical capacity check of main/helper posterior and check memories together with all 16 main first-use contexts",
+  "complete_receiver": false,
+  "all_cut_black_boxes_resolved": true,
+  "main_contexts": 16,
+  "helper_contexts": 4,
+  "physical_region": "SLR3",
+  "linked_optimized": {
+    "lut": 36360.0,
+    "lutram": 0.0,
+    "ff": 40120.0,
+    "uram": 264.0,
+    "bram36": 747.0,
+    "dsp": 0.0
+  },
+  "placement_failure": "ERROR: [Place 30-640] Place Check : This design requires more RAMB36/FIFO cells than are available in Pblock 'memory_slr3'. This design requires 701 of such cell types but only 672 compatible sites are available in Pblock 'memory_slr3'. Please consider increasing the span of Pblock 'memory_slr3' or removing cells from it.",
+  "placed": false,
+  "channel_dcp_sha256": "035f34d837bf9d618f203ede43809d44112953837b7183728f217e97bec78aca",
+  "posterior_dcp_sha256": "a19473431d7fee2badf8db2a4abf426adfdd708640b3b0d72b003adc968611b4",
+  "excludes": "arithmetic, additional input and hard-decision storage, BCH/CRC and business output",
+  "inputs_sha256": {
+    "vivado/internal-clock.xdc": "38b522959d798ae06d2ddf00ac8347206895bc8a32b5e643c7d54771b106cf13",
+    "vivado/qc_memory_occupancy.tcl": "15d99104a8bdde7a8ed8752389d4e9914bb43d1a7c135f040c592d45c20758d0",
+    "tools/wp2_qc_memory_occupancy.py": "ac6584b566362196fe9aa5b550dc934de969979f60ee822e10d3efd3c1d01de6",
+    "results/wp2-qc-link29-posterior-compact-sixbit-messages-plus16-synth.json": "fc14b4977a7f5c06fcd5d976fabc486ae7ef9984413cbca0ce8849679ad9fe08",
+    "results/wp2-qc-link-banks.json": "d90cd3c7eb710f55b5eb39c6a1560ba9f9b45f06b3c1e0866b696c67725cbef4",
+    "rtl/qc_link_layout.svh": "9bd4041f03a00d24a4db1d43a94d2f98733df9155a3c33d458ade6c65f34fa09",
+    "rtl/qc_link_update.sv": "c3e490adf1e5c2bc7e5bf48b629b344ff9d0ecc5a04028b6cf9b7471182fc7d4",
+    "rtl/qc_matrix_engine.sv": "668561ddf98e2db5c08097c7c07dbb424c46536d6fd5a20e155579d20146a39c",
+    "rtl/qc_full_receiver.sv": "e6cf95f18fe07fcf70626569868981b0ffaf8d897d0c85f878e3d5f7cf7d8052",
+    "rtl/qc_wide_post.sv": "9957edea024452948e2efd86bdd5ec7b9a0e28383c57fd297410a93e4a84e971",
+    "rtl/qc_channel_prefetch.sv": "4a76e8cda71d799101c0cef81e5e24c1968e6cb28a9de720ea5218c110e1b24b",
+    "rtl/qc_prefetch_map.svh": "f48d5ddf2e05fed27233cb77792b060d6eca14278326717a5cd7e4c6a2196321",
+    "rtl/occupancy.sv": "9249be1dbb0250fc31efcfef35d2074c4d3c5ed35cc7ac903c67bffc1b08ccb6"
+  },
+  "evidence_sha256": {
+    "native.txt": "c04a72a34493bc01228b2786265cffc5187f7689d4cf93bcc4d1b53bd8f53a47",
+    "memory.dcp": "00d65341cf06550a090521305223b85ddd1c0a4cb3a6437c10c5d40bd549fcc6",
+    "optimized-utilization.rpt": "780f5b4abc4d61ac6b69a7bf09cae7a2e46c8f6bc7a67f914e50aba459dc42d4",
+    "hierarchy.rpt": "0e8f550b1c68ccd030464b6e25e4453ebac788fc5dc14d810cabc9f5f13f5cd4",
+    "demand.rpt": "a142d202aac3d045582c2a03c5abc13fa366d58d5f91c171dfeb128caee70e1e"
+  }
+}

@@ -111,10 +111,10 @@ def ultra_selection(packets,limit=264):
     return {i for (w,r),items in pairs.items() for i in items[:len(items)-residual[w][PERIOD+r]]}
 
 
-def banks(edges):
+def banks(edges,size=PERIOD):
     # A bank may write and read one packet in each clock phase. A perfect
     # matching on write/read phases is one real single-read/write RAM.
-    items=defaultdict(list);size=PERIOD
+    items=defaultdict(list)
     for w,r,token in edges: items[w,r].append(token)
     count=[[len(items[w,r]) for r in range(size)] for w in range(size)]
     wd=[sum(row) for row in count];rd=[sum(row[r] for row in count) for r in range(size)]

@@ -1,0 +1,181 @@
+"""Build a hardware feedback loop from every physical posterior bank through all 267 checks."""
+from argparse import ArgumentParser
+from array import array
+from collections import Counter, defaultdict
+import json
+import shutil
+import struct
+import subprocess
+
+from common import DEFAULT_BIN,ROOT,digest,stage,run_tool
+from wp2_compare import build
+from wp2_hardware import publish
+from wp2_qc_recycling_awgn import write_geometry
+from wp2_qc_recycling_control import address_instance,literal
+from wp2_qc_recycling_fabric import PLAN,PERIOD,graph_paths,exceptional_ports,main as allocate
+from wp2_qc_link_banks import allocation
+
+
+RTL=['rtl/qc_recycling_ram.sv','rtl/qc_recycling_address.sv','rtl/qc_recycling_checks.sv',
+     'rtl/qc_min_sum_lane.sv','rtl/qc_state38.sv']
+TOP='rtl/qc_recycling_inner.sv'
+
+
+def mux(options,phase):
+    counts=Counter(x for x in options if x is not None)
+    if not counts: return "18'd0"
+    most=counts.most_common(1)[0][0]
+    choices=[most if value is None else value for value in options]
+    def select(items):
+        if len(items)==1: return items[0]
+        mid=len(items)//2
+        left=set(items[:mid]);mask=literal([v in left for v in choices],1)
+        return f'(at_phase({mask},{phase})?{select(items[:mid])}:{select(items[mid:])})'
+    return select(list(counts))
+
+
+def generate(work,layout):
+    fields,spill=graph_paths()
+    extra,_=exceptional_ports(spill)
+    profiles=[f['lag'] for f in fields]+extra
+    with (work/'geometry.bin').open('rb') as f:
+        _,count=struct.unpack('<ii',f.read(8))
+        f.seek(4*count*(1+3*PERIOD),1)
+        clocks=array('i');clocks.fromfile(f,7424*2)
+        pins=array('i');pins.fromfile(f,7424*29*7)
+    produced=defaultdict(lambda:[None]*PERIOD)
+    consumed=defaultdict(lambda:[None]*PERIOD)
+    wrap=defaultdict(lambda:[False]*PERIOD)
+    degrees=[[0]*PERIOD for _ in range(89)]
+    rows,_=allocation()
+    column_degree=Counter(col for row in rows for col,_ in row)
+    delays=set()
+    def value(kind,source,depth):
+        if depth: delays.add((kind,source,depth));return f'{kind}_{source}_{depth}'
+        return f'updated[{18*source}+:18]' if kind=='wr' else f'previous[{source}]'
+    for c in range(7424):
+        t,unit=clocks[2*c:2*c+2];phase=t%PERIOD
+        degree=len(rows[c//256])
+        if degrees[unit][phase]: raise ValueError('Two checks on one physical unit')
+        degrees[unit][phase]=degree
+        for e in range(degree):
+            k=7*(29*c+e)
+            _,read_port,early,write_port,late,first,_=pins[k:k+7]
+            pin=29*unit+e
+            wp=(t+8+late)%PERIOD
+            if produced[write_port][wp] is not None: raise ValueError('Duplicate physical write')
+            produced[write_port][wp]=value('wr',pin,late)
+            consumed[pin][phase]=value('rd',read_port,early)
+            wrap[pin][phase]=bool(first)
+    lines=["""// Generated from the complete cyclic QC graph and physically allocated port pairs.
+module neon_qc_recycling_inner(input wire clk,rst,input wire [88:0] issue,first,
+    input wire [46457:0] channel,output wire ready,output wire [88:0] retire,output wire [46457:0] updated);
+    function automatic at_phase(input [83:0] mask,input [6:0] ph); at_phase=mask[ph];endfunction
+    reg [6:0] phase,ph0,ph1,write_phase,read_phase;reg [2:0] warm;
+    reg [10:0] cursor,future_cursor;reg [88:0] valid_q,first_q;reg [46457:0] channel_q;
+    wire advance=1'b1;wire run=ready && !rst;assign ready=warm[2];
+    always @(posedge clk) begin
+        if(rst) begin phase<=0;ph0<=0;ph1<=0;write_phase<=0;read_phase<=0;warm<=0;cursor<=0;future_cursor<=0;valid_q<=0;first_q<=0;end
+        else begin
+            phase<=phase==83?0:phase+1'b1;future_cursor<=future_cursor+1'b1;
+            ph0<=phase;ph1<=ph0;write_phase<=ph1;read_phase<=write_phase;warm<={warm[1:0],1'b1};
+            if(run) cursor<=cursor+1'b1;
+            valid_q<=run?issue:0;first_q<=first;channel_q<=channel;
+        end
+    end
+    wire [17:0] previous[0:2529],incoming[0:2529];
+    wire [10145:0] old_states,next_states;
+    neon_qc_recycling_check_state state_return(clk,run,cursor,next_states,old_states);
+"""]
+    # Reuse one shift chain for all requests at successive depths of a source pin.
+    max_delay=defaultdict(int)
+    for kind,source,depth in delays: max_delay[kind,source]=max(max_delay[kind,source],depth)
+    for (kind,source),depth in sorted(max_delay.items()):
+        before=value(kind,source,0)
+        for d in range(1,depth+1):
+            label=f'{kind}_{source}_{d}'
+            lines.append(f'    (* shreg_extract="no" *) reg [17:0] {label};always @(posedge clk) {label}<={before};')
+            before=label
+    for i in range(len(profiles)):
+        lines.append(f'    assign incoming[{i}]={mux(produced[i],"write_phase")};')
+    for j,b in enumerate(layout['blocks']):
+        width=10 if b['primitive']=='RAMB18E2' else 11
+        if len(b['ports'])!=2: raise ValueError('Unassigned physical block port')
+        ids=[]
+        for i,base,_ in b['ports']:
+            lines.append(address_instance(i,width,base,profiles[i],True));ids.append(i)
+        a,bp=ids;module='neon_qc_recycling_ram' if width==10 else 'neon_qc_recycling_deep'
+        lines.append(f'    {module} bram{j}(clk,run,a{a},a{bp},incoming[{a}],incoming[{bp}],previous[{a}],previous[{bp}]);')
+    for j,u in enumerate(layout['ultra']):
+        read_high=[0]*PERIOD;lo=u['low'];mask=int(u['high_phases'],16)
+        for p in range(PERIOD): read_high[(p+lo)%PERIOD]=(mask>>p)&1
+        ids=[i for i,_,_ in u['fields']]
+        pack=','.join(reversed([f'incoming[{i}]' for i in ids]+["18'd0"]*(4-len(ids))))
+        lines.append(f"    wire [71:0] u{j}; neon_qc_recycling_ultra #(.LOW({lo}),.LONG_READ({literal(read_high,1)})) u_bank{j}(clk,run,phase,future_cursor,{{{pack}}},u{j});")
+        for k,i in enumerate(ids): lines.append(f'    assign previous[{i}]=u{j}[{18*k}+:18];')
+    for u in range(89):
+        lines.append(f'    wire [521:0] operands{u};')
+        for e in range(29):
+            pin=29*u+e
+            select=mux(consumed[pin],'read_phase')
+            if any(wrap[pin]):
+                enable=f'first_q[{u}]'
+                if not all(flag or not deg or e>=deg for flag,deg in zip(wrap[pin],degrees[u])):
+                    enable+=f' && at_phase({literal(wrap[pin],1)},read_phase)'
+                select=f'({enable})?channel_q[{18*pin}+:18]:{select}'
+            lines.append(f'    assign operands{u}[{18*e}+:18]={select};')
+        active={n for n in degrees[u] if n}
+        degree=("1'b1" if active=={29} else "1'b0") if len(active)==1 else f'at_phase({literal([n==29 for n in degrees[u]],1)},read_phase)'
+        cap=sum((column_degree[col]>3)<<e for e,(col,_) in enumerate(rows[u//3])) if u<87 else 2**29-1
+        lines.append(f"    neon_qc_recycling_triplet #(.CAP_EDGES(29'h{cap:x})) unit{u}(clk,rst,valid_q[{u}],first_q[{u}],{degree},operands{u},old_states[{114*u}+:114],retire[{u}],updated[{522*u}+:522],next_states[{114*u}+:114]);")
+    (work/TOP).write_bytes(('\n'.join(lines)+'\nendmodule\n').encode())
+
+
+def vectors(work):
+    driver='tools/wp2_qc_recycling_awgn.cpp'
+    _,compiler,env,exe=build([driver],driver=driver)
+    shutil.copyfile(work/'geometry.bin',compiler/'geometry.bin')
+    fixture=json.loads((ROOT/'results/wp2-qc-fixed-compute-xsim.json').read_bytes())['receiver_fixture_sha256']
+    source=ROOT/'build/wp2-qc-strict7-sixbit-vectors'
+    for name,sha in fixture.items():
+        if digest(source/name)!=sha: raise ValueError('Invalid frozen receive fixture')
+        shutil.copyfile(source/name,compiler/name)
+    subprocess.run([str(exe),'--rtl-trace'],cwd=compiler,env=env,check=True)
+    with (compiler/'rtl-events.bin').open('rb') as f,(work/'events.hex').open('w',encoding='ascii',newline='\n') as target:
+        for _ in range(7*7424):
+            t,u,n,first,*items=struct.unpack('<62i',f.read(248))
+            def bus(data): return sum(v<<(18*k) for k,v in enumerate(data))
+            target.write(f'{t} {u} {n} {first} {bus(items[:29]):x} {bus(items[29:]):x}\n')
+        if f.read(1): raise ValueError('Unexpected trailing checks')
+    return fixture
+
+
+def main(mode):
+    allocate()
+    name='wp2-qc-recycling-inner-'+mode
+    tb='sim/tb_qc_recycling_inner.sv'
+    files=RTL+[tb,PLAN,'tools/wp2_qc_recycling_inner.py','tools/wp2_qc_recycling_awgn.cpp','tools/wp2_qc_recycling_awgn.py',
+        'tools/wp2_qc_recycling_fabric.py','tools/wp2_qc_recycling_control.py','results/wp2-qc-base.txt']
+    work=stage(name,files)
+    layout_file=ROOT/'build/wp2-qc-recycling-fabric/layout.json'
+    if digest(layout_file)!=json.loads((ROOT/PLAN).read_bytes())['layout_sha256']: raise ValueError('Stale physical allocation')
+    layout=json.loads(layout_file.read_bytes());write_geometry(work,layout);generate(work,layout)
+    glbl=DEFAULT_BIN.parent/'data/verilog/src/glbl.v'
+    run_tool(DEFAULT_BIN,'xvlog',['--sv',*RTL,TOP,tb,str(glbl)],work,'compile.txt')
+    if mode=='compile': return
+    fixture=vectors(work)
+    run_tool(DEFAULT_BIN,'xelab',['--mt','2','-L','unisims_ver','--timescale','1ns/1ps','tb_qc_recycling_inner','glbl','-s','feedback'],work,'elab.txt')
+    run_tool(DEFAULT_BIN,'xsim',['feedback','-R'],work,'sim.txt')
+    if 'NEON_CYCLIC_INNER_PASS checks=155904 edges=4462080' not in (work/'sim.txt').read_text(errors='replace'):
+        raise ValueError((work/'sim.txt').read_text(errors='replace')[-1400:])
+    publish(name,work,files+[TOP],['compile.txt','elab.txt','sim.txt','events.hex','geometry.bin'],
+        dict(source='Native XSim, 267 check lanes with all posterior and check-state banks connected on the frozen graph',
+             seed=28570723,observed_words=[0,5,1],iterations_exercised_per_word=7,scalar_checks=155904,
+             checked_posterior_updates=4462080,posterior_uram=123,check_state_uram=141,posterior_ramb18=1024,posterior_ramb36=11,
+             mismatches=0,external_operands='received channel samples on first use only',received_fixture_sha256=fixture,
+             excludes='admission/initial LLR memory, stop scheduler, hard-decision egress, BCH, CRC and application rate'))
+
+
+if __name__=='__main__':
+    parser=ArgumentParser(description=__doc__);parser.add_argument('mode',choices=('compile','xsim'))
+    main(parser.parse_args().mode)

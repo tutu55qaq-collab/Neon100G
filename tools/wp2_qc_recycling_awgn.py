@@ -1,0 +1,118 @@
+"""Run received AWGN words through the 267-check cyclic physical memory schedule."""
+from array import array
+from collections import defaultdict
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+
+from common import ROOT, digest, write_plan
+from wp2_compare import build
+from wp2_qc_full import get_vectors
+from wp2_qc_link_banks import allocation
+from wp2_qc_recycling_fabric import START, ROTATION, PERIOD, PLAN, exceptional_ports, graph_paths, main as allocate
+from wp2_qc_recycling_ports import fixed_write, recycle
+
+
+def location(row,z):
+    v=(35*z-ROTATION[row])%256
+    return START[row]+21*(v//64)+min(20,v%64//3), (3 if v%64==63 else v%64%3)
+
+
+def write_geometry(work,layout):
+    fields,spill=graph_paths()
+    extra,spill_assignment=exceptional_ports(spill)
+    field_id={tuple(f['id']):i for i,f in enumerate(fields)}
+    profiles=[f['lag'] for f in fields]+extra
+    retime={i:(late,early) for u in layout['ultra'] for i,late,early in u['fields']}
+    rows,edges=allocation()
+    # Each logical pin gets its natural variable, physical read port and
+    # read advance, physical write port and write delay, first/last-use bits.
+    pins=array('i',[-1])*(7424*29*7)
+    helper=defaultdict(int)
+    clocks=array('i')
+    for r in range(29):
+        residue=(START[r]+20)%21
+        shared=87+helper[residue];helper[residue]+=1
+        for z in range(256):
+            t,role=location(r,z)
+            clocks.extend((t,3*r+role if role<3 else shared))
+    index=0
+    for edge in edges:
+        p,r,delta=edge['producer'],edge['consumer'],edge['shift']
+        roles=[[] for _ in range(4)]
+        for z in range(256):
+            prev=(z+delta)%256
+            w,src_role=location(p,prev);t,role=location(r,z)
+            roles[role].append((w+8,t+(1176 if r<=p else 0),src_role,z))
+        for role,pairs in enumerate(roles):
+            if role<3:
+                i=field_id[edge['column'],r,role]
+                wl,re=retime.get(i,(0,0))
+                physical=[(i,wait+wl,re) for wait in fixed_write(pairs)]
+            else:
+                physical=[]
+                for w,t,_,_ in pairs:
+                    wp,rp,bank=spill_assignment[index];index+=1
+                    physical.append((len(fields)+bank,(wp-w)%PERIOD,(t-rp)%PERIOD))
+            for (_,_,_,z),(port,late,early) in zip(pairs,physical):
+                source=(p*256+(z+delta)%256)*29+edge['write_edge']
+                dest=(r*256+z)*29+edge['read_edge']
+                var=256*edge['column']+(z+rows[r][edge['read_edge']][1])%256
+                if pins[7*dest+1]!=-1 or pins[7*source+3]!=-1: raise ValueError('Duplicate scheduled pin')
+                pins[7*dest]=var; pins[7*dest+1]=port; pins[7*dest+2]=early; pins[7*dest+5]=int(r<=p)
+                pins[7*source+3]=port; pins[7*source+4]=late; pins[7*source+6]=int(r<=p)
+    if index!=len(spill) or sum(p>=0 for p in pins[1::7])!=212480: raise ValueError('Missing checks in clocked topology')
+    # All address ranges of each BRAM refer to one underlying physical store.
+    # Four UltraRAM fields access separate bit slices at the same address.
+    port_rows=[None]*len(profiles);cells=0
+    for bank in layout['blocks']:
+        for i,base,depth in bank['ports']:
+            actual,rowspec=recycle(profiles[i])
+            if actual!=depth: raise ValueError('Incorrect physical depth')
+            port_rows[i]=[0]+[v for b,e,n in rowspec for v in (cells+base+b,e,n)]
+        cells+=2048 if bank['primitive']=='RAMB36E2' else 1024
+    for u in layout['ultra']:
+        mask=int(u['high_phases'],16)
+        read_lag=[None]*PERIOD
+        for p in range(PERIOD):
+            age=u['low']+PERIOD*((mask>>p)&1)
+            read_lag[(p+age)%PERIOD]=age
+        for j,(i,_,_) in enumerate(u['fields']):
+            port_rows[i]=[1]+[v for age in read_lag for v in (cells+j,age,0)]
+        cells+=2048*4
+    with (work/'geometry.bin').open('wb') as f:
+        array('i',[cells,len(port_rows)]).tofile(f)
+        for spec in port_rows: array('i',spec).tofile(f)
+        clocks.tofile(f);pins.tofile(f)
+
+
+def main():
+    if sys.byteorder!='little' or array('i').itemsize!=4: raise ValueError('Requires little-endian 32-bit integer fixture')
+    allocate()
+    name='wp2-qc-recycling-awgn'
+    driver='tools/wp2_qc_recycling_awgn.cpp'
+    sources,work,env,exe=build([driver],driver=driver)
+    layout_file=ROOT/'build/wp2-qc-recycling-fabric/layout.json'
+    if digest(layout_file)!=json.loads((ROOT/PLAN).read_bytes())['layout_sha256']: raise ValueError('Stale allocation')
+    write_geometry(work,json.loads(layout_file.read_bytes()))
+    baseline=json.loads((ROOT/'results/wp2-qc-fixed-compute-xsim.json').read_bytes())['receiver_fixture_sha256']
+    folder=ROOT/'build/wp2-qc-strict7-sixbit-vectors'
+    if not all((folder/k).is_file() and digest(folder/k)==h for k,h in baseline.items()): folder=get_vectors(True,True,True)
+    for k,h in baseline.items():
+        if digest(folder/k)!=h: raise ValueError('Received samples differ from the frozen trace')
+        shutil.copyfile(folder/k,work/k)
+    subprocess.run([str(exe)],cwd=work,env=env,check=True)
+    result=json.loads((work/'observed.json').read_bytes())
+    result.update(source='Cycle-scheduled software model of the 267-check posterior RAM fabric and local check-state return, AWGN seed 28570723',
+                  fixture_sha256=baseline,layout_sha256=digest(layout_file),geometry_sha256=digest(work/'geometry.bin'),
+                  inputs_sha256={p:digest(ROOT/p) for p in sources+[PLAN,'tools/wp2_qc_recycling_awgn.py','tools/wp2_qc_recycling_fabric.py']},
+                  excludes='hardware input loader, synthesized stop/output logic and full RTL application throughput')
+    dest=ROOT/'build'/name;dest.mkdir(exist_ok=True,parents=True)
+    for f in ('observed.json','geometry.bin'): shutil.copyfile(work/f,dest/f)
+    write_plan(ROOT/'results'/(name+'.json'),result)
+    print(json.dumps(result,indent=2))
+
+
+if __name__=='__main__': main()

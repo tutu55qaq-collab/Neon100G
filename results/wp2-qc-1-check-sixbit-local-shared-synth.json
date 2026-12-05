@@ -1,0 +1,23 @@
+{
+  "source": "Vivado 2019.1 OOC synthesis of independent check columns with independent data",
+  "lanes": 1,
+  "lut": 1014,
+  "ff": 1397,
+  "dsp": 0,
+  "posterior_magnitude_limit": 31,
+  "high_degree_operand_banks": 12,
+  "shared_signed_messages": true,
+  "inputs_sha256": {
+    "rtl/qc_min_sum_lane.sv": "95ab64355693bf63aec444b162a0d5234439396fc555528349dcf4689c7744b8",
+    "rtl/qc_check_array.sv": "06419cb1d903e3a180b49a1b184c4addd41a81803f0d28a5efc37eba224b9f3e",
+    "vivado/group.xdc": "df8cad0fb6e62fa196aa4d45305f7dd91bb1a168f73d0f5fe20f74e008a89d47",
+    "vivado/qc_check.tcl": "e005ed147e6dde16542d2e9cf07b4a7b778f01c94b598dba1f5efc5c6994382c",
+    "tools/wp2_qc_lane.py": "ee7143a54b4302e0497c0dc829a747ff17d3f82d4aa526b6ac5605bc177de6bd"
+  },
+  "evidence_sha256": {
+    "native.txt": "0542c48d5ea1a2ea89ac41925bd971e7a9b3fe1cc4bd2ea8389a90b442d17ccc",
+    "utilization.rpt": "275580eaafd5334839d22074542a6425fc41358a16968c32581d9ca01fb23a77",
+    "hierarchy.rpt": "72505806c94b2c2d6b2c76eccfa5c62126730ce8b6cdcd0002b1b2db78569915",
+    "unit.dcp": "eb1ce47bbfd6adb1028090a540011475d7ace3a653ecc222b7d39fe3cb43be4a"
+  }
+}

@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import re
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
@@ -46,17 +47,42 @@ def simulation(name, adaptive):
     def rate(first, last):
         return (frames[last-1][2] - frames[first-1][2]) * 2.5 / (frames[last-1][1] - frames[first-1][1])
     steady, witness, whole = rate(32, 480), rate(2, 18), rate(1, 512)
+    gaps=[(w[1]-previous[1],w[0],w[3]) for previous,w in zip(words,words[1:])]
+    if any(t<=0 for t,_,_ in gaps): raise ValueError("Invalid codeword retirement order")
+    longest=max(gaps)
     return dict(evidence=name, complete=True, words=len(words), frames=len(frames), bytes=c["bytes"],
                 stalls=c["stalls"], sixth_word_iterations=wanted[5], steady_gbps=steady,
                 witness_gbps=witness, first_to_last_gbps=whole,
-                cold_gbps=c["bytes"]*2.5/c["ticks"],
-                **{"pass": min(steady,whole) >= 104 and (not adaptive or witness >= 104) and c["stalls"] == 0}), record
+                cold_gbps=c["bytes"]*2.5/c["ticks"],max_word_interval_clocks=longest[0],max_interval_ending_word=longest[1],
+                intervals_over_200_clocks=len([1 for t,_,_ in gaps if t>200]),
+                intervals_over_200_ending_on_main=len([1 for t,_,side in gaps if t>200 and not side]),
+                **{"pass": min(steady,whole) >= 104 and (not adaptive or witness >= 104) and c["stalls"] == 0
+                   and record.get("real_inner_decoder",True)}), record
 
 
 def placement(name):
     record = load_result(name)
     if not record or not record.get("routed"):
-        return dict(evidence=name, complete=False, attempt_receipt_available=bool(record), routed=False, **{"pass": False}), record
+        status = dict(evidence=name, complete=False, attempt_receipt_available=bool(record), routed=False, **{"pass": False})
+        if record:
+            directory = ROOT / 'build' / name
+            stages = {}
+            for filename in ('lane-utilization.rpt','shell-utilization.rpt','narrow-shell.rpt','narrow-linked.rpt',
+                             'wide-shell.rpt','wide-linked.rpt','synth-utilization.rpt'):
+                if filename not in record['evidence_sha256']:
+                    continue
+                path = directory/filename
+                if digest(path) != record['evidence_sha256'][filename]:
+                    raise ValueError('Changed native synthesis evidence: '+filename)
+                values = {}
+                for key, label in (('lut','CLB LUTs'),('bram36','Block RAM Tile'),('uram','URAM'),('dsp','DSPs')):
+                    field = re.search(r'^\|\s*'+label+r'\s*\*?\s*\|\s*([\d,.]+)',path.read_text(errors='replace'),re.M)
+                    if field: values[key] = float(field[1].replace(',',''))
+                stages[filename] = values
+            status['native_synthesis_stages'] = stages
+            status['full_linked_utilization_available'] = 'synth-utilization.rpt' in stages
+            status['timing_available'] = False
+        return status, record
     for file in ("utilization.rpt","internal-paths.txt","route.rpt","timing.rpt","unit.dcp"):
         if digest(ROOT/"build"/name/file) != record["evidence_sha256"][file]:
             raise ValueError("Changed implementation evidence: "+file)
@@ -76,6 +102,7 @@ def archive(names):
     destination = ROOT / "build/wp2-delivery/WP2-QC-272-原生报告.zip"
     destination.parent.mkdir(parents=True, exist_ok=True)
     manifest = {}
+    native_reports = 0
     with ZipFile(destination.with_suffix(".tmp"), "w", ZIP_DEFLATED, compresslevel=4) as bundle:
         def add(path, key, expected=None):
             data = path.read_bytes()
@@ -97,13 +124,21 @@ def archive(names):
                         "outer.txt", "ingress.txt", "seed.txt", "requests.txt", "responses.txt"}:
                     continue
                 add(folder / filename, name + "/" + filename, checksum)
+                if filename.endswith('.rpt'): native_reports += 1
             for filename, checksum in receipt.get("inputs_sha256", {}).items():
-                if not (folder / filename).is_file() or not filename.startswith(("rtl/", "vivado/", "sim/")):
+                if not filename.startswith(("rtl/", "vivado/", "sim/", "tools/", "results/", "neon100g/")):
                     continue
-                add(folder / filename, name + "/" + filename, checksum)
+                source = folder / filename
+                if not source.is_file():
+                    source = ROOT / filename
+                    if not source.is_file() or digest(source) != checksum: continue
+                key = name + "/" + filename
+                if key not in manifest: add(source, key, checksum)
+        add(ROOT/'docs/WP2-QC整核与七轮验收.md', 'docs/WP2-QC整核与七轮验收.md')
+        add(ROOT/'tools/wp2_qc_release.py', 'tools/wp2_qc_release.py')
         bundle.writestr("SHA256SUMS.txt", "".join(f"{v}  {k}\n" for k,v in sorted(manifest.items())))
     destination.with_suffix(".tmp").replace(destination)
-    return dict(local_archive=destination.relative_to(ROOT).as_posix(), entries=len(manifest), sha256=digest(destination))
+    return dict(local_archive=destination.relative_to(ROOT).as_posix(), entries=len(manifest), native_rpt_count=native_reports, sha256=digest(destination))
 
 
 def candidate(force_name, adaptive_name, physical_name):
@@ -133,7 +168,8 @@ def main(pack):
     tmp.write_bytes((json.dumps(output, indent=2)+"\n").encode()); tmp.replace(file)
     if pack:
         families = ("full-272*", "burst-records*", "burst-hard-cut*", "column36-posterior*", "link29-posterior*",
-                    "batch*","1-check-sixbit-local-*","local-link-banks","pair-buffer*","banked-input-shell*",
+                    "batch*","1-check-sixbit-local-*","local-link-banks","grouped-link-banks","bank-groups","pair-buffer*","banked-input-shell*",
+                    "dispatch-replay*","partition-narrow*","near-*",
                     "link-banks", "link-update*", "outer-zero-probe*", "quantization", "adaptive*", "outer-stop", "sixbit",
                     "working-points-7pass*")
         names = [p.stem for suffix in families for p in file.parent.glob("wp2-qc-" + suffix + ".json")]

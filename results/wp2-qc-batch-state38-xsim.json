@@ -1,0 +1,18 @@
+{
+  "source": "Native Vivado 2019.1 XSim",
+  "stored_bits": 38,
+  "states": 61560,
+  "edge_messages": 1755000,
+  "sign_and_magnitude_mismatches": 0,
+  "coverage": "Every pair of sorted 3-bit minima, each exceptional edge, both degrees, zero, all ones and every independent sign basis vector",
+  "inputs_sha256": {
+    "rtl/qc_state38.sv": "ea8e0311fb14153e026ace6623399e5d375a920beb821cd7a12c32ee8addf421",
+    "sim/tb_qc_state38.sv": "43c51ab97db419a5466d5f2c5edd8e79f3abbcd6bc19043547257034315b2f86",
+    "tools/wp2_qc_state.py": "9df5b4d47567fe25edd12a429c10de7c7c418b5bc34154a19036bcd28727d70e"
+  },
+  "evidence_sha256": {
+    "compile.txt": "3f6cb0a6b9672369263dc9a2da5ef1e81e5fbfdb7a01f56b68a46bb708560688",
+    "elab.txt": "a193d01161333e6ccd16012696a7427def45dd01d657a61c0087a87f9dfc89d1",
+    "sim.txt": "79c5f910bb99fdd1ebefe25656b9bdc9b5a1ac0fe949ab9df65cda60e1b93d61"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "source": "Vivado 2019.1 technology synthesis of one complete word data path of the 33-word QC engine",
+  "lanes": 8,
+  "metrics": {
+    "lut": 13532.0,
+    "ff": 12499.0,
+    "dsp": 0.0,
+    "uram": 0.0,
+    "bram36": 0.0
+  },
+  "lift_order": "strided",
+  "grouped_banks": true,
+  "replicas_in_264_lane_batch": 33,
+  "application_port_measured": false,
+  "excludes": "shared hard memories, address control, admission, syndrome and application backend",
+  "inputs_sha256": {
+    "rtl/qc_min_sum_lane.sv": "fecb649b2275b505c1fcd0f4843f6e3acc833aa4b00898d849aa7d30693dbad2",
+    "rtl/qc_wide_post.sv": "9957edea024452948e2efd86bdd5ec7b9a0e28383c57fd297410a93e4a84e971",
+    "rtl/qc_link_update.sv": "059a50cc20a0af2d498307045ec7b2e35b34b305b1df0798c4ac6797307bccb4",
+    "rtl/qc_batch_word.sv": "294f185abea90964b2fc840e252911272ff33cd54c79e2f0bc8cac8462ab250a",
+    "rtl/qc_link_layout.svh": "97a489630393640063c3aa209bd2dc3409f36ffb0b473f428f5abbac1c086f42",
+    "vivado/group.xdc": "df8cad0fb6e62fa196aa4d45305f7dd91bb1a168f73d0f5fe20f74e008a89d47",
+    "vivado/qc_storage_cut.tcl": "151ad77453d448885c1a2dedf625e684d022177785bcac5a3a3cb326d7cd93b8",
+    "tools/wp2_qc_batch_update.py": "3249ae5e191d570a70ca18d0c26655a3706783a5fd66a5d4397382a1a2df7365",
+    "rtl/qc_grouped_link_banks.mem": "9659690cd0ce82456918139dc5495954749034a6725399b6b47a5f0d8864015d",
+    "rtl/qc_grouped_link_slots.mem": "e330ac676fc4a42329f648dd8e12a2d6b31fb54f88f4a0d3b78466aafd1393b4",
+    "rtl/qc_grouped_link_layout.svh": "97a489630393640063c3aa209bd2dc3409f36ffb0b473f428f5abbac1c086f42",
+    "results/wp2-qc-grouped-link-banks.json": "d80b871da28da153bdcd2ab238de31539078caffb89b7ed7c427d633f60dbf6d",
+    "tools/wp2_qc_bank_groups.py": "729ea3a04263bf62a171b4e56298b34192b996f8537743b0f119ad54313e182e",
+    "results/wp2-qc-bank-groups.json": "9dcfe297f058b7a06aaaaab0a8e9832fa17b6f5a49b037f56d9de86528781b39",
+    "tools/wp2_qc_link_banks.py": "1b1f7e72c7878881461f3e0558b32b7cd4dc469579e61755d3dd3e7cb63f9afa",
+    "results/wp2-qc-base.txt": "727cc50cef95733e434111894f64acb3ea6708b21bb4e900da9a9a72de627a82"
+  },
+  "evidence_sha256": {
+    "utilization.rpt": "a92576e2853582feaa9d8864dcbcb62bd08705b9cf6942b1ab5b5e48b17acf38",
+    "hierarchy.rpt": "b38364acdf696b6ab81de4a83e9c9ab12b74f0df05712d8625ec7275791c6f42",
+    "storage.dcp": "c5fdd6edf98f55bb5a8ae4ae8cde3308c65a50e08927ed9d56e9443ffce4155d",
+    "native.txt": "a2c3257a5e80f0e88b4e4576db22161c517627a170701adefacc7d3c393cd244"
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "source": "Vivado 2019.1 XSim, real FIFO, all 29 QC layers, BCH x57, CRC, ordered 512-bit output",
+  "adaptive": true,
+  "sixth_outer_zero_stop": true,
+  "helper_schedule_position": 0,
+  "words": 9,
+  "posterior_banks": 36,
+  "posterior_magnitude_limit": null,
+  "noise_seed": 28570723,
+  "counters": {
+    "ticks": 4672,
+    "llrs": 589824,
+    "groups": 513,
+    "frames": 18,
+    "bytes": 63432,
+    "stalls": 0,
+    "first_app": 3647,
+    "interval_ticks": 912,
+    "interval_bytes": 56384
+  },
+  "steady_application_gbps": 154.56140350877192,
+  "witness_frame_boundaries": [
+    2,
+    18
+  ],
+  "witness_window_application_gbps": 154.56140350877192,
+  "first_to_last_frame_application_gbps": 154.56140350877192,
+  "cold_start_application_gbps": 33.94263698630137,
+  "payload_bit_mismatches": 0,
+  "passes_full_gate": false,
+  "interval_frame_boundaries": [
+    2,
+    18
+  ],
+  "inputs_sha256": {
+    "results/wp2-qc-base.txt": "727cc50cef95733e434111894f64acb3ea6708b21bb4e900da9a9a72de627a82",
+    "tools/wp2_qc_matrix_tables.py": "4ad445501741c6a20dd58ef643332647e262dae5466780f0f88d4d3f10fbd30a",
+    "tools/wp2_qc_full.py": "cb85e7d5e2bad950381a8e3e4c3419835d96de46e258df7bb77cd41ab2205362",
+    "rtl/fec_crc_masks.svh": "0b0ccf177cd209f64012169700d30f8962e571fa8748697b75e23b14bd97f5d6",
+    "rtl/fec_frame_check.sv": "d526dcf1c1b4e395d1857e3e8a5cc9b26fb6d974b235ef945750dcf32d745e40",
+    "rtl/fec_paired_payload.sv": "48162520789f4cca5e18e27a83f6c5cbf319e47b2b329970a39e3be2102c2f91",
+    "rtl/fec_payload.sv": "5bd0fca7880b30ff7df96e5dbe0b47f7d6855a15a82693a88450fb7e2a55a813",
+    "rtl/llr_rate_fifo.sv": "5258a1285ccc4e3630ff39e68bd04e1bcb48c09ced10a281ffcd7b93e13cb3b1",
+    "rtl/qc_column_bank.mem": "9ef797c5692886a413a5ca6c0bd656f5fbb9ab1221a449cb6e4d19b4edf37897",
+    "rtl/qc_full_receiver.sv": "db91a6e66242d07a97105f84b6054c054aae54fae900d17919119ddb9b4fc576",
+    "rtl/qc_load_cases.svh": "4ee759debc059693df6f4540cea06ad934333b443878e0cd5ab9e926df5b8ce7",
+    "rtl/qc_matrix_bank.sv": "8b8897bced15d2ec190246aa06e65ecabe23d1504f0249679dea1959bbe12fff",
+    "rtl/qc_matrix_engine.sv": "434f476b60af4495659e4ca2c6cba3bc3d3f62c337d4b36f28e024cdcca598ec",
+    "rtl/qc_matrix_geometry.svh": "166f496f654f5f39ec952d4d3841e7e2ac8e03bbbc37609dae1023b8caa40a47",
+    "rtl/qc_min_sum_lane.sv": "43e2752a171b0bfb2b1112d0939c9f4ad388d9c0a9eaf9d283b22abc2e82acab",
+    "rtl/qc_outer_bch.sv": "cf1c3eb50ec79d18c93a9dc379114de99449ede268dc5cbf74b9bd011a4ba4e1",
+    "rtl/qc_outer_log.mem": "ae53e7790d5245889f389b1d846f5d366f3374beb3752020ac9978eb9b4b945e",
+    "rtl/qc_outer_masks.svh": "eafc878ccda30054c614ed3a2f3a6f8e13a3ff4994d29144e24382011c07824f",
+    "rtl/qc_outer_probe.sv": "57f5f67807d0cd716d6d06a1bf8519da9b1daccbd0f8a1fd98cb8ef5eec2112a",
+    "rtl/qc_outer_roots.mem": "0e5ad9f3b2ef18f33c888e2c04804ce4a59880c951cc3f479004156bec22a5d1",
+    "rtl/qc_parallel_payload.sv": "91bc0ec122a2c2c775276de241cfb3c651b405a1487b08668e5d38f4d30e275f",
+    "sim/tb_qc_full.sv": "0c6989d1a7f62ba76b048d1b338fca885ffa126d75d7f5e1d3ed70bd5186866c"
+  },
+  "evidence_sha256": {
+    "case.txt": "7e40adf95bb7f534805e4366042445770c2b6d7973904c7c5f1694461b9aae6f",
+    "ingress.txt": "ec1cf7fd23617f9cada1378e9e34bec2cd2d98b3f90a00fdb7b4d5409af9b419",
+    "outer.txt": "89bd864f62487a681ed5339d3692931d77679d003274a5391f59912df6a34333",
+    "passes.txt": "a8aa7bdbe8fd28dc379035ebd45b6ed17577eab983776f4b569e8b41cc9672da",
+    "app.bin": "18f087bd9d5772f4ea4e35fabe50241f65c8ed6c82b304b501dc692f3b825f00",
+    "frame-times.txt": "cc10ea79d0678901518ffdc8853a1c0b6f635824bf1284551426fc9e64dc64f3",
+    "word-times.txt": "b4d63ecfed486935a8f5048029ea998bcae553f518f5d9cf6ac180db657742cb",
+    "compile.txt": "7e9f6d5f99a3a79c97b08425e09760465ac6b3519641df46e4d15b2dd2f45bba",
+    "elab.txt": "d18d027953fe117ae902e525ecb9bd20695a2c807770eac4fdb975b6cb0dc5cf",
+    "sim.txt": "526b20525937220f1de185691c1c67e0e6693cf5af99e06e887267cfccb73c7b"
+  }
+}

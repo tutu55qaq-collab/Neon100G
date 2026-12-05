@@ -1,0 +1,61 @@
+{
+  "source": "Vivado 2019.1 hierarchical SLR3 implementation of the 33x8 update engine",
+  "check_lanes": 264,
+  "linked_without_black_boxes": true,
+  "routed": false,
+  "clock_ns": 3.2,
+  "measured": {
+    "bank-shell.rpt": {
+      "lut": 47043.0,
+      "lutram": 0.0,
+      "ff": 10889.0,
+      "uram": 264.0,
+      "bram36": 521.0,
+      "dsp": 0.0
+    },
+    "linked-utilization.rpt": {
+      "lut": 826470.0,
+      "lutram": 0.0,
+      "ff": 467378.0,
+      "uram": 264.0,
+      "bram36": 521.0,
+      "dsp": 0.0
+    },
+    "optimized-utilization.rpt": {
+      "lut": 824589.0,
+      "lutram": 0.0,
+      "ff": 467186.0,
+      "uram": 264.0,
+      "bram36": 521.0,
+      "dsp": 0.0
+    }
+  },
+  "tool_error": "vivado exited 1 in C:\\Users\\Admin\\AppData\\Local\\Temp\\neon100g-wp2-qc-batch264-linked-ooc-gdos_rtp\nCRITICAL WARNING: [Place 30-640] Place Check : Pblock batch_slr3 has 824589 Slice LUTs(s) assigned to it, but only 432000 Slice LUTs(s) are available in the area range defined. The placer will attempt to combine Slice LUTs(s) to make the assigned Slice LUTs(s) fit in the Pblock range. This may cause increased runtime and negative performance. It is highly encouraged that either the Pblock slice range is increased or fewer Slice LUTs(s) are assigned to the Pblock.\nCRITICAL WARNING: [Place 30-640] Place Check : Pblock batch_slr3 has 824589 LUT as Logic(s) assigned to it, but only 432000 LUT as Logic(s) are available in the area range defined. The placer will attempt to combine LUT as Logic(s) to make the assigned LUT as Logic(s) fit in the Pblock range. This may cause increased runtime and negative performance. It is highly encouraged that either the Pblock slice range is increased or fewer LUT as Logic(s) are assigned to the Pblock.\nPhase 1.2 IO Placement/ Clock Placement/ Build Placer Device | Checksum: 99cc1597\n\nTime (s): cpu = 00:04:09 ; elapsed = 00:03:25 . Memory (MB): peak = 16528.051 ; gain = 0.000\nPhase 1 Placer Initialization | Checksum: 99cc1597\n\nTime (s): cpu = 00:04:09 ; elapsed = 00:03:25 . Memory (MB): peak = 16528.051 ; gain = 0.000\nERROR: [Place 30-99] Placer failed with error: 'Implementation Feasibility check failed, Please see the previously displayed individual error or warning messages for more details.'\nPlease review all ERROR, CRITICAL WARNING, and WARNING messages during placement to understand the cause for failure.\nEnding Placer Task | Checksum: 99cc1597\n\nTime (s): cpu = 00:04:10 ; elapsed = 00:03:26 . Memory (MB): peak = 16528.051 ; gain = 0.000\nINFO: [Common 17-83] Releasing license: Implementation\n48 Infos, 0 Warnings, 2 Critical Warnings and 3 Errors encountered.\nplace_design failed\nERROR: [Common 17-69] Command failed: Placer could not place all instances\nINFO: [Common 17-206] Exiting Vivado at Sun Dec  6 03:13:38 2026...",
+  "word_checkpoint_sha256": "4132a019448a33fae111a4fb072215bc2b2316e9c8a297267fbd6f16c2fe2a2f",
+  "application_port_measured": false,
+  "excludes": "raw-codeword admission, stopping logic, hard decisions, BCH, CRC and application port",
+  "inputs_sha256": {
+    "rtl/qc_min_sum_lane.sv": "fecb649b2275b505c1fcd0f4843f6e3acc833aa4b00898d849aa7d30693dbad2",
+    "rtl/qc_wide_post.sv": "9957edea024452948e2efd86bdd5ec7b9a0e28383c57fd297410a93e4a84e971",
+    "rtl/qc_link_update.sv": "f90d7ae1f54b9735099fb660f73cd07bf549a222c6465fdcd5c244d9cfd2c59d",
+    "rtl/qc_batch_word.sv": "5243758f164fe6c9122c1a7bc3b44aea3f66451d3b80a967e33dcf355017cda5",
+    "rtl/qc_batch_update.sv": "ae752af8a922a42e187c9f0e2ece38ac894ff13ee3f48b5bbeb4b4973bf69a09",
+    "rtl/qc_batch_layout.svh": "68fa24cd0d9bfb09d34fd1f337b9b80b387ab8f2d36d286ef959d80495c26e0d",
+    "rtl/qc_link_layout.svh": "9bd4041f03a00d24a4db1d43a94d2f98733df9155a3c33d458ade6c65f34fa09",
+    "rtl/qc_link_banks.mem": "e811c52824ea6341a0abbfdc4153b8c99ba18a70ef587615647eef578f24ad1f",
+    "rtl/qc_link_slots.mem": "41d55a7decf2120ed9ebd2d429219297d4774270c75b75305b29f9a47d976b15",
+    "vivado/group.xdc": "df8cad0fb6e62fa196aa4d45305f7dd91bb1a168f73d0f5fe20f74e008a89d47",
+    "vivado/qc_batch_synth.tcl": "e1c0e37ab3d53ed3256e3e10d33fe77c345842c3391baa2e1c954c5726f35f01",
+    "tools/wp2_qc_batch_impl.py": "aa68498731a16bf2d1026b0498d81829b613ce509be476d08eacce71986dd81d",
+    "rtl/qc_batch_partition.sv": "0dbb54381033393ea5a445efeb8c5a3cef1b7a59b4e6b636ff81d454391c8469"
+  },
+  "evidence_sha256": {
+    "bank-shell.rpt": "cf7d403addad1f0145d7b58e9b1c7dab3703d39eaec74e9e45be7d0b6bacc74c",
+    "linked-utilization.rpt": "dbc5479c1b4a786762d42d0b93ee685c79eea2de0cf32a16a531ea1272927e9c",
+    "linked-hierarchy.rpt": "b1262f2f857b3f21eac33c5f3866407b59add6181802fe90d308fbfa555ed6d9",
+    "linked.dcp": "53aa6fcd09ef2f1a7fdc6df733c7918ade670369b9a42c95bf8a52a17793ae65",
+    "optimized-utilization.rpt": "d296631354e261e0b9a75dc99f635387ab27d24d1a94841ad9b0619674f3f10e",
+    "pblock-demand.rpt": "08382ceb961b44572cbf91acf039298089c872e5eefeb331dff84f3ece8c7031",
+    "native.txt": "02f378d2752e24001b68a027c58b4020df84aa3fb46738d6e478dc96513c77c9"
+  }
+}

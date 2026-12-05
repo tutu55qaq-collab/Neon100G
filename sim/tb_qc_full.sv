@@ -1,11 +1,12 @@
 `timescale 1ns/1ps
-module tb_qc_full #(parameter OUTER_EARLY=0,LINK_BANKS=0,POSTERIOR_CAP=0);
+module tb_qc_full #(parameter OUTER_EARLY=0,LINK_BANKS=0,POSTERIOR_CAP=0,HELPER_PERIOD=17,OLDEST_HELPER=0,BALANCE_WORK=0);
     integer WORDS,FRAMES,START_FRAME,END_FRAME,adaptive_integer;
     reg ADAPTIVE;
     reg clk=0,rst=1;always #1.6 clk=~clk;
     reg [4:0] chunks=0;reg [1791:0] llrs=0;
     wire ir,ov,last,decision,crc,seq,fec;wire [511:0] data;wire [63:0] keep;
-    neon_qc_full_receiver #(.OUTER_EARLY(OUTER_EARLY),.LINK_BANKS(LINK_BANKS),.POSTERIOR_CAP(POSTERIOR_CAP),.COMPACT(POSTERIOR_CAP==31)) dut(clk,rst,ADAPTIVE,64'h100000000,chunks!=0,chunks,llrs,ir,ov,1'b1,data,keep,
+    neon_qc_full_receiver #(.OUTER_EARLY(OUTER_EARLY),.LINK_BANKS(LINK_BANKS),.POSTERIOR_CAP(POSTERIOR_CAP),.COMPACT(POSTERIOR_CAP==31),
+                            .HELPER_PERIOD(HELPER_PERIOD),.OLDEST_HELPER(OLDEST_HELPER),.BALANCE_WORK(BALANCE_WORK)) dut(clk,rst,ADAPTIVE,64'h100000000,chunks!=0,chunks,llrs,ir,ov,1'b1,data,keep,
                               last,decision,crc,seq,fec);
     integer fd,outer_file,status_file,app_file,config_file,frame_times,word_times;
     integer cycles=0,stalls=0,llr_count=0,outer_count=0,frames=0,decisions=0,bytes=0;
@@ -13,6 +14,8 @@ module tb_qc_full #(parameter OUTER_EARLY=0,LINK_BANKS=0,POSTERIOR_CAP=0);
     integer status,read_count,read_byte;
     reg [1022:0] expected;reg [1022:0] observed;
     reg advance=1;
+    integer loaded_words=0;
+    always @(posedge clk) if(!rst && dut.put && dut.pair_index==127) loaded_words<=loaded_words+1;
     initial begin
         config_file=$fopen("case.txt","r");
         if(!config_file || $fscanf(config_file,"%d %d %d %d %d",WORDS,FRAMES,START_FRAME,END_FRAME,adaptive_integer)!=5)
@@ -72,6 +75,7 @@ module tb_qc_full #(parameter OUTER_EARLY=0,LINK_BANKS=0,POSTERIOR_CAP=0);
         end
         if(llr_count!=WORDS*65536 || outer_count!=WORDS*57 || bytes!=FRAMES*3524 || decisions!=FRAMES)
             $fatal(1,"incomplete census words=%d groups=%d app=%d decisions=%d",WORDS,outer_count,bytes,decisions);
+        if(BALANCE_WORK && (dut.main_work!==0 || dut.aux_work!==0)) $fatal(1,"Outstanding work after retirement");
         $display("NEON_FULL_PASS ticks=%0d llrs=%0d groups=%0d frames=%0d bytes=%0d stalls=%0d first_app=%0d interval_ticks=%0d interval_bytes=%0d",
             cycles,llr_count,outer_count,frames,bytes,stalls,first_app,end_tick-start_tick,end_bytes-start_bytes);
         $finish;

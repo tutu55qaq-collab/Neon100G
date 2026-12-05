@@ -1,0 +1,30 @@
+{
+  "source": "Vivado 2019.1 technology synthesis of one complete word data path of the 33-word QC engine",
+  "lanes": 8,
+  "metrics": {
+    "lut": 23619.0,
+    "ff": 13833.0,
+    "dsp": 0.0,
+    "uram": 0.0,
+    "bram36": 0.0
+  },
+  "replicas_in_264_lane_batch": 33,
+  "application_port_measured": false,
+  "excludes": "shared hard memories, address control, admission, syndrome and application backend",
+  "inputs_sha256": {
+    "rtl/qc_min_sum_lane.sv": "fecb649b2275b505c1fcd0f4843f6e3acc833aa4b00898d849aa7d30693dbad2",
+    "rtl/qc_wide_post.sv": "9957edea024452948e2efd86bdd5ec7b9a0e28383c57fd297410a93e4a84e971",
+    "rtl/qc_link_update.sv": "f90d7ae1f54b9735099fb660f73cd07bf549a222c6465fdcd5c244d9cfd2c59d",
+    "rtl/qc_batch_word.sv": "5243758f164fe6c9122c1a7bc3b44aea3f66451d3b80a967e33dcf355017cda5",
+    "rtl/qc_link_layout.svh": "9bd4041f03a00d24a4db1d43a94d2f98733df9155a3c33d458ade6c65f34fa09",
+    "vivado/group.xdc": "df8cad0fb6e62fa196aa4d45305f7dd91bb1a168f73d0f5fe20f74e008a89d47",
+    "vivado/qc_storage_cut.tcl": "3347fc599145d51acd4f6ab5e3034e0817c5f71b6560e878241c21c9a98f43f4",
+    "tools/wp2_qc_batch_update.py": "14a2337acd2ef844b90ee4dca4debe26535f19cb362fb7651574b36c4f97d0a3"
+  },
+  "evidence_sha256": {
+    "utilization.rpt": "37f8c0bb3c1dd94cc89299ca7d6f78ead3f8c50405bbdbc5115dd181d9cbad3a",
+    "hierarchy.rpt": "17eda7f25bd888fc987d41853fa5dea37dcf472cbcb275bc437e833636556e6b",
+    "storage.dcp": "4132a019448a33fae111a4fb072215bc2b2316e9c8a297267fbd6f16c2fe2a2f",
+    "native.txt": "9599ff5290d4805b995b6cc7e1d9c7fe9f676de3189dc7075d91e65bd78047a2"
+  }
+}

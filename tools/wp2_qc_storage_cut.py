@@ -7,10 +7,12 @@ from wp2_hardware import XDC,publish
 from wp2_qc_link_banks import allocation
 
 
-def run(link, messages=False, six_bit=False, helper=0, compact=False, batch_words=0):
+def run(link, messages=False, six_bit=False, helper=0, compact=False, batch_words=0, state38=False):
     rows,edges=allocation()
     if batch_words:
         link=compact=six_bit=messages=True
+    if state38 and not batch_words:
+        raise ValueError('The 38-bit state uses word-parallel check memory')
     if (messages or six_bit or helper or compact) and not link:
         raise ValueError("Additional hard memories use the 29-bank link layout")
     if link:
@@ -44,8 +46,8 @@ def run(link, messages=False, six_bit=False, helper=0, compact=False, batch_word
     if batch_words:
         from wp2_qc_batch_plan import memory
         lifts=8 if batch_words==33 else 16
-        arrays=memory(lifts,batch_words)
-        name=f"wp2-qc-batch{batch_words}x{lifts}-post-messages"
+        arrays=memory(lifts,batch_words,38 if state38 else 40)
+        name=f"wp2-qc-batch{batch_words}x{lifts}-post-messages"+('38' if state38 else '')
         depths=[depth for _,_,depth,_ in arrays[:-1]]
     name+="-synth"
     tcl="vivado/qc_storage_cut.tcl"
@@ -74,7 +76,8 @@ def run(link, messages=False, six_bit=False, helper=0, compact=False, batch_word
     publish(name,work,files,[generated,"native.txt","hierarchy.rpt","utilization.rpt","storage.dcp"],
             dict(source="Vivado 2019.1 technology synthesis, all wide-engine posterior banks, independently enabled writes and observable reads",
                  topology="word_parallel_batch" if batch_words else "link29" if link else "column36",widths=widths,depths=depths,hard_mapping=values,
-                 posterior_magnitude_limit=31 if six_bit else None,check_message_arrays_included=messages,compacted_lifetimes=compact,
+                 posterior_magnitude_limit=31 if six_bit else None,check_message_arrays_included=messages,
+                 stored_check_message_bits=(38 if state38 else 40) if messages else None,compacted_lifetimes=compact,
                  wide_contexts=1 if batch_words else 16 if link else 32,words_per_context=batch_words or 1,
                  helper_lanes=helper,helper_contexts=4 if helper else 0,
                  excludes="channel ingress, compute, hard decisions, syndrome check, BCH/CRC and application port"))
@@ -86,4 +89,5 @@ if __name__=="__main__":
     p.add_argument("--helper",type=int,choices=(0,8,16),default=0)
     p.add_argument("--compact",action="store_true")
     p.add_argument("--batch-words",type=int,choices=(17,33),default=0)
-    args=p.parse_args();run(args.link,args.messages,args.six_bit,args.helper,args.compact,args.batch_words)
+    p.add_argument('--state38',action='store_true')
+    args=p.parse_args();run(args.link,args.messages,args.six_bit,args.helper,args.compact,args.batch_words,args.state38)

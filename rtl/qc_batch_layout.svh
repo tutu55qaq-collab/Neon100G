@@ -32,6 +32,40 @@ function automatic integer qc_batch_start(input integer index);
         default: qc_batch_start=0;
     endcase
 endfunction
+function automatic integer qc_batch_start_strided(input integer index);
+    case(index)
+        0: qc_batch_start_strided=0;
+        1: qc_batch_start_strided=0;
+        2: qc_batch_start_strided=0;
+        3: qc_batch_start_strided=2;
+        4: qc_batch_start_strided=2;
+        5: qc_batch_start_strided=2;
+        6: qc_batch_start_strided=2;
+        7: qc_batch_start_strided=7;
+        8: qc_batch_start_strided=7;
+        9: qc_batch_start_strided=13;
+        10: qc_batch_start_strided=4;
+        11: qc_batch_start_strided=4;
+        12: qc_batch_start_strided=4;
+        13: qc_batch_start_strided=5;
+        14: qc_batch_start_strided=14;
+        15: qc_batch_start_strided=0;
+        16: qc_batch_start_strided=0;
+        17: qc_batch_start_strided=0;
+        18: qc_batch_start_strided=12;
+        19: qc_batch_start_strided=0;
+        20: qc_batch_start_strided=0;
+        21: qc_batch_start_strided=1;
+        22: qc_batch_start_strided=7;
+        23: qc_batch_start_strided=9;
+        24: qc_batch_start_strided=0;
+        25: qc_batch_start_strided=0;
+        26: qc_batch_start_strided=0;
+        27: qc_batch_start_strided=0;
+        28: qc_batch_start_strided=0;
+        default: qc_batch_start_strided=0;
+    endcase
+endfunction
 function automatic integer qc_batch_ultra(input integer index);
     case(index)
         0: qc_batch_ultra=0;
@@ -65,5 +99,40 @@ function automatic integer qc_batch_ultra(input integer index);
         28: qc_batch_ultra=0;
         29: qc_batch_ultra=147;
         default: qc_batch_ultra=0;
+    endcase
+endfunction
+function automatic integer qc_batch_ultra38(input integer index);
+    case(index)
+        0: qc_batch_ultra38=0;
+        1: qc_batch_ultra38=0;
+        2: qc_batch_ultra38=0;
+        3: qc_batch_ultra38=0;
+        4: qc_batch_ultra38=0;
+        5: qc_batch_ultra38=0;
+        6: qc_batch_ultra38=0;
+        7: qc_batch_ultra38=0;
+        8: qc_batch_ultra38=0;
+        9: qc_batch_ultra38=0;
+        10: qc_batch_ultra38=0;
+        11: qc_batch_ultra38=0;
+        12: qc_batch_ultra38=0;
+        13: qc_batch_ultra38=0;
+        14: qc_batch_ultra38=0;
+        15: qc_batch_ultra38=22;
+        16: qc_batch_ultra38=22;
+        17: qc_batch_ultra38=22;
+        18: qc_batch_ultra38=22;
+        19: qc_batch_ultra38=22;
+        20: qc_batch_ultra38=0;
+        21: qc_batch_ultra38=14;
+        22: qc_batch_ultra38=0;
+        23: qc_batch_ultra38=0;
+        24: qc_batch_ultra38=0;
+        25: qc_batch_ultra38=0;
+        26: qc_batch_ultra38=0;
+        27: qc_batch_ultra38=0;
+        28: qc_batch_ultra38=0;
+        29: qc_batch_ultra38=140;
+        default: qc_batch_ultra38=0;
     endcase
 endfunction

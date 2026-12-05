@@ -1,7 +1,7 @@
 // Store each updated variable at its producing layer. The next occurrence
 // reads that exact address. A bipartite edge colouring gives the 28/29
 // simultaneous inputs and outputs one bank each, even for degree-five variables.
-module neon_qc_link_update #(parameter L=8,C=2,parameter [86:0] WIDTHS={29{3'd7}},parameter STREAM_INPUT=0,POSTERIOR_CAP=0,COMPACT=0,LOCAL_WRITES=0,
+module neon_qc_link_update #(parameter L=8,C=2,parameter [86:0] WIDTHS={29{3'd7}},parameter STREAM_INPUT=0,POSTERIOR_CAP=0,COMPACT=0,LOCAL_WRITES=0,PIPE_INPUT=0,
     parameter GB=(L==256?1:$clog2(256/L)))(
     input wire clk,rst,input wire seed,input wire [$clog2(C)-1:0] seed_ctx,input wire [4:0] seed_bank,seed_row,
     input wire [GB-1:0] seed_group,input wire [7*L-1:0] seed_data,output wire seed_ready,
@@ -18,7 +18,7 @@ module neon_qc_link_update #(parameter L=8,C=2,parameter [86:0] WIDTHS={29{3'd7}
     initial if(COMPACT) $readmemh("rtl/qc_link_slots.mem",slot_plan);
     reg v,clean,full;
     always @(posedge clk) begin v<=issue && !rst;clean<=first;full<=plan[28*32+layer][35];end
-    neon_qc_delay #(.WIDTH(CB+5+GB),.DEPTH(7)) tags(clk,{ctx,layer,grp},{wr_ctx,wr_layer,wr_group});
+    neon_qc_delay #(.WIDTH(CB+5+GB),.DEPTH(7+PIPE_INPUT)) tags(clk,{ctx,layer,grp},{wr_ctx,wr_layer,wr_group});
     wire [7*L-1:0] gathered[0:28];
     wire [28:0] can_seed;
     for(genvar b=0;b<29;b=b+1) begin : banks
@@ -104,10 +104,22 @@ module neon_qc_link_update #(parameter L=8,C=2,parameter [86:0] WIDTHS={29{3'd7}
         assign old=q;
     end
     wire [L-1:0] valid;
+    wire cv,cf,cc;
+    if(PIPE_INPUT) begin : delayed_controls
+        reg data_valid,degree_29,first_pass;
+        always @(posedge clk) begin data_valid<=v && !rst;degree_29<=full;first_pass<=clean;end
+        assign {cv,cf,cc}={data_valid,degree_29,first_pass};
+    end else assign {cv,cf,cc}={v,full,clean};
     for(genvar j=0;j<L;j=j+1) begin : lift
-        wire [202:0] in_post;
+        wire [202:0] in_post,check_post;
+        wire [39:0] check_old;
         for(genvar e=0;e<29;e=e+1) assign in_post[7*e+:7]=gathered[e][7*j+:7];
-        neon_qc_min_sum_lane #(.POSTERIOR_CAP(POSTERIOR_CAP),.CAP_EDGES(29'h00000fff)) calc(clk,rst,v,full,in_post,clean?40'd0:old[40*j+:40],valid[j],
+        if(PIPE_INPUT) begin : bank_output_register
+            reg [202:0] values;reg [39:0] messages;
+            always @(posedge clk) begin values<=in_post;messages<=old[40*j+:40];end
+            assign check_post=values;assign check_old=messages;
+        end else begin assign check_post=in_post;assign check_old=old[40*j+:40];end
+        neon_qc_min_sum_lane #(.POSTERIOR_CAP(POSTERIOR_CAP),.CAP_EDGES(29'h00000fff)) calc(clk,rst,cv,cf,check_post,cc?40'd0:check_old,valid[j],
                                   updated[203*j+:203],new_state[40*j+:40]);
     end
     assign retire=valid[0];

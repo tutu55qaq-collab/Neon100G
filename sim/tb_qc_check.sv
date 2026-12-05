@@ -1,9 +1,9 @@
 `timescale 1ns/1ps
-module tb_qc_check #(parameter SIX_BIT=0);
+module tb_qc_check #(parameter SIX_BIT=0,SHARED_SIGNED=0);
     reg clk=0,rst=1,iv=0,full;always #1.6 clk=~clk;
     reg [202:0] post;reg [39:0] old;
     wire ov;wire [202:0] updated;wire [39:0] state;
-    neon_qc_min_sum_lane #(.POSTERIOR_CAP(SIX_BIT?31:0),.CAP_EDGES(29'h00000fff)) dut(clk,rst,iv,full,post,old,ov,updated,state);
+    neon_qc_min_sum_lane #(.POSTERIOR_CAP(SIX_BIT?31:0),.CAP_EDGES(29'h00000fff),.SHARED_SIGNED(SHARED_SIGNED)) dut(clk,rst,iv,full,post,old,ov,updated,state);
     reg [202:0] want_p[0:15],pv;reg [39:0] want_s[0:15],sv;
     integer fd,sent=0,got=0,ticks=0;
     task automatic sample;
@@ -32,4 +32,8 @@ endmodule
 
 module tb_qc_check_sixbit;
     tb_qc_check #(.SIX_BIT(1)) check_six();
+endmodule
+
+module tb_qc_check_shared;
+    tb_qc_check #(.SIX_BIT(1),.SHARED_SIGNED(1)) test();
 endmodule

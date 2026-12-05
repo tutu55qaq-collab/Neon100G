@@ -1,0 +1,45 @@
+{
+  "source": "Vivado 2019.1 interface shell synthesis, two inner word engines black-boxed",
+  "metrics": {
+    "lut": 27332.0,
+    "uram": 16.0,
+    "bram36": 36.0,
+    "dsp": 0.0
+  },
+  "unresolved_word_engines": 2,
+  "inputs_sha256": {
+    "rtl/llr_rate_fifo.sv": "5258a1285ccc4e3630ff39e68bd04e1bcb48c09ced10a281ffcd7b93e13cb3b1",
+    "rtl/qc_min_sum_lane.sv": "fecb649b2275b505c1fcd0f4843f6e3acc833aa4b00898d849aa7d30693dbad2",
+    "rtl/qc_matrix_geometry.svh": "166f496f654f5f39ec952d4d3841e7e2ac8e03bbbc37609dae1023b8caa40a47",
+    "rtl/qc_load_cases.svh": "4ee759debc059693df6f4540cea06ad934333b443878e0cd5ab9e926df5b8ce7",
+    "rtl/qc_link_layout.svh": "9bd4041f03a00d24a4db1d43a94d2f98733df9155a3c33d458ade6c65f34fa09",
+    "rtl/qc_link_banks.mem": "e811c52824ea6341a0abbfdc4153b8c99ba18a70ef587615647eef578f24ad1f",
+    "rtl/qc_link_slots.mem": "41d55a7decf2120ed9ebd2d429219297d4774270c75b75305b29f9a47d976b15",
+    "rtl/qc_wide_post.sv": "9957edea024452948e2efd86bdd5ec7b9a0e28383c57fd297410a93e4a84e971",
+    "rtl/qc_link_update.sv": "f90d7ae1f54b9735099fb660f73cd07bf549a222c6465fdcd5c244d9cfd2c59d",
+    "rtl/qc_matrix_bank.sv": "9f6be034da10180d3e7c432cdeb175f898abc21c578107f217d9489b84252546",
+    "rtl/qc_outer_probe.sv": "57f5f67807d0cd716d6d06a1bf8519da9b1daccbd0f8a1fd98cb8ef5eec2112a",
+    "rtl/qc_matrix_engine.sv": "752613b19eeccd4f2fb31dcee08b74565f5c71febe3f609799d6e86e5a423c7b",
+    "rtl/qc_outer_bch.sv": "cf1c3eb50ec79d18c93a9dc379114de99449ede268dc5cbf74b9bd011a4ba4e1",
+    "rtl/qc_outer_masks.svh": "eafc878ccda30054c614ed3a2f3a6f8e13a3ff4994d29144e24382011c07824f",
+    "rtl/qc_outer_log.mem": "ae53e7790d5245889f389b1d846f5d366f3374beb3752020ac9978eb9b4b945e",
+    "rtl/qc_outer_roots.mem": "0e5ad9f3b2ef18f33c888e2c04804ce4a59880c951cc3f479004156bec22a5d1",
+    "rtl/fec_paired_payload.sv": "48162520789f4cca5e18e27a83f6c5cbf319e47b2b329970a39e3be2102c2f91",
+    "rtl/qc_parallel_payload.sv": "91bc0ec122a2c2c775276de241cfb3c651b405a1487b08668e5d38f4d30e275f",
+    "rtl/fec_crc_masks.svh": "0b0ccf177cd209f64012169700d30f8962e571fa8748697b75e23b14bd97f5d6",
+    "rtl/fec_frame_check.sv": "d526dcf1c1b4e395d1857e3e8a5cc9b26fb6d974b235ef945750dcf32d745e40",
+    "rtl/fec_payload.sv": "5bd0fca7880b30ff7df96e5dbe0b47f7d6855a15a82693a88450fb7e2a55a813",
+    "rtl/qc_pair_buffer.sv": "237c76991fc3a3219e0d2cf98536c8e4cf800b64be176cad3bb0ffbd6b0ab911",
+    "rtl/qc_full_receiver.sv": "8ba65f16e698dcea5704523bace30ae1b5f65fbcc35e1428d2d0cca98f221526",
+    "tools/wp2_qc_pair_buffer.py": "b1677a696e168101bc14471b7d49830fe0fccdbe3b6db70b29e7655221df6b48",
+    "vivado/group.xdc": "df8cad0fb6e62fa196aa4d45305f7dd91bb1a168f73d0f5fe20f74e008a89d47",
+    "vivado/qc_full.tcl": "e8b9300e0d7db157649f9cd67fe3cd4142b08f46d9bd8514db49c960a23f74a2",
+    "rtl/qc_engine_shell.sv": "1afd457887a82fb28d8aa30d06aadd70aa0efc076cbab4eb610dabcefcad6c81"
+  },
+  "evidence_sha256": {
+    "utilization.rpt": "7cf9565a97a4581cd9e9de21bb6a69bbdb7936414143c92e31d8c8d8f367b224",
+    "hierarchy.rpt": "86685ea359d6b75c837af769055fd144e37e61bbb99225c1af8d541edc2cd39f",
+    "native.txt": "3098a67242b4ef2d5d2f31c517b3cdcd279c2cd752c3b96a7ed671b89110a260",
+    "interface.dcp": "2890cefc65171667f77923682e6983b935dfc4075d7ea2352116c524ff679963"
+  }
+}

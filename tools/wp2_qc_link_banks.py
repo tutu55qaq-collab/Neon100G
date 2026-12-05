@@ -2,7 +2,34 @@
 from collections import Counter,defaultdict
 import argparse
 import json
+import shutil
 from common import ROOT,digest
+
+
+def plan_sources(variant):
+    stems={'original':'qc_link','local':'qc_local_link','grouped':'qc_grouped_link','near':'qc_near_link'}
+    stem=stems[variant]
+    tables=[f'rtl/{stem}_{suffix}' for suffix in ('banks.mem','slots.mem','layout.svh')]
+    receipt='results/wp2-'+stem.replace('_','-')+'-banks.json'
+    extra={'original':[], 'local':['tools/wp2_qc_local_links.py'],
+           'grouped':['tools/wp2_qc_bank_groups.py','results/wp2-qc-bank-groups.json'],
+           'near':['tools/wp2_qc_bank_groups.py','results/wp2-qc-bank-groups.json','results/wp2-qc-near-bank-assignment.json']}[variant]
+    return tables,receipt,extra
+
+
+def install_plan(work,variant,links):
+    tables,receipt,_=plan_sources(variant)
+    canonical=plan_sources('original')[0]
+    ledger=json.loads((work/receipt).read_bytes())
+    for source,dest,key in zip(tables,canonical,('rom_sha256','slot_rom_sha256','layout_sha256')):
+        if digest(work/source)!=ledger[key]: raise ValueError('Different bank plan in '+source)
+        if source!=dest: shutil.copyfile(work/source,work/dest)
+    codes=[int(s,16) for s in (work/canonical[0]).read_text().splitlines()]
+    positions={(row,(code>>26)&255):bank for bank in range(29) for row in range(29)
+               if (code:=codes[32*bank+row])>>35}
+    if len(positions)!=len(links): raise ValueError('Duplicate or missing layer/column in physical bank ROM')
+    for edge in links: edge['bank']=positions[edge['consumer'],edge['column']]
+    return ledger
 
 
 def live_slots(links):
@@ -109,12 +136,15 @@ def allocation():
     return rows,entries
 
 
-def main(local=False):
+def main(local=False,grouped=False,near=False):
     rows,links=allocation()
     stem='qc_link'
     if local:
         from wp2_qc_local_links import recolour
         links=recolour(links);stem='qc_local_link'
+    if grouped or near:
+        from wp2_qc_bank_groups import colour
+        links=colour(links,near);stem='qc_near_link' if near else 'qc_grouped_link'
     colour_at={(a["consumer"],a["read_edge"]):a["bank"] for a in links}
     # Each write goes to the producing layer's slot. Its reader uses that
     # slot on the next occurrence, including the wrap between two passes.
@@ -173,10 +203,15 @@ def main(local=False):
                  slot_rom_sha256=digest(slot_rom),frozen_graph_sha256=digest(ROOT/"results/wp2-qc-base.txt"),
                  rom_sha256=digest(out),layout_sha256=digest(header))
     if local: receipt['local_colour_sha256']=digest(ROOT/'tools/wp2_qc_local_links.py')
-    (ROOT/('results/wp2-qc-local-link-banks.json' if local else 'results/wp2-qc-link-banks.json')).write_bytes((json.dumps(receipt,indent=2)+"\n").encode())
+    if grouped or near: receipt['column_partition_sha256']=digest(ROOT/'results/wp2-qc-bank-groups.json')
+    if near: receipt['bank_assignment_sha256']=digest(ROOT/'results/wp2-qc-near-bank-assignment.json')
+    result_name=plan_sources('near' if near else 'grouped' if grouped else 'local' if local else 'original')[1]
+    (ROOT/result_name).write_bytes((json.dumps(receipt,indent=2)+"\n").encode())
     print(receipt,flush=True)
 
 
 if __name__=="__main__":
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--local',action='store_true')
-    main(p.parse_args().local)
+    p=argparse.ArgumentParser(description=__doc__);variants=p.add_mutually_exclusive_group()
+    variants.add_argument('--local',action='store_true');variants.add_argument('--grouped',action='store_true')
+    variants.add_argument('--near',action='store_true')
+    args=p.parse_args();main(args.local,args.grouped,args.near)

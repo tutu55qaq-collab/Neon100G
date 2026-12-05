@@ -1,0 +1,42 @@
+{
+  "source": "Vivado 2019.1 XSim, real six-pass word-parallel check engine, channel initialization precedes measurement",
+  "component": "inner update pipeline",
+  "counters": {
+    "words": 33,
+    "clocks": 5576,
+    "issues": 5568,
+    "retires": 5568,
+    "active_edges": 42071040
+  },
+  "clamped_writes": 234055,
+  "lanes": 264,
+  "application_port_measured": false,
+  "posterior_and_message_mismatches": 0,
+  "terminal_outer_input_mismatches": 0,
+  "terminal_outer_input_bits": 1917696,
+  "channel_sha256": "365acb161599694fa05a5db3678304008565ed15dd058d5e7214f4e365b4c30e",
+  "inputs_sha256": {
+    "rtl/qc_wide_post.sv": "9957edea024452948e2efd86bdd5ec7b9a0e28383c57fd297410a93e4a84e971",
+    "rtl/qc_min_sum_lane.sv": "b762078300e9e0dd0ec676d1de8cfff36543c43921d64b9cfe6c442d1c7941fb",
+    "rtl/qc_batch_update.sv": "42db35cfc506d5a9d467995f61b9477258e900805ecf35c924b04dcfd1291c72",
+    "rtl/qc_batch_layout.svh": "68fa24cd0d9bfb09d34fd1f337b9b80b387ab8f2d36d286ef959d80495c26e0d",
+    "rtl/qc_link_layout.svh": "2dcc796e48a9a382296578a434b03383351705a496f12ef3241da0b51a895812",
+    "rtl/qc_link_banks.mem": "e811c52824ea6341a0abbfdc4153b8c99ba18a70ef587615647eef578f24ad1f",
+    "rtl/qc_link_slots.mem": "41d55a7decf2120ed9ebd2d429219297d4774270c75b75305b29f9a47d976b15",
+    "sim/tb_qc_batch_update.sv": "e2fc4b0c1a636fef4832fe94d7af7728c1cbcd8cce7bee6322bffdeb0aa18820",
+    "tools/wp2_qc_batch_update.py": "07e78b86828be89157522b41ffe6a1918c859810129f6ed51a022fa790575e83",
+    "tools/wp2_qc_batch_plan.py": "4c1f6a12dde01207bc1bd65a291979d044b14ca0174cd5607e1e16395c7e6333",
+    "tools/wp2_qc_lane.py": "3f8c9a49b9701e02b159c3309e604e9ccbdb3a46dc5f91cf8d5baedee3629137",
+    "tools/wp2_qc_link_banks.py": "901f8375a566d58000bf4b72a7efccc5d030c8622b57fa59738cbec2d2594024",
+    "results/wp2-qc-batch-plan.json": "c04920861a64a32b66485d8edaaf81bcb3766b77ae497f771a0939774128ef82",
+    "results/wp2-qc-base.txt": "727cc50cef95733e434111894f64acb3ea6708b21bb4e900da9a9a72de627a82"
+  },
+  "evidence_sha256": {
+    "batch-config.svh": "b051f18ce5933a7f509d6bea9e0890bf5eed279cdacd44f5218f4af6585ff41d",
+    "seed.txt": "4122bcdd95fb7ba835176cbdf00463e4665942758911359035f158e820a00492",
+    "responses.txt": "a80a2a84d8a9bd9f1920afcc4727125eabc6479711d2e4669cdf3f889c848aad",
+    "compile.txt": "b6fbd65c267f27631e0e36fdce5f3546aec2335125279347a0949e4d0139f0ef",
+    "elab.txt": "dc4265e4e8361431ccc0ea2eacd77077c22b56efa8591de8e187749d5645519f",
+    "sim.txt": "226721e5ed8f8488aa774d98baa311e04045124e61c77a262adb1c2728df67d1"
+  }
+}

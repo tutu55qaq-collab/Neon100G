@@ -1,6 +1,6 @@
 // One lifted check per clock. A layer has 28 or 29 edges. Store two
 // normalized magnitudes, the first minimum's index and one sign per edge.
-module neon_qc_min_sum_lane #(parameter EXPLICIT_CARRY=0,THRESHOLD_MIN=0,POSTERIOR_CAP=0,parameter [28:0] CAP_EDGES={29{1'b1}},
+module neon_qc_min_sum_lane #(parameter EXPLICIT_CARRY=0,THRESHOLD_MIN=0,POSTERIOR_CAP=0,SHARED_SIGNED=0,parameter [28:0] CAP_EDGES={29{1'b1}},
     parameter [86:0] POST_WIDTHS={29{3'd7}},CAVITY_WIDTHS={29{3'd7}})(
     input wire clk,rst,in_valid,use_edge28,input wire [202:0] posterior_in,
     input wire [39:0] old_state,output reg out_valid,output wire [202:0] posterior_out,
@@ -23,6 +23,17 @@ module neon_qc_min_sum_lane #(parameter EXPLICIT_CARRY=0,THRESHOLD_MIN=0,POSTERI
     wire [202:0] cavities;
     wire [28:0] negative;
     wire [10:0] tree[1:63];
+    // A check has only two possible magnitudes. Their four signed
+    // forms can be shared by all edges before each posterior adder.
+    function automatic [15:0] signed_choices(input [2:0] m1,m2);
+        reg signed [3:0] first,second;
+        begin
+            first=$signed({1'b0,m1});second=$signed({1'b0,m2});
+            signed_choices={-second,second,-first,first};
+        end
+    endfunction
+    wire [15:0] old_choices=signed_choices(old_state[2:0],old_state[5:3]);
+    wire [15:0] new_choices=signed_choices(tree[1][10:8],tree[1][7:5]);
     reg use_q,use_normal;
     always @(posedge clk) begin use_q<=use_edge28;use_normal<=use_q;end
     for(genvar e=0;e<29;e=e+1) begin : read_edge
@@ -34,7 +45,11 @@ module neon_qc_min_sum_lane #(parameter EXPLICIT_CARRY=0,THRESHOLD_MIN=0,POSTERI
         reg signed [W-1:0] narrow_cavity;
         wire signed [6:0] cavity={{(7-W){narrow_cavity[W-1]}},narrow_cavity};
         reg [2:0] magnitude;reg signbit;
-        if(EXPLICIT_CARRY) begin
+        if(SHARED_SIGNED) begin
+            wire [1:0] pick={old_state[10:6]==e,!old_state[11+e]};
+            wire signed [3:0] adjustment=old_choices[4*pick+:4];
+            always @(posedge clk) narrow_cavity<=old_post+(active?adjustment:4'sd0);
+        end else if(EXPLICIT_CARRY) begin
             wire [W-1:0] difference;
             neon_qc_mag_add #(.WIDTH(W)) subtract(old_post[W-1:0],active?old_m:3'd0,!old_state[11+e],difference);
             always @(posedge clk) narrow_cavity<=difference;
@@ -79,16 +94,19 @@ module neon_qc_min_sum_lane #(parameter EXPLICIT_CARRY=0,THRESHOLD_MIN=0,POSTERI
         wire [2:0] magnitude=tree[1][4:0]==e?tree[1][7:5]:tree[1][10:8];
         wire signed [6:0] m=$signed({4'd0,magnitude});
         assign out_signs[e]=active && (parity^final_negative[e]);
+        wire [1:0] pick={tree[1][4:0]==e,out_signs[e]};
+        wire signed [3:0] shared_value=new_choices[4*pick+:4];
+        wire signed [6:0] correction=SHARED_SIGNED?$signed(shared_value):(out_signs[e]?-m:m);
         reg signed [W-1:0] next_value;
         if(POSTERIOR_CAP==31 && CAP_EDGES[e]) begin : six_bit_limit
             // The true sum is in [-45,+45]. Its top two bits distinguish
             // positive and negative overflow. Handle -32 symmetrically.
-            wire signed [6:0] sum=$signed(final_q[7*e+:7])+(active?(out_signs[e]?-m:m):7'sd0);
+            wire signed [6:0] sum=$signed(final_q[7*e+:7])+(active?correction:7'sd0);
             wire hi=!sum[6] && sum[5],lo=sum[6] && !sum[5];
             wire bottom=sum[6] && !(|sum[4:0]);
             always @(posedge clk) next_value<={sum[6],({4{hi}}|sum[4:1])&{4{!lo}},hi|lo|bottom|sum[0]};
         end else if(POSTERIOR_CAP!=0 && POSTERIOR_CAP!=31) begin : limited_writeback
-            wire signed [7:0] sum=$signed(final_q[7*e+:7])+(active?(out_signs[e]?-m:m):7'sd0);
+            wire signed [7:0] sum=$signed(final_q[7*e+:7])+(active?correction:7'sd0);
             always @(posedge clk) begin
                 if(sum>POSTERIOR_CAP) next_value<=POSTERIOR_CAP;
                 else if(sum< -POSTERIOR_CAP) next_value<= -POSTERIOR_CAP;
@@ -99,7 +117,7 @@ module neon_qc_min_sum_lane #(parameter EXPLICIT_CARRY=0,THRESHOLD_MIN=0,POSTERI
             neon_qc_mag_add #(.WIDTH(W)) add_message(final_q[7*e+:W],active?magnitude:3'd0,out_signs[e],sum);
             always @(posedge clk) next_value<=sum;
         end else begin
-            always @(posedge clk) next_value<=$signed(final_q[7*e+:7])+(active?(out_signs[e]?-m:m):7'sd0);
+            always @(posedge clk) next_value<=$signed(final_q[7*e+:7])+(active?correction:7'sd0);
         end
         assign posterior_out[7*e+:7]={{(7-W){next_value[W-1]}},next_value};
     end

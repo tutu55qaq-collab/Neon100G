@@ -1,0 +1,47 @@
+{
+  "source": "Vivado 2019.1 XSim, real six-pass word-parallel check engine, channel initialization precedes measurement",
+  "component": "inner update pipeline",
+  "counters": {
+    "words": 2,
+    "clocks": 5576,
+    "issues": 5568,
+    "retires": 5568,
+    "active_edges": 2549760
+  },
+  "clamped_writes": 8963,
+  "lanes": 16,
+  "lift_order": "strided",
+  "stored_check_state_bits": 38,
+  "application_port_measured": false,
+  "posterior_and_message_mismatches": 0,
+  "terminal_outer_input_mismatches": 0,
+  "terminal_outer_input_bits": 116224,
+  "channel_sha256": "365acb161599694fa05a5db3678304008565ed15dd058d5e7214f4e365b4c30e",
+  "inputs_sha256": {
+    "rtl/qc_min_sum_lane.sv": "fecb649b2275b505c1fcd0f4843f6e3acc833aa4b00898d849aa7d30693dbad2",
+    "rtl/qc_wide_post.sv": "9957edea024452948e2efd86bdd5ec7b9a0e28383c57fd297410a93e4a84e971",
+    "rtl/qc_link_update.sv": "f90d7ae1f54b9735099fb660f73cd07bf549a222c6465fdcd5c244d9cfd2c59d",
+    "rtl/qc_batch_word.sv": "294f185abea90964b2fc840e252911272ff33cd54c79e2f0bc8cac8462ab250a",
+    "rtl/qc_state38.sv": "ea8e0311fb14153e026ace6623399e5d375a920beb821cd7a12c32ee8addf421",
+    "rtl/qc_batch_update.sv": "5c6c0815adc0982276d864c0b0d2eccdfa74eff4dfce711b040e6b6142c598dc",
+    "rtl/qc_batch_layout.svh": "72fa3dfae296d03d10b2c2f6d8a815f9f4b4b502151dfae6de7fd06e514ca57c",
+    "rtl/qc_link_layout.svh": "9bd4041f03a00d24a4db1d43a94d2f98733df9155a3c33d458ade6c65f34fa09",
+    "rtl/qc_link_banks.mem": "e811c52824ea6341a0abbfdc4153b8c99ba18a70ef587615647eef578f24ad1f",
+    "rtl/qc_link_slots.mem": "41d55a7decf2120ed9ebd2d429219297d4774270c75b75305b29f9a47d976b15",
+    "sim/tb_qc_batch_update.sv": "d1e9db910607800b79ec9ec8f5918a07f9cc55276d0f0fa3e71ba661b25db3bc",
+    "tools/wp2_qc_batch_update.py": "7437d00c9c8e5742b7bb2691d4d25a6aea49e4e822183cb1179505bc6e468fb9",
+    "tools/wp2_qc_batch_plan.py": "6d2cafd4ad36026efd184d5bc8ad50f79d601b61187ddbfca0f038875be1fc79",
+    "tools/wp2_qc_lane.py": "5f8e774e0be8604358843de816cc858f0b5c6b6c3185077d9653c00c2b3052fd",
+    "tools/wp2_qc_link_banks.py": "9b440479992a4f22593a93f6ed394cb9743cdd961f3f416a99bad5997a5a64f4",
+    "results/wp2-qc-batch-plan.json": "30dade646b25ac5fe39afc4385600430b1bbc620f0e91f675316b62ede6a45e3",
+    "results/wp2-qc-base.txt": "727cc50cef95733e434111894f64acb3ea6708b21bb4e900da9a9a72de627a82"
+  },
+  "evidence_sha256": {
+    "batch-config.svh": "82894513419a0e125678f2a4df696e16db2089af322884d7f1f8a7d2b425c95b",
+    "seed.txt": "350386100287e12e6e460314a1bf544025ffb8f853af85ebbba995ec3f9b74f3",
+    "responses.txt": "6ff5400ca7a6dc5066fb6e435da42786e9bc3ff5e1e318c1712d77948ab5e287",
+    "compile.txt": "94f4a43ba45d01a3c0f989a43772976ab7964533b73dc2355d8c06c41ac6f9a6",
+    "elab.txt": "3d99ff203ab63ff7c129dce24696080158c3c8fc4bc644869779af02f9af7a77",
+    "sim.txt": "b1b49469ae03c1d930c67d5da3b2e16dfd758963713a20a2af466d0ad5a11635"
+  }
+}

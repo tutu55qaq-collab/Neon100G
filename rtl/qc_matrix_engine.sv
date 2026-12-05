@@ -1,11 +1,11 @@
 // A context issues one complete layer in 256/L consecutive beats. A context
 // becomes eligible for its next layer only after the previous write retires.
-module neon_qc_matrix_engine #(parameter L=256,C=32,OUTER_EARLY=0,LINK_BANKS=0,POSTERIOR_CAP=0,COMPACT=0)(
+module neon_qc_matrix_engine #(parameter L=256,C=32,OUTER_EARLY=0,LINK_BANKS=0,POSTERIOR_CAP=0,COMPACT=0,OLDEST_READY=0)(
     input wire clk,rst,adaptive,input wire load,input wire [$clog2(C)-1:0] load_ctx,
     input wire [6:0] pair_index,input wire [2047:0] channel_pair,output wire vacant,
     input wire [$clog2(C)-1:0] emit_ctx,input wire [5:0] constituent,
     input wire release_word,output wire done,output wire [2:0] emitted_passes,output wire [1022:0] hard,
-    input wire selected_for_output
+    input wire selected_for_output,output reg [15:0] pending_work
 );
     `include "rtl/qc_matrix_geometry.svh"
     `include "rtl/qc_link_layout.svh"
@@ -18,10 +18,11 @@ module neon_qc_matrix_engine #(parameter L=256,C=32,OUTER_EARLY=0,LINK_BANKS=0,P
     wire [CW-1:0] chosen;
     reg [CW-1:0] candidate,verify_ctx,probe_candidate;
     reg available,verify,probe_pending;
+    wire [CW-1:0] priority_base=OLDEST_READY?emit_ctx:cursor;
     always @* begin
         candidate=cursor;available=0;verify_ctx=0;verify=0;probe_candidate=0;probe_pending=0;
         for(integer i=C-1;i>=0;i=i-1) begin
-            if(state[(cursor+i)%C]==READY) begin candidate=(cursor+i)%C;available=1;end
+            if(state[(priority_base+i)%C]==READY) begin candidate=(priority_base+i)%C;available=1;end
             if(state[i]==TEST) begin verify_ctx=i;verify=1;end
             if(OUTER_EARLY && state[i]==OUTER_TEST) begin probe_candidate=i;probe_pending=1;end
         end
@@ -127,6 +128,17 @@ module neon_qc_matrix_engine #(parameter L=256,C=32,OUTER_EARLY=0,LINK_BANKS=0,P
     if(OUTER_EARLY) begin
         neon_qc_outer_probe probe(clk,rst,probe_read,probe_group==56,hard,checked,checked_last,nonzero);
     end else begin assign {checked,checked_last,nonzero}=3'b000;end
+
+    // Count remaining lifted groups at a nominal six passes. Only an actual
+    // receiver verdict can cancel work or authorize an additional pass.
+    wire early=verify && !(|bad_rows) && passes[verify_ctx]<6;
+    wire add_pass=(verify && (|bad_rows) && passes[verify_ctx]==6 && !OUTER_EARLY) ||
+                  (checked && checked_last && (probe_bad || nonzero));
+    always @(posedge clk) begin
+        if(rst) pending_work<=0;
+        else pending_work<=pending_work+(load && pair_index==127?6*29*G:0)
+                        +(add_pass?29*G:0)-(early?(6-passes[verify_ctx])*29*G:0)-issue;
+    end
 
     always @(posedge clk) begin
         if(rst) begin

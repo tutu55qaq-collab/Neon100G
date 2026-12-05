@@ -1,0 +1,624 @@
+{
+  "source": "Cycle arithmetic on received AWGN stop counts with the exact 72/2040-chunk frame cadence",
+  "frame_symbols": 8448,
+  "protocol_chunks_per_clock": 25,
+  "pass_issue_clocks": 928,
+  "front_fifo_dp_symbols": 57344,
+  "inputs_sha256": {
+    "wp2-qc-sixbit.json": "c56d9607a18edf09a4825d1acb9c247b8ad93eac4d365cd260fd83e614b78e29"
+  },
+  "cases": {
+    "awgn_0.0160": [
+      {
+        "words": 16320,
+        "groups": [
+          33
+        ],
+        "phase_clocks": [
+          0
+        ],
+        "reserved_six_pass_admission": false,
+        "extra_admissions_above_waiting_words": null,
+        "peak_unadmitted_dp_symbols": 109024,
+        "peak_at_clock": 2456416,
+        "first_event_over_front_fifo": 928,
+        "fits_front_fifo": false,
+        "last_complete_input_clock": 2768241,
+        "last_compute_clock": 2773792
+      },
+      {
+        "words": 16320,
+        "groups": [
+          33
+        ],
+        "phase_clocks": [
+          0
+        ],
+        "reserved_six_pass_admission": true,
+        "extra_admissions_above_waiting_words": 2,
+        "peak_unadmitted_dp_symbols": 124128,
+        "peak_at_clock": 2010976,
+        "first_event_over_front_fifo": 928,
+        "fits_front_fifo": false,
+        "last_complete_input_clock": 2768241,
+        "last_compute_clock": 2773792
+      },
+      {
+        "words": 16320,
+        "groups": [
+          9,
+          9,
+          9,
+          6
+        ],
+        "phase_clocks": [
+          0,
+          232,
+          464,
+          696
+        ],
+        "reserved_six_pass_admission": false,
+        "extra_admissions_above_waiting_words": null,
+        "peak_unadmitted_dp_symbols": 81216,
+        "peak_at_clock": 1579688,
+        "first_event_over_front_fifo": 11368,
+        "fits_front_fifo": false,
+        "last_complete_input_clock": 2768241,
+        "last_compute_clock": 2773096
+      },
+      {
+        "words": 16320,
+        "groups": [
+          9,
+          9,
+          9,
+          6
+        ],
+        "phase_clocks": [
+          0,
+          232,
+          464,
+          696
+        ],
+        "reserved_six_pass_admission": true,
+        "extra_admissions_above_waiting_words": 2,
+        "peak_unadmitted_dp_symbols": 83200,
+        "peak_at_clock": 2418832,
+        "first_event_over_front_fifo": 253344,
+        "fits_front_fifo": false,
+        "last_complete_input_clock": 2768241,
+        "last_compute_clock": 2773328
+      },
+      {
+        "words": 16320,
+        "groups": [
+          6,
+          6,
+          6,
+          6,
+          6,
+          3
+        ],
+        "phase_clocks": [
+          0,
+          154,
+          309,
+          464,
+          618,
+          773
+        ],
+        "reserved_six_pass_admission": false,
+        "extra_admissions_above_waiting_words": null,
+        "peak_unadmitted_dp_symbols": 80904,
+        "peak_at_clock": 1661274,
+        "first_event_over_front_fifo": 125280,
+        "fits_front_fifo": false,
+        "last_complete_input_clock": 2768241,
+        "last_compute_clock": 2773173
+      },
+      {
+        "words": 16320,
+        "groups": [
+          6,
+          6,
+          6,
+          6,
+          6,
+          3
+        ],
+        "phase_clocks": [
+          0,
+          154,
+          309,
+          464,
+          618,
+          773
+        ],
+        "reserved_six_pass_admission": true,
+        "extra_admissions_above_waiting_words": 2,
+        "peak_unadmitted_dp_symbols": 81664,
+        "peak_at_clock": 687648,
+        "first_event_over_front_fifo": 44544,
+        "fits_front_fifo": false,
+        "last_complete_input_clock": 2768241,
+        "last_compute_clock": 2773328
+      }
+    ],
+    "awgn_0.0165": [
+      {
+        "words": 16320,
+        "groups": [
+          33
+        ],
+        "phase_clocks": [
+          0
+        ],
+        "reserved_six_pass_admission": false,
+        "extra_admissions_above_waiting_words": null,
+        "peak_unadmitted_dp_symbols": 164544,
+        "peak_at_clock": 254272,
+        "first_event_over_front_fifo": 928,
+        "fits_front_fifo": false,
+        "last_complete_input_clock": 2768241,
+        "last_compute_clock": 2774720
+      },
+      {
+        "words": 16320,
+        "groups": [
+          33
+        ],
+        "phase_clocks": [
+          0
+        ],
+        "reserved_six_pass_admission": true,
+        "extra_admissions_above_waiting_words": 2,
+        "peak_unadmitted_dp_symbols": 180928,
+        "peak_at_clock": 254272,
+        "first_event_over_front_fifo": 928,
+        "fits_front_fifo": false,
+        "last_complete_input_clock": 2768241,
+        "last_compute_clock": 2774720
+      },
+      {
+        "words": 16320,
+        "groups": [
+          9,
+          9,
+          9,
+          6
+        ],
+        "phase_clocks": [
+          0,
+          232,
+          464,
+          696
+        ],
+        "reserved_six_pass_admission": false,
+        "extra_admissions_above_waiting_words": null,
+        "peak_unadmitted_dp_symbols": 112256,
+        "peak_at_clock": 2242048,
+        "first_event_over_front_fifo": 11136,
+        "fits_front_fifo": false,
+        "last_complete_input_clock": 2768241,
+        "last_compute_clock": 2774024
+      },
+      {
+        "words": 16320,
+        "groups": [
+          9,
+          9,
+          9,
+          6
+        ],
+        "phase_clocks": [
+          0,
+          232,
+          464,
+          696
+        ],
+        "reserved_six_pass_admission": true,
+        "extra_admissions_above_waiting_words": 2,
+        "peak_unadmitted_dp_symbols": 138528,
+        "peak_at_clock": 1551616,
+        "first_event_over_front_fifo": 11600,
+        "fits_front_fifo": false,
+        "last_complete_input_clock": 2768241,
+        "last_compute_clock": 2774488
+      },
+      {
+        "words": 16320,
+        "groups": [
+          6,
+          6,
+          6,
+          6,
+          6,
+          3
+        ],
+        "phase_clocks": [
+          0,
+          154,
+          309,
+          464,
+          618,
+          773
+        ],
+        "reserved_six_pass_admission": false,
+        "extra_admissions_above_waiting_words": null,
+        "peak_unadmitted_dp_symbols": 95744,
+        "peak_at_clock": 223029,
+        "first_event_over_front_fifo": 17168,
+        "fits_front_fifo": false,
+        "last_complete_input_clock": 2768241,
+        "last_compute_clock": 2774101
+      },
+      {
+        "words": 16320,
+        "groups": [
+          6,
+          6,
+          6,
+          6,
+          6,
+          3
+        ],
+        "phase_clocks": [
+          0,
+          154,
+          309,
+          464,
+          618,
+          773
+        ],
+        "reserved_six_pass_admission": true,
+        "extra_admissions_above_waiting_words": 2,
+        "peak_unadmitted_dp_symbols": 127080,
+        "peak_at_clock": 2242202,
+        "first_event_over_front_fifo": 11754,
+        "fits_front_fifo": false,
+        "last_complete_input_clock": 2768241,
+        "last_compute_clock": 2774410
+      }
+    ],
+    "awgn_0.0170": [
+      {
+        "words": 32640,
+        "groups": [
+          33
+        ],
+        "phase_clocks": [
+          0
+        ],
+        "reserved_six_pass_admission": false,
+        "extra_admissions_above_waiting_words": null,
+        "peak_unadmitted_dp_symbols": 10599040,
+        "peak_at_clock": 5532736,
+        "first_event_over_front_fifo": 928,
+        "fits_front_fifo": false,
+        "last_complete_input_clock": 5536482,
+        "last_compute_clock": 5652448
+      },
+      {
+        "words": 32640,
+        "groups": [
+          33
+        ],
+        "phase_clocks": [
+          0
+        ],
+        "reserved_six_pass_admission": true,
+        "extra_admissions_above_waiting_words": 2,
+        "peak_unadmitted_dp_symbols": 10631808,
+        "peak_at_clock": 5532736,
+        "first_event_over_front_fifo": 928,
+        "fits_front_fifo": false,
+        "last_complete_input_clock": 5536482,
+        "last_compute_clock": 5652448
+      },
+      {
+        "words": 32640,
+        "groups": [
+          9,
+          9,
+          9,
+          6
+        ],
+        "phase_clocks": [
+          0,
+          232,
+          464,
+          696
+        ],
+        "reserved_six_pass_admission": false,
+        "extra_admissions_above_waiting_words": null,
+        "peak_unadmitted_dp_symbols": 10542176,
+        "peak_at_clock": 5531808,
+        "first_event_over_front_fifo": 6728,
+        "fits_front_fifo": false,
+        "last_complete_input_clock": 5536482,
+        "last_compute_clock": 5651984
+      },
+      {
+        "words": 32640,
+        "groups": [
+          9,
+          9,
+          9,
+          6
+        ],
+        "phase_clocks": [
+          0,
+          232,
+          464,
+          696
+        ],
+        "reserved_six_pass_admission": true,
+        "extra_admissions_above_waiting_words": 2,
+        "peak_unadmitted_dp_symbols": 10564512,
+        "peak_at_clock": 5532040,
+        "first_event_over_front_fifo": 6496,
+        "fits_front_fifo": false,
+        "last_complete_input_clock": 5536482,
+        "last_compute_clock": 5652448
+      },
+      {
+        "words": 32640,
+        "groups": [
+          6,
+          6,
+          6,
+          6,
+          6,
+          3
+        ],
+        "phase_clocks": [
+          0,
+          154,
+          309,
+          464,
+          618,
+          773
+        ],
+        "reserved_six_pass_admission": false,
+        "extra_admissions_above_waiting_words": null,
+        "peak_unadmitted_dp_symbols": 10542176,
+        "peak_at_clock": 5531808,
+        "first_event_over_front_fifo": 8661,
+        "fits_front_fifo": false,
+        "last_complete_input_clock": 5536482,
+        "last_compute_clock": 5652138
+      },
+      {
+        "words": 32640,
+        "groups": [
+          6,
+          6,
+          6,
+          6,
+          6,
+          3
+        ],
+        "phase_clocks": [
+          0,
+          154,
+          309,
+          464,
+          618,
+          773
+        ],
+        "reserved_six_pass_admission": true,
+        "extra_admissions_above_waiting_words": 2,
+        "peak_unadmitted_dp_symbols": 10557000,
+        "peak_at_clock": 5531962,
+        "first_event_over_front_fifo": 7424,
+        "fits_front_fifo": false,
+        "last_complete_input_clock": 5536482,
+        "last_compute_clock": 5652293
+      }
+    ],
+    "forced_six": [
+      {
+        "words": 16320,
+        "groups": [
+          33
+        ],
+        "phase_clocks": [
+          0
+        ],
+        "reserved_six_pass_admission": false,
+        "extra_admissions_above_waiting_words": null,
+        "peak_unadmitted_dp_symbols": 106016,
+        "peak_at_clock": 1039360,
+        "first_event_over_front_fifo": 928,
+        "fits_front_fifo": false,
+        "last_complete_input_clock": 2768241,
+        "last_compute_clock": 2774720
+      },
+      {
+        "words": 16320,
+        "groups": [
+          33
+        ],
+        "phase_clocks": [
+          0
+        ],
+        "reserved_six_pass_admission": true,
+        "extra_admissions_above_waiting_words": 2,
+        "peak_unadmitted_dp_symbols": 113856,
+        "peak_at_clock": 1040288,
+        "first_event_over_front_fifo": 928,
+        "fits_front_fifo": false,
+        "last_complete_input_clock": 2768241,
+        "last_compute_clock": 2774720
+      },
+      {
+        "words": 16320,
+        "groups": [
+          33
+        ],
+        "phase_clocks": [
+          0
+        ],
+        "reserved_six_pass_admission": true,
+        "extra_admissions_above_waiting_words": null,
+        "peak_unadmitted_dp_symbols": 113856,
+        "peak_at_clock": 1040288,
+        "first_event_over_front_fifo": 928,
+        "fits_front_fifo": false,
+        "last_complete_input_clock": 2768241,
+        "last_compute_clock": 2774720
+      },
+      {
+        "words": 16320,
+        "groups": [
+          9,
+          9,
+          9,
+          6
+        ],
+        "phase_clocks": [
+          0,
+          232,
+          464,
+          696
+        ],
+        "reserved_six_pass_admission": false,
+        "extra_admissions_above_waiting_words": null,
+        "peak_unadmitted_dp_symbols": 72384,
+        "peak_at_clock": 50112,
+        "first_event_over_front_fifo": 11136,
+        "fits_front_fifo": false,
+        "last_complete_input_clock": 2768241,
+        "last_compute_clock": 2774024
+      },
+      {
+        "words": 16320,
+        "groups": [
+          9,
+          9,
+          9,
+          6
+        ],
+        "phase_clocks": [
+          0,
+          232,
+          464,
+          696
+        ],
+        "reserved_six_pass_admission": true,
+        "extra_admissions_above_waiting_words": 2,
+        "peak_unadmitted_dp_symbols": 52640,
+        "peak_at_clock": 392544,
+        "first_event_over_front_fifo": null,
+        "fits_front_fifo": true,
+        "last_complete_input_clock": 2768241,
+        "last_compute_clock": 2774024
+      },
+      {
+        "words": 16320,
+        "groups": [
+          9,
+          9,
+          9,
+          6
+        ],
+        "phase_clocks": [
+          0,
+          232,
+          464,
+          696
+        ],
+        "reserved_six_pass_admission": true,
+        "extra_admissions_above_waiting_words": null,
+        "peak_unadmitted_dp_symbols": 52640,
+        "peak_at_clock": 392544,
+        "first_event_over_front_fifo": null,
+        "fits_front_fifo": true,
+        "last_complete_input_clock": 2768241,
+        "last_compute_clock": 2774024
+      },
+      {
+        "words": 16320,
+        "groups": [
+          6,
+          6,
+          6,
+          6,
+          6,
+          3
+        ],
+        "phase_clocks": [
+          0,
+          154,
+          309,
+          464,
+          618,
+          773
+        ],
+        "reserved_six_pass_admission": false,
+        "extra_admissions_above_waiting_words": null,
+        "peak_unadmitted_dp_symbols": 106112,
+        "peak_at_clock": 1969061,
+        "first_event_over_front_fifo": 11136,
+        "fits_front_fifo": false,
+        "last_complete_input_clock": 2768241,
+        "last_compute_clock": 2774410
+      },
+      {
+        "words": 16320,
+        "groups": [
+          6,
+          6,
+          6,
+          6,
+          6,
+          3
+        ],
+        "phase_clocks": [
+          0,
+          154,
+          309,
+          464,
+          618,
+          773
+        ],
+        "reserved_six_pass_admission": true,
+        "extra_admissions_above_waiting_words": 2,
+        "peak_unadmitted_dp_symbols": 46432,
+        "peak_at_clock": 324800,
+        "first_event_over_front_fifo": null,
+        "fits_front_fifo": true,
+        "last_complete_input_clock": 2768241,
+        "last_compute_clock": 2773946
+      },
+      {
+        "words": 16320,
+        "groups": [
+          6,
+          6,
+          6,
+          6,
+          6,
+          3
+        ],
+        "phase_clocks": [
+          0,
+          154,
+          309,
+          464,
+          618,
+          773
+        ],
+        "reserved_six_pass_admission": true,
+        "extra_admissions_above_waiting_words": null,
+        "peak_unadmitted_dp_symbols": 46432,
+        "peak_at_clock": 324800,
+        "first_event_over_front_fifo": null,
+        "fits_front_fifo": true,
+        "last_complete_input_clock": 2768241,
+        "last_compute_clock": 2773946
+      }
+    ]
+  },
+  "assumptions": "Instantaneous transfer of a complete word into a free lane at a pass boundary; unlimited ingress for measuring the demand, no bank-load cycles or BCH retirement stalls. Equal deterministic phase offsets; per-word stop count affects release only."
+}

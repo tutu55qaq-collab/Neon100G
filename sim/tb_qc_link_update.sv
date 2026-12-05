@@ -5,7 +5,7 @@ module tb_qc_link_update;
     reg seed=0,sc;reg [4:0] sb,sr,sg;reg [55:0] sd;wire ready;
     reg issue=0,c,first;reg [4:0] r,g;
     wire v,wc;wire [4:0] wr,wg;wire [1623:0] post;wire [319:0] state;
-    neon_qc_link_update #(.WIDTHS(WIDTHS),.POSTERIOR_CAP(CAP),.COMPACT(COMPACT),.LOCAL_WRITES(LOCAL_WRITES)) dut(clk,rst,seed,sc,sb,sr,sg,sd,ready,
+    neon_qc_link_update #(.WIDTHS(WIDTHS),.POSTERIOR_CAP(CAP),.COMPACT(COMPACT),.LOCAL_WRITES(LOCAL_WRITES),.PIPE_INPUT(PIPE_INPUT)) dut(clk,rst,seed,sc,sb,sr,sg,sd,ready,
                           issue,c,r,g,first,v,wc,wr,wg,post,state,1'b0,1'b0,7'd0,2048'd0);
     integer seeds,requests,expected,readn,iss=0,received=0,active_edges=0,degree;
     reg ec;reg [4:0] er,eg;reg [1623:0] p;reg [319:0] s;

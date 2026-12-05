@@ -4,7 +4,11 @@ set_param general.maxThreads 1
 create_project -in_memory -part $part
 read_verilog -sv [glob rtl/*.sv]
 read_xdc vivado/group.xdc
-synth_design -top neon_qc_storage_cut -part $part -mode out_of_context
+set mode [lindex $argv 0]
+set top [expr {$mode in {word8 word8-strided} ? "neon_qc_batch_word" : "neon_qc_storage_cut"}]
+set options {}
+if {$mode eq "word8-strided"} {set options [list -generic STRIDED=1]}
+synth_design -top $top -part $part -mode out_of_context {*}$options
 report_utilization -file utilization.rpt
 report_utilization -hierarchical -hierarchical_depth 2 -file hierarchy.rpt
 write_checkpoint -force storage.dcp

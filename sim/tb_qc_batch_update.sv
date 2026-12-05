@@ -6,7 +6,7 @@ module tb_qc_batch_update;
     reg [4:0] bank,row,group_id;reg [6*N-1:0] llr;
     wire busy,done,valid;wire [4:0] layer,grp;wire [2:0] turn;
     wire [203*N-1:0] posterior;wire [40*N-1:0] state;
-    neon_qc_batch_update #(.WORDS(WORDS)) dut(clk,rst,start,seed,bank,row,group_id,llr,busy,done,
+    neon_qc_batch_update #(.WORDS(WORDS),.STRIDED(STRIDED),.STATE38(STATE38)) dut(clk,rst,start,seed,bank,row,group_id,llr,busy,done,
         valid,layer,grp,turn,posterior,state);
     integer seeds,expected,value,issued=0,retired=0,cycles=0,first_retire=-1,last_retire=0,edges=0,degree;
     reg [4:0] er,eg;reg [2:0] et;reg [203*N-1:0] ep;reg [40*N-1:0] es;

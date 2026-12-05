@@ -1,0 +1,60 @@
+// Serialize the received QC information into fixed 3,536-byte wire records.
+// Propagate the outer-word verdict across record and codeword boundaries.
+module neon_qc_bit_records(
+    input wire clk,rst,input wire info_valid,info_bit,word_ok,info_last,output wire info_ready,
+    output reg record_valid,input wire record_ready,output wire [511:0] data,output reg fec_ok
+);
+    reg [510:0] previous_bits;
+    reg [511:0] record_bits;
+    reg [8:0] position,frame_index;
+    reg [7:0] word_index;
+    reg [5:0] beat;
+    reg good,padding;
+    wire final_beat=beat==55;
+    wire beat_end=final_beat?position==127:position==511;
+    assign info_ready=!rst && (!record_valid || record_ready);
+    for(genvar j=0;j<512;j=j+1)
+        assign data[j]=record_bits[(j/8)*8+7-j%8];
+    always @(posedge clk) begin
+        if(rst) begin
+            record_valid<=0;fec_ok<=0;position<=0;beat<=0;good<=1;
+            frame_index<=0;padding<=0;word_index<=0;
+        end else begin
+            if(record_valid && record_ready) record_valid<=0;
+            if(info_valid && info_ready) begin
+                if(info_last) word_index<=word_index==254?8'd0:word_index+1;
+                if(!padding) begin
+                    if(beat_end) begin
+                        if(final_beat) record_bits<={384'd0,info_bit,previous_bits[126:0]};
+                        else record_bits<={info_bit,previous_bits};
+                        record_valid<=1;fec_ok<=good && word_ok;good<=1;position<=0;
+                        beat<=final_beat?6'd0:beat+1;
+                        if(final_beat) begin
+                            frame_index<=frame_index+1;
+                            if(frame_index==511) padding<=1;
+                        end
+                    end else begin
+                        previous_bits[position]<=info_bit;position<=position+1;good<=good && word_ok;
+                    end
+                end
+                if(info_last && word_index==254) padding<=0;
+            end
+        end
+    end
+endmodule
+
+module neon_qc_payload_receiver(
+    input wire clk,rst,input wire [63:0] sequence_base,input wire in_valid,
+    input wire signed [3:0] llr,output wire in_ready,
+    output wire out_valid,input wire out_ready,output wire [511:0] payload,output wire [63:0] keep,
+    output wire out_last,decision,crc_ok,seq_ok,fec_ok
+);
+    wire hv,hr,hb,hl,iv,ir,ib,il,word_ok,rv,rr,rf;
+    wire [2:0] iterations;
+    wire [511:0] data;
+    neon_qc_layered_word inner_word(clk,rst,in_valid,llr,in_ready,hv,hr,hb,hl,iterations);
+    neon_qc_outer_word outer_word(clk,rst,hv,hb,hr,iv,ir,ib,il,word_ok);
+    neon_qc_bit_records records(clk,rst,iv,ib,word_ok,il,ir,rv,rr,data,rf);
+    neon_checked_payload application(clk,rst,sequence_base,rv,data,rf,rr,out_valid,out_ready,
+                                     payload,keep,out_last,decision,crc_ok,seq_ok,fec_ok);
+endmodule

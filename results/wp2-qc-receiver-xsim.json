@@ -1,0 +1,125 @@
+{
+  "source": "Native Vivado 2019.1 XSim, folded full QC/BCH decoder from sequential 4-bit channel LLR to actual 512-bit application handshakes",
+  "clock_mhz": 312.5,
+  "independent_awgn_capture": "d4efb7bf5c5665aaa846631458246ba6ad82b1c862ea2d82fd4bef4a62177030",
+  "frozen_base_edges": 830,
+  "disjoint_variable_banks": 36,
+  "cases": [
+    {
+      "name": "window",
+      "word_status_iterations": [
+        [
+          1,
+          6
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          1,
+          6
+        ]
+      ],
+      "frame_crc_seq_fec": [
+        7,
+        7,
+        7,
+        7,
+        7,
+        7
+      ],
+      "pre_crc_wrong_bits": 0,
+      "damaged_frames": 0,
+      "crc_misses": 0,
+      "xsim": {
+        "case": 0,
+        "ticks": 569836,
+        "coded": 196608,
+        "info": 170916,
+        "frames": 6,
+        "accepted": 6,
+        "bytes": 21144,
+        "input_stalls": 210834,
+        "output_stalls": 0
+      },
+      "nominal_application_gbps": 0.0927635319635825
+    },
+    {
+      "name": "control",
+      "word_status_iterations": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "frame_crc_seq_fec": [
+        7,
+        7,
+        6,
+        2,
+        2,
+        7
+      ],
+      "pre_crc_wrong_bits": 4,
+      "damaged_frames": 2,
+      "crc_misses": 0,
+      "xsim": {
+        "case": 1,
+        "ticks": 450283,
+        "coded": 196608,
+        "info": 170916,
+        "frames": 6,
+        "accepted": 3,
+        "bytes": 10572,
+        "input_stalls": 131132,
+        "output_stalls": 40
+      },
+      "nominal_application_gbps": 0.05869641980709909
+    }
+  ],
+  "delivered_bit_mismatches": 0,
+  "inputs_sha256": {
+    "rtl/qc_min_sum_lane.sv": "a8531a0ad5b8ae502135b78ec20d494c4477e80bf2c9b57e6a2be3ea187c0b5d",
+    "rtl/qc_layered_word.sv": "16611ae9bfbc1cd4b0d438b9386ce04c19698d9a17bd719c313d9e6840264d9d",
+    "rtl/qc_outer_bch.sv": "cf1c3eb50ec79d18c93a9dc379114de99449ede268dc5cbf74b9bd011a4ba4e1",
+    "rtl/qc_payload_receiver.sv": "1400db4a5a2f3a5468a5081ab047f0aa3b29fce61340c326558a84852292fb0e",
+    "rtl/fec_crc_masks.svh": "0b0ccf177cd209f64012169700d30f8962e571fa8748697b75e23b14bd97f5d6",
+    "rtl/fec_frame_check.sv": "d526dcf1c1b4e395d1857e3e8a5cc9b26fb6d974b235ef945750dcf32d745e40",
+    "rtl/fec_payload.sv": "5bd0fca7880b30ff7df96e5dbe0b47f7d6855a15a82693a88450fb7e2a55a813",
+    "rtl/qc_column_bank.mem": "9ef797c5692886a413a5ca6c0bd656f5fbb9ab1221a449cb6e4d19b4edf37897",
+    "rtl/qc_layer_banks.mem": "95bbf7f4c3a4e486c73cbdaa76e2fb50e4713bf97a13c4c92b0bfeca98e8fb5e",
+    "rtl/qc_edge_banks.mem": "04886bd9885924545a63145f114b778bfcd92b562834ae1c99399e3df2d9e99f",
+    "rtl/qc_degrees.mem": "98c35911c7f6530ea787324140fac0744d84f5a72e9d5dd029316c1361c9f1e9",
+    "rtl/qc_outer_log.mem": "ae53e7790d5245889f389b1d846f5d366f3374beb3752020ac9978eb9b4b945e",
+    "rtl/qc_outer_roots.mem": "0e5ad9f3b2ef18f33c888e2c04804ce4a59880c951cc3f479004156bec22a5d1",
+    "tools/wp2_qc_tables.py": "b1ed37bef1664aac0eedd410371e3012ed5c9d487d4185f64114ebdc2a56b710",
+    "results/wp2-qc-base.txt": "727cc50cef95733e434111894f64acb3ea6708b21bb4e900da9a9a72de627a82",
+    "sim/tb_qc_receiver.sv": "ec4d47281fa70a7dbaf28be77c975a9f15d2ab16be56a671db35289f94d86a62",
+    "tools/wp2_qc_receiver.py": "ad2a7615f983c1d13aac0a41a3752f52b7a096864e9ad48405e1d733dec18f49",
+    "tools/wp2_fec.cpp": "62d59a880af329ce15de1a2965dd38747737014858d3b8a5b9aac36151d8d299",
+    "neon100g/fec/bch.hpp": "08894c54fb1055384f450163c9c9f9627a63b3ccf39201c333a6b188d4fa0a60",
+    "neon100g/fec/product.hpp": "85a938eb2be7ffe2a5676097e84e98be5570fad713f26f30b5a2e653e0414d49",
+    "neon100g/fec/qc_ldpc.hpp": "7d1630b5c1c86359e1118d5f7703ee4a8a32f45af1bd62084f6c8be53482798a",
+    "neon100g/fec/syndrome_span.hpp": "5b12a76112d3ccf26b5a893575f6b7a3d56d6753ca845039a3382b26b53e7fb5",
+    "tools/wp2_qc_controls.cpp": "9cd9abd8c7c476fd3c606c364416109393700aec5ef8b58da2872a950415de67"
+  },
+  "evidence_sha256": {
+    "llr.mem": "49a1e8d0efc7d505499423fcdb3ea08b2fe9869862865e1bc33d0c0f740547bd",
+    "info.mem": "8e9693917f75359bb697999bb59d3d963ed2d21498eaac9653910e396fe7bcc4",
+    "status.mem": "d19629edaef90257dd97b76cdb5d3f593f9f3dc0f8865be9110cf81dfab8850e",
+    "flags.mem": "70b7d95e0e75c301521b12e920c449d1c17ee0a8948df55466372243a1fbd461",
+    "app.mem": "95e4893e571291e1080d977881be65cad001515410242ba6712f0a4901b320aa",
+    "compile.txt": "89b047882adcb2c5f35c85f9d40f5612976013238846920087b7a3e68f266f1e",
+    "elab.txt": "692fda565081d04734dd36f63a2f41bdf193b85cebb1061b551f8fd798aa5e79",
+    "sim.txt": "313d960f41cb98851712ce12f3c7508aa7649ea31fe5984e8fb395a8bd042586"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "source": "Vivado 2019.1 native OOC synthesis, one complete component accepted per clock",
+  "candidates": 16,
+  "lut": 47531,
+  "ff": 17356,
+  "dsp": 0,
+  "uram": 0,
+  "bram36": 0.0,
+  "inputs_sha256": {
+    "rtl/bch256_locator.sv": "fa4802edfa3b058a4b0ebc37449e235dd9c3fa9db0ebc3698d149f2e7f469694",
+    "rtl/bch256_chase_pair.sv": "91adc79688cc3992282df36c9fa4a064b45f7291d80e38675ea6727d71e41910",
+    "rtl/bch256_log.mem": "2e1f6f73361fc6bd03a1ba421460157670874194ba5b6db1e08b057d087ae4ac",
+    "rtl/bch256_roots.mem": "cef3a9e2be41b4e4e3dc648664d39bccd19e79fa2e81a86181c5b661d76588b8",
+    "rtl/bch256_single.mem": "532737833d9914b096ae877ae1e44861d9c8cb3235128a62b1e66b5861fcc0b4",
+    "rtl/bch256_math.svh": "a2dc9272af7d9b2dbd7be4746497156320562ee34b674ea70d6660c9d3baceb8",
+    "rtl/bch256_softvote.svh": "c0eec7c17ed5e67ae3b36f764e991cfa40515b3d27a32670031084dfb66a3fdd",
+    "rtl/spatial_chase.sv": "8ac775c4923f2bf3eb4cf1476694575bd3f46217ee4d45c166f5622246dab618",
+    "rtl/weak_tournament.sv": "d21b842c70d193800fc32804af3570e27866e686f1cbef342bd67b04128021e2",
+    "rtl/top4_component.sv": "c3b2c7968a43e3e90725624dfb41f472527e30374007801c72d4a9fe8e83b923",
+    "rtl/tpc_hard_component.sv": "799ccfa6eafdc92608f3b3129ca4f7b1cbaf53ae386430aa54742105af4c6a9e",
+    "vivado/group.xdc": "df8cad0fb6e62fa196aa4d45305f7dd91bb1a168f73d0f5fe20f74e008a89d47",
+    "vivado/top4_cost.tcl": "b970029ec8e68dbe96fbcea731e4fa2469003924e1f5e9ccff7c390d43dfb781",
+    "tools/wp2_top4_hw.py": "5124d19cfb5e3b1797201e399941739578e651fc9200111e168cb55d01507bf5"
+  },
+  "evidence_sha256": {
+    "native.txt": "ffe8986ba096f887b376c1b1201e2959e72369001e9e1920f8973e7114ec0b00",
+    "util.rpt": "e6af73b1970a6d3cf18a76f926702730894370b87258ded1c40c4bf8a0e82662",
+    "hierarchy.rpt": "00003ffd17ebb27a81b5515e3ff7ac2346d0507de7c6c1c1775716ebb8643a5d",
+    "synth.dcp": "a39c6b20993fa0ab19e11309769fab25c6ebe3c9d83bbeac90f74be83efa1798"
+  }
+}

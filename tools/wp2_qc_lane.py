@@ -1,0 +1,81 @@
+"""Measure a real compressed-state normalized min-sum check at degrees 28 and 29."""
+import argparse
+import random
+import re
+from common import DEFAULT_BIN,run_tool,stage
+from ooc import read_metrics
+from wp2_hardware import XDC,publish
+
+RTL=["rtl/qc_min_sum_lane.sv","rtl/qc_check_array.sv"]
+
+
+def packed(values,width):
+    return sum((int(x)&((1<<width)-1))<<(width*i) for i,x in enumerate(values))
+
+
+def oracle(posterior,old,n):
+    m1,m2,arg=old&7,(old>>3)&7,(old>>6)&31
+    q=posterior.copy()
+    for e in range(n):
+        magnitude=m2 if e==arg else m1
+        q[e]-= -magnitude if old&(1<<(11+e)) else magnitude
+    clamp=lambda x:min(7,(3*x+2)//4)
+    norms=[clamp(abs(v)) for v in q[:n]]
+    a,b=sorted(norms)[:2]
+    state=a+(b<<3)+(norms.index(a)<<6)
+    updated=posterior.copy()
+    for e in range(n):
+        others=q[:e]+q[e+1:n]
+        mag=clamp(min(abs(v) for v in others))
+        neg=sum(v<0 for v in others)%2
+        updated[e]=q[e]+(-mag if neg else mag)
+        state|=neg<<(11+e)
+    return updated,state
+
+
+def main(mode,lanes):
+    name=f"wp2-qc-{lanes}-check-{mode}"
+    tb="sim/tb_qc_check.sv";tcl="vivado/qc_check.tcl"
+    files=RTL+([tb] if mode=="xsim" else [XDC,tcl])+["tools/wp2_qc_lane.py"]
+    work=stage(name,files)
+    if mode=="xsim":
+        if lanes!=1: raise ValueError("The independent equality test operates per check")
+        rng=random.Random(0x514336)
+        with (work/"checks.txt").open("w",encoding="ascii",newline="\n") as f:
+            for k in range(8192):
+                n=28+(k&1)
+                p=[rng.randint(-42,42) for _ in range(29)] if k>=256 else [((k//2)%19)-9]*29
+                a,b=sorted((rng.randrange(8),rng.randrange(8)))
+                old=0 if k<256 else (rng.getrandbits(n)<<11)|(rng.randrange(n)<<6)|(b<<3)|a
+                new,s=oracle(p,old,n)
+                f.write(f"{n==29:d} {packed(p,7):x} {old:x} {packed(new,7):x} {s:x}\n")
+        run_tool(DEFAULT_BIN,"xvlog",["--sv",*RTL,tb],work,"compile.txt")
+        run_tool(DEFAULT_BIN,"xelab",["--mt","2","--timescale","1ns/1ps","tb_qc_check","-s","unit"],work,"elab.txt")
+        run_tool(DEFAULT_BIN,"xsim",["unit","-R"],work,"sim.txt")
+        if "NEON_QC_CHECK_PASS checks=8192" not in (work/"sim.txt").read_text(errors="replace"): raise ValueError("QC lane comparison failed")
+        logs=["checks.txt","compile.txt","elab.txt","sim.txt"]
+        data={"source":"Native XSim vs direct leave-one-out check computation",
+              "checks":8192,"active_edges_checked":4096*(28+29),"compressed_state_bits":40}
+    else:
+        run_tool(DEFAULT_BIN,"vivado",["-mode","batch","-nolog","-nojournal","-source",tcl,"-tclargs",str(lanes),mode],work,"native.txt")
+        logs=["native.txt","utilization.rpt","hierarchy.rpt","unit.dcp"]
+        if mode=="ooc":
+            metrics=read_metrics(work);logs.extend(["route.rpt","timing.rpt","drc.rpt","internal.txt"])
+            timing={}
+            for row in (work/"internal.txt").read_text().splitlines():
+                which,slack,start,end=row.split();timing[which]={"slack_ns":float(slack),"from":start,"to":end}
+            data={"source":"Vivado 2019.1 SLR3 OOC placement and routing","lanes":lanes,"metrics":metrics,"internal":timing}
+        else:
+            rpt=(work/"utilization.rpt").read_text(errors="replace")
+            def used(label):
+                hit=re.search(r"^\|\s*"+label+r"\s*\*?\s*\|\s*([\d,]+)",rpt,re.M)
+                if not hit: raise ValueError("Missing QC utilization "+label)
+                return int(hit[1].replace(",",""))
+            data={"source":"Vivado 2019.1 OOC synthesis of independent check columns with independent data",
+                  "lanes":lanes,"lut":used("CLB LUTs"),"ff":used("CLB Registers"),"dsp":used("DSPs")}
+    publish(name,work,files,logs,data)
+
+
+if __name__=="__main__":
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument("mode",choices=("xsim","synth","ooc"));p.add_argument("--lanes",type=int,choices=(1,8),default=1)
+    a=p.parse_args();main(a.mode,a.lanes)

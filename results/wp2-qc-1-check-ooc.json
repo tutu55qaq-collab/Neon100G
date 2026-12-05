@@ -1,0 +1,90 @@
+{
+  "source": "Vivado 2019.1 SLR3 OOC placement and routing",
+  "lanes": 1,
+  "metrics": {
+    "wns_ns": 1.292,
+    "tns_ns": 0.0,
+    "setup_fail": 0,
+    "setup_endpoints": 1764,
+    "whs_ns": -0.08,
+    "ths_ns": -3.689,
+    "hold_fail": 175,
+    "hold_endpoints": 1764,
+    "wpws_ns": 1.325,
+    "tpws_ns": 0.0,
+    "pulse_fail": 0,
+    "pulse_endpoints": 1511,
+    "lut": 859,
+    "ff": 1511,
+    "dsp": 0,
+    "bram36_equivalent": 0.0,
+    "uram": 0,
+    "routable_nets": 1627,
+    "routed_nets": 1627,
+    "route_errors": 0,
+    "physical_counts_slr0_to_slr3": {
+      "lut": [
+        0,
+        0,
+        0,
+        859
+      ],
+      "ff": [
+        0,
+        0,
+        0,
+        1511
+      ],
+      "dsp": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "bram36_equivalent": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "uram": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "dsp_slr": "SLR3",
+    "drc_violations": 0,
+    "drc_by_rule": {}
+  },
+  "internal": {
+    "setup": {
+      "slack_ns": 1.292,
+      "from": "lifted[0].update/reduce[4].pair[1].saved_reg[10]/C",
+      "to": "lifted[0].update/write_edge[24].next_value_reg[5]/D"
+    },
+    "hold": {
+      "slack_ns": 0.063,
+      "from": "lifted[0].update/read_edge[1].cavity_reg[0]/C",
+      "to": "lifted[0].update/q_delay/pipe_reg[0][7]/D"
+    }
+  },
+  "inputs_sha256": {
+    "rtl/qc_min_sum_lane.sv": "a8531a0ad5b8ae502135b78ec20d494c4477e80bf2c9b57e6a2be3ea187c0b5d",
+    "rtl/qc_check_array.sv": "4ca6fe9546b2fcde103520062a753375478e3703368c78e30ab870ee40e514d1",
+    "vivado/group.xdc": "df8cad0fb6e62fa196aa4d45305f7dd91bb1a168f73d0f5fe20f74e008a89d47",
+    "vivado/qc_check.tcl": "f0c7b9801bc256031733dc1e53b5da468c515a86646328cdb4ee536623696ad4",
+    "tools/wp2_qc_lane.py": "3f8c9a49b9701e02b159c3309e604e9ccbdb3a46dc5f91cf8d5baedee3629137"
+  },
+  "evidence_sha256": {
+    "native.txt": "3562dbcea39d961c994225c231e8631d43949a3e77a48978fb9eba29e764f964",
+    "utilization.rpt": "173794ecf125e2ed8e55001f0fd8e78da9195cdbf909580f2901388b77be3899",
+    "hierarchy.rpt": "0ef45d997930c704fbd7752fe6d0a739e60c0e973331f1f92230971a81bdf259",
+    "unit.dcp": "00628584c05aeb490e3304c49a008da125a3c9801742601af65e3d8405452a09",
+    "route.rpt": "b86b4a3ddb1872a3a8afb20b7eee44d01c3e1b574e5e5a1e85d67628547aa873",
+    "timing.rpt": "dc0a543064d0055f60ddb2d2c5f31da0722b6cc864ceeb94b1f66562f643db36",
+    "drc.rpt": "849f9eda6c674b4e2fdd6dcc25c8c56127d1bc7e5d7b7fd75c6a6a3338492483",
+    "internal.txt": "fd3368670c610edb62f8a017763d634f5a5fd7af6bb6167ae23edc2b11ad4919"
+  }
+}

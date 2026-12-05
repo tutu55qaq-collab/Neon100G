@@ -98,7 +98,7 @@ def main():
             "required_checks_per_tick":qc_checks/target_clock_budget,"required_edge_updates_per_tick":qc_edges/target_clock_budget,
             "one_256_check_layer_per_tick_ideal_application_gbps":avg_payload*.3125/(6*len(degrees))},
          "full_speed_tpc_ooc_or_bitstream":None,"inputs_sha256":inputs,"script_sha256":digest(ROOT/"tools/wp2_top4_gate.py")}
-    p=ROOT/"results/wp2-top4-gate.json";p.write_text(json.dumps(out,indent=2)+"\n",encoding="utf-8")
+    p=ROOT/"results/wp2-top4-gate.json";p.write_bytes((json.dumps(out,indent=2)+"\n").encode("utf-8"))
     print("Chase stop-loss",stopped,"LUTs",costs,"schedules",options,flush=True)
 
 

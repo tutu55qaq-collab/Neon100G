@@ -76,7 +76,7 @@ def main(workers):
             "elapsed_seconds":monotonic()-start,"columns":["noise_seed",*COUNTS],"inputs_sha256":inputs,
             "baseline_sha256":{p.name:digest(p) for p in (range_file,hold_file)},"points":output}
     dest=ROOT/"results/wp2-top4-awgn.json";tmp=dest.with_suffix(".tmp")
-    tmp.write_text(json.dumps(result,separators=(",",":"))+"\n",encoding="ascii");tmp.replace(dest)
+    tmp.write_bytes((json.dumps(result,separators=(",",":"))+"\n").encode("ascii"));tmp.replace(dest)
     for p in output:
         t=p["totals"]; print(p["target"],p["schedule"],t["frames"],t["rejected_frames"],t["known_application_errors"],flush=True)
 

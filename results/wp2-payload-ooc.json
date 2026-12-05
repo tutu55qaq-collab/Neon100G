@@ -1,0 +1,85 @@
+{
+  "source": "Vivado 2019.1 SLR3 placement and routing",
+  "top": "neon_fec_payload",
+  "metrics": {
+    "wns_ns": -2.695,
+    "tns_ns": -5086.948,
+    "setup_fail": 3275,
+    "setup_endpoints": 6356,
+    "whs_ns": -0.022,
+    "ths_ns": -0.847,
+    "hold_fail": 80,
+    "hold_endpoints": 6356,
+    "wpws_ns": 1.058,
+    "tpws_ns": 0.0,
+    "pulse_fail": 0,
+    "pulse_endpoints": 1741,
+    "lut": 9477,
+    "ff": 1725,
+    "dsp": 0,
+    "bram36_equivalent": 7.5,
+    "uram": 0,
+    "routable_nets": 10648,
+    "routed_nets": 10648,
+    "route_errors": 0,
+    "physical_counts_slr0_to_slr3": {
+      "lut": [
+        0,
+        0,
+        0,
+        9477
+      ],
+      "ff": [
+        0,
+        0,
+        0,
+        1725
+      ],
+      "dsp": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "bram36_equivalent": [
+        0.0,
+        0.0,
+        0.0,
+        7.5
+      ],
+      "uram": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "dsp_slr": "SLR3",
+    "drc_violations": 0,
+    "drc_by_rule": {}
+  },
+  "register_paths": {
+    "setup_slack_ns": "-2.695",
+    "setup_from": "pack/row_reg[3]/C",
+    "setup_to": "pack/invalid_bits_reg[417]/D",
+    "hold_slack_ns": "0.061",
+    "hold_from": "output_buffer/checker_unit/expected_seq_reg[18]/C",
+    "hold_to": "output_buffer/checker_unit/expected_seq_reg[18]/D"
+  },
+  "inputs_sha256": {
+    "rtl/fec_crc_masks.svh": "0b0ccf177cd209f64012169700d30f8962e571fa8748697b75e23b14bd97f5d6",
+    "rtl/fec_frame_check.sv": "d526dcf1c1b4e395d1857e3e8a5cc9b26fb6d974b235ef945750dcf32d745e40",
+    "rtl/fec_payload.sv": "5bd0fca7880b30ff7df96e5dbe0b47f7d6855a15a82693a88450fb7e2a55a813",
+    "vivado/wp2_unit.tcl": "eb44adaf9023455ee3a74b7740f96897a28e5ec77d3c393549f148c41c94eea9",
+    "vivado/group.xdc": "df8cad0fb6e62fa196aa4d45305f7dd91bb1a168f73d0f5fe20f74e008a89d47"
+  },
+  "evidence_sha256": {
+    "native.txt": "e4dbc2962e653327b9bd2d76a55b602fc17214d8fe80a3ebec20b0275b5b3be3",
+    "route.rpt": "0902e0e2bf36a1dab2885881e010ee6db03ae32b568f515c81a5185a1dca0389",
+    "timing.rpt": "35c307ed83e457deec74fa9b72d5ef1b968e1817ba5a13a77aefb8c784e6ed6e",
+    "utilization.rpt": "893b6d11ada2a8627ee745c0641058b9dfa8b677f495c780525eefc98b7fb60b",
+    "drc.rpt": "caaabb30a89924e4f233c28dc2a99914b2ef3983489bdddf5ba3df761417ed45",
+    "internal-paths.txt": "31e8469d92eddb0cf78e263704335789960fd4af1d1a0e51485558ab74a09f47",
+    "unit.dcp": "517fbb8be5cb8f4b00eb869a634811d623066b54a2ebb45048f0454a38b8c512"
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "source": "Vivado 2019.1 SLR3 post-pass OOC",
+  "metrics": {
+    "wns_ns": 0.314,
+    "tns_ns": 0.0,
+    "setup_fail": 0,
+    "setup_endpoints": 4337,
+    "whs_ns": -0.135,
+    "ths_ns": -18.184,
+    "hold_fail": 137,
+    "hold_endpoints": 4337,
+    "wpws_ns": 1.058,
+    "tpws_ns": 0.0,
+    "pulse_fail": 0,
+    "pulse_endpoints": 1325,
+    "lut": 1073,
+    "ff": 1139,
+    "dsp": 0,
+    "bram36_equivalent": 0.5,
+    "uram": 0,
+    "routable_nets": 1834,
+    "routed_nets": 1834,
+    "route_errors": 0,
+    "physical_counts_slr0_to_slr3": {
+      "lut": [
+        0,
+        0,
+        0,
+        1073
+      ],
+      "ff": [
+        0,
+        0,
+        0,
+        1139
+      ],
+      "dsp": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "bram36_equivalent": [
+        0.0,
+        0.0,
+        0.0,
+        0.5
+      ],
+      "uram": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "dsp_slr": "SLR3",
+    "drc_violations": 1,
+    "drc_by_rule": {
+      "RTSTAT-10": {
+        "severity": "Warning",
+        "count": 1
+      }
+    }
+  },
+  "register_paths": {
+    "setup_slack_ns": "0.314",
+    "setup_from": "pos_reg[0]/C",
+    "setup_to": "eliminate[0].coefficient_reg[3]/CE",
+    "hold_slack_ns": "0.068",
+    "hold_from": "delta_reg[0][2]/C",
+    "hold_to": "local_columns.term_reg[0][2]/D"
+  },
+  "inputs_sha256": {
+    "rtl/syndrome_span_pipe.sv": "ce2b219c777e6ee2838d09692fa31e75ed941b7c6994abe1e6e211f79fc19ca1",
+    "rtl/bch256_math.svh": "a2dc9272af7d9b2dbd7be4746497156320562ee34b674ea70d6660c9d3baceb8",
+    "vivado/wp2_unit.tcl": "eb44adaf9023455ee3a74b7740f96897a28e5ec77d3c393549f148c41c94eea9",
+    "vivado/group.xdc": "df8cad0fb6e62fa196aa4d45305f7dd91bb1a168f73d0f5fe20f74e008a89d47"
+  },
+  "evidence_sha256": {
+    "native.txt": "92991d476bc984fce8feec79c3b3fcbba241b12a62f14766e817470f2fbad933",
+    "timing.rpt": "4d0583dd3cb86bd9cd082763408f01887617661f1a2ea4f064705c4620ee1feb",
+    "utilization.rpt": "1ce579c8a4e995bcd60c0de5e69fb3535fe60c12a6bd7fe6096373ff5c61a2b9",
+    "route.rpt": "eaca070d65544791523c215a5ff37fffba841bd4226c6923e6b107093094d474",
+    "drc.rpt": "4ebfb40327493f64a07005dc67ba5070c0c56ef90ae910d632fe31f146c6f9c3",
+    "internal-paths.txt": "bf220a4d0ff138ea0ab5e7f4639367a5978877273d87b61143cce3f4ba8e368f",
+    "unit.dcp": "109995f40159c8d62a52c8ede2f722f316212c44957409e3312a11227fc3a04e"
+  }
+}

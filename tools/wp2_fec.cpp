@@ -221,8 +221,43 @@ static void four_round_window() {
     reference.write(reinterpret_cast<const char*>(records.data()),records.size());
     if(!reference) throw std::runtime_error("Four-round terminal reference");
 }
+static void encode_test_word() {
+    std::ifstream input("information.bin",std::ios::binary);
+    Bits information(Product256::K);
+    input.read(reinterpret_cast<char*>(information.data()),information.size());
+    if(!input || input.peek()!=std::ifstream::traits_type::eof() ||
+       std::any_of(information.begin(),information.end(),[](uint8_t bit){return bit>1;}))
+        throw std::runtime_error("Expected one product word of unpacked information bits");
+    Product256 encoder;
+    const auto word=encoder.encode(information);
+    std::ofstream output("encoded.bin",std::ios::binary);
+    output.write(reinterpret_cast<const char*>(word.data()),word.size());
+    if(!output) throw std::runtime_error("Could not write the encoded control word");
+}
+static void encode_output_superframe() {
+    const auto records=make_records();
+    std::ofstream reference("superframe-records.bin",std::ios::binary);
+    reference.write(reinterpret_cast<const char*>(records.data()),records.size());
+    std::ofstream coded("superframe-codewords.bin",std::ios::binary);
+    Product256 encoder;
+    std::mt19937 fill(0x60652);
+    for(int w=0;w<WORDS;++w) {
+        Bits info(Product256::K);
+        for(int j=0;j<Product256::K;++j) {
+            const unsigned index=w*Product256::K+j;
+            info[j]=index<records.size()*8?(records[index/8]>>(7-index%8))&1:fill()&1;
+        }
+        const auto word=encoder.encode(info);
+        std::array<uint8_t,Product256::N/8> packed{};
+        for(int j=0;j<Product256::N;++j) packed[j/8]|=uint8_t(word[j]<<(j%8));
+        coded.write(reinterpret_cast<const char*>(packed.data()),packed.size());
+    }
+    if(!reference || !coded) throw std::runtime_error("Could not write the encoded superframe");
+}
 int main(int argc,char** argv) {
     try {
+        if(argc==2 && std::string(argv[1])=="--encoded-superframe") {encode_output_superframe();return 0;}
+        if(argc==2 && std::string(argv[1])=="--encode-word") {encode_test_word();return 0;}
         if(argc==2 && std::string(argv[1])=="--four-round-window") {four_round_window();return 0;}
         const bool refined=argc==4 && std::string(argv[2])=="refined";
         const bool sweep=argc==5 && std::string(argv[2])=="product";

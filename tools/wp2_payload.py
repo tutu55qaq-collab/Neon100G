@@ -12,6 +12,10 @@ from wp2_pair import FILES
 K=239*239
 SIZE=3536
 BASE=0x100000000
+RECEIVER_RTL=[*FILES,"rtl/bch256_math.svh","rtl/chase_component.sv","rtl/rectangle_check.sv",
+              "rtl/syndrome_span.sv","rtl/syndrome_span_pipe.sv","rtl/product_decoder.sv","rtl/llr_rate_fifo.sv",
+              "rtl/product_rx.sv","rtl/fec_receiver.sv"]
+PAYLOAD_RTL=["rtl/fec_crc_masks.svh","rtl/fec_frame_check.sv","rtl/fec_payload.sv"]
 
 
 def capture(name):
@@ -71,24 +75,7 @@ def isolated_fec_rejection(case):
     return word,skip,seq,rows,tested
 
 
-def main(full,physical):
-    receiver=[*FILES,"rtl/bch256_math.svh","rtl/chase_component.sv","rtl/rectangle_check.sv",
-              "rtl/syndrome_span.sv","rtl/syndrome_span_pipe.sv","rtl/product_decoder.sv","rtl/llr_rate_fifo.sv",
-              "rtl/product_rx.sv","rtl/fec_receiver.sv"]
-    io=["rtl/fec_crc_masks.svh","rtl/fec_frame_check.sv","rtl/fec_payload.sv"]
-    name="wp2-"+("receiver" if full else "payload")+("-ooc" if physical else "-xsim")
-    files=(receiver if full else [])+io+([TCL,XDC] if physical else ["sim/tb_fec_payload.sv","tools/wp2_payload.py"])
-    work=stage(name,files)
-    if physical:
-        top="neon_fec_receiver" if full else "neon_fec_payload"
-        run_tool(DEFAULT_BIN,"vivado",["-mode","batch","-nolog","-nojournal","-source",TCL,"-tclargs",top],work,"native.txt")
-        paths=dict(line.split(" ",1) for line in (work/"internal-paths.txt").read_text().splitlines())
-        out={"source":"Vivado 2019.1 SLR3 placement and routing","top":top,"metrics":read_metrics(work),"register_paths":paths}
-        publish(name,work,files,["native.txt","route.rpt","timing.rpt","utilization.rpt","drc.rpt","internal-paths.txt","unit.dcp"],out)
-        return
-    inputs=("wp2-window-xsim","wp2-four-round-stream-xsim")
-    cases=[*capture(inputs[0]),*capture(inputs[1])]
-    if not full: cases.extend((wrap_case(),isolated_fec_rejection(cases[0])))
+def simulate_cases(work,files,cases,bench):
     with (work/"payload-input.txt").open("w",encoding="ascii",newline="\n") as f:
         for i,(word,skip,seq,rows,frames) in enumerate(cases):
             if not 0<=skip<8*SIZE: raise ValueError("Frame phase")
@@ -98,7 +85,6 @@ def main(full,physical):
                 f.write(f"{verdict:03b}\n")
                 for off in range(0,SIZE,64): f.write(f"{int.from_bytes(frame[off:off+64],'little'):0128x}\n")
     run_tool(DEFAULT_BIN,"xvlog",["--sv",*[s for s in files if s.endswith(".sv")]],work,"compile.txt")
-    bench="tb_fec_receiver" if full else "tb_fec_payload"
     run_tool(DEFAULT_BIN,"xelab",["--mt","2","--timescale","1ns/1ps",bench,"-s","payload"],work,"elab.txt")
     run_tool(DEFAULT_BIN,"xsim",["payload","-R"],work,"sim.txt")
     log=(work/"sim.txt").read_text(errors="replace")
@@ -107,6 +93,37 @@ def main(full,physical):
     for r,case in zip(rows,cases):
         accepted=sum(v==7 for v,_ in case[-1])
         if (r["delivered"],r["bytes"],r["rejected"])!=(accepted,3524*accepted,len(case[-1])-accepted): raise ValueError(r)
+    return rows
+
+
+def route_payload(name,top,work,files):
+    run_tool(DEFAULT_BIN,"vivado",["-mode","batch","-nolog","-nojournal","-source",TCL,"-tclargs",top],work,"native.txt")
+    paths=dict(line.split(" ",1) for line in (work/"internal-paths.txt").read_text().splitlines())
+    out={"source":"Vivado 2019.1 SLR3 placement and routing","top":top,"metrics":read_metrics(work),"register_paths":paths}
+    logs=["native.txt","route.rpt","timing.rpt","utilization.rpt","drc.rpt","internal-paths.txt","unit.dcp"]
+    if top in ("neon_fec_paired_payload","neon_fec_paired_receiver"):
+        logs.extend(["hierarchy.rpt","internal-setup.rpt","internal-hold.rpt"])
+        trace=(work/"internal-setup.rpt").read_text(errors="replace")
+        delay=re.search(r"Data Path Delay:\s+([\d.]+)ns\s+\(logic ([\d.]+)ns\s+\([\d.]+%\)\s+route ([\d.]+)ns\s+\(([\d.]+)%\)",trace)
+        levels=re.search(r"Logic Levels:\s+(\d+)",trace)
+        if not delay or not levels: raise ValueError("Missing internal setup path breakdown")
+        out["critical_internal_setup"]={key:float(value) for key,value in zip(
+            ("data_ns","logic_ns","routing_ns","routing_percent"),delay.groups())}
+        out["critical_internal_setup"]["logic_levels"]=int(levels[1])
+    publish(name,work,files,logs,out)
+
+
+def main(full,physical):
+    name="wp2-"+("receiver" if full else "payload")+("-ooc" if physical else "-xsim")
+    files=(RECEIVER_RTL if full else [])+PAYLOAD_RTL+([TCL,XDC] if physical else ["sim/tb_fec_payload.sv","tools/wp2_payload.py"])
+    work=stage(name,files)
+    if physical:
+        route_payload(name,"neon_fec_receiver" if full else "neon_fec_payload",work,files)
+        return
+    inputs=("wp2-window-xsim","wp2-four-round-stream-xsim")
+    cases=[*capture(inputs[0]),*capture(inputs[1])]
+    if not full: cases.extend((wrap_case(),isolated_fec_rejection(cases[0])))
+    rows=simulate_cases(work,files,cases,"tb_fec_receiver" if full else "tb_fec_payload")
     if not full and not any(r["in_stalls"] and r["out_stalls"] for r in rows): raise ValueError("Missing output bank backpressure")
     out={"source":"Vivado 2019.1 native XSim, enabled bytes actually accepted on a 512-bit application port",
          "input_boundary":"original signed LLR chunks" if full else "decoded word rows",

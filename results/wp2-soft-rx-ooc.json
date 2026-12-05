@@ -1,0 +1,104 @@
+{
+  "source": "Vivado 2019.1 SLR3 OOC placement and routing",
+  "top": "neon_product_rx",
+  "metrics": {
+    "wns_ns": -4.274,
+    "tns_ns": -144372.562,
+    "setup_fail": 94327,
+    "setup_endpoints": 141507,
+    "whs_ns": -0.036,
+    "ths_ns": -0.1,
+    "hold_fail": 4,
+    "hold_endpoints": 141507,
+    "wpws_ns": 0.9,
+    "tpws_ns": 0.0,
+    "pulse_fail": 0,
+    "pulse_endpoints": 32779,
+    "lut": 135930,
+    "ff": 20445,
+    "dsp": 0,
+    "bram36_equivalent": 12.5,
+    "uram": 16,
+    "routable_nets": 133741,
+    "routed_nets": 133741,
+    "route_errors": 0,
+    "physical_counts_slr0_to_slr3": {
+      "lut": [
+        0,
+        0,
+        0,
+        135930
+      ],
+      "ff": [
+        0,
+        0,
+        0,
+        20445
+      ],
+      "dsp": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "bram36_equivalent": [
+        0.0,
+        0.0,
+        0.0,
+        12.5
+      ],
+      "uram": [
+        0,
+        0,
+        0,
+        16
+      ]
+    },
+    "dsp_slr": "SLR3",
+    "drc_violations": 1,
+    "drc_by_rule": {
+      "RTSTAT-10": {
+        "severity": "Warning",
+        "count": 1
+      }
+    }
+  },
+  "register_paths": {
+    "setup_slack_ns": "-4.274",
+    "setup_from": "decoder/component/buckets_reg[3][59]/C",
+    "setup_to": "decoder/component/weak_mag_reg[5][1]/D",
+    "hold_slack_ns": "0.062",
+    "hold_from": "decoder/checker_core/failed_cols_reg[141]/C",
+    "hold_to": "decoder/channel_cols_reg[141]/D"
+  },
+  "candidate_schedule": [
+    64,
+    64,
+    64,
+    64
+  ],
+  "inputs_sha256": {
+    "rtl/bch256_locator.sv": "fa4802edfa3b058a4b0ebc37449e235dd9c3fa9db0ebc3698d149f2e7f469694",
+    "rtl/bch256_chase_pair.sv": "91adc79688cc3992282df36c9fa4a064b45f7291d80e38675ea6727d71e41910",
+    "rtl/bch256_log.mem": "2e1f6f73361fc6bd03a1ba421460157670874194ba5b6db1e08b057d087ae4ac",
+    "rtl/bch256_roots.mem": "cef3a9e2be41b4e4e3dc648664d39bccd19e79fa2e81a86181c5b661d76588b8",
+    "rtl/bch256_single.mem": "532737833d9914b096ae877ae1e44861d9c8cb3235128a62b1e66b5861fcc0b4",
+    "rtl/bch256_math.svh": "a2dc9272af7d9b2dbd7be4746497156320562ee34b674ea70d6660c9d3baceb8",
+    "rtl/chase_component.sv": "c85bf3b84fe98afe2ca172801726a165e22011428189c705fb7505bbc7e70a32",
+    "rtl/rectangle_check.sv": "0f84f18ad0a00f685e5be4a1be8c5263cd98273ce312db441cc0c072f6b99289",
+    "rtl/product_decoder.sv": "51d9a93b005fadeaaed66f3eee88b6fccbdcb45c18de746a57002b4823766a83",
+    "rtl/llr_rate_fifo.sv": "48ac069d31730d1b5aa3f5c602d0d38342cd42c87695966e682f198fa85c486e",
+    "rtl/product_rx.sv": "91c7e24ad278216e8f77a6b80d28f26a57f19eec9abedb78033ee4e9639b1a0d",
+    "vivado/wp2_unit.tcl": "4b051b1d880520d2eba8601f25e42292d920e2752b53ef423aeba613369339f5",
+    "vivado/group.xdc": "df8cad0fb6e62fa196aa4d45305f7dd91bb1a168f73d0f5fe20f74e008a89d47"
+  },
+  "evidence_sha256": {
+    "native.txt": "71a05f951e051d0df21246188647037e5ef5e5decb527951f7c9fc7925cdc0d5",
+    "timing.rpt": "2d6ff6fd52da67193aec287e3f92ace249c346db06fb4467976c0bfafe796083",
+    "utilization.rpt": "e10188e8e464a797b5c01a7d38be0b5500f191c1778c588f7a6ce84d4e4bd623",
+    "route.rpt": "dd31af22afc93359cb34b17aa8fe3ab205e1228b80c3ad8a49bdb3b140fc2064",
+    "drc.rpt": "005c3857dbb7a251d8de55a4ca0e3d6068219db9705606d42276d88e1fad5fa2",
+    "internal-paths.txt": "a46d61c9fc1d0814e7d0f44c8ec7b90dc058597e46c0f509bec7e37c8009473a",
+    "unit.dcp": "4533eef3b2ce3b40cc17fbc682eccfbeed73de852c358dcf41ef525dfb414014"
+  }
+}

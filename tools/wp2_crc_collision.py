@@ -1,4 +1,5 @@
 """Exercise a CRC-undetected application error through actual product decoding and frame release."""
+import argparse
 import subprocess
 import zlib
 
@@ -69,12 +70,15 @@ def read_port(work, reference, groups):
     return out
 
 
-def main():
+def main(paired):
     names = ["clean control", "valid alternate product word", "alternate word with a correctable 4x4 pattern"]
     sources, model, env, binary = build()
     files = [*RECEIVER_RTL, *PAYLOAD_RTL, "sim/tb_fec_payload.sv", "sim/tb_fec_crc_collision.sv",
              "tools/wp2_crc_collision.py", "tools/wp2_payload.py", *sources]
-    work = stage("wp2-crc-collision-xsim", files)
+    name = "wp2-paired-crc-collision-xsim" if paired else "wp2-crc-collision-xsim"
+    if paired:
+        files += ["rtl/fec_paired_payload.sv", "rtl/fec_paired_receiver.sv"]
+    work = stage(name, files)
     if any(digest(model / src) != digest(work / src) for src in sources):
         raise ValueError("Encoder source changed between builds")
     reference = records()
@@ -101,18 +105,22 @@ def main():
             rows.append((1, soft, "0"))
         cases.append((0, 0, BASE, rows, [(7, frame) for frame in expected[:2]]))
         distances.append(sum(a != b for a, b in zip(word, original_word)))
-    counters = simulate_cases(work, files, cases, "tb_fec_crc_collision")
+    bench = "tb_fec_paired_crc_collision" if paired else "tb_fec_crc_collision"
+    counters = simulate_cases(work, files, cases, bench)
     measured = read_port(work, reference[:2], names)
     for row, distance in zip(measured, distances):
         row["channel_hard_flips_relative_to_transmitter"] = distance
     out = {"source": "Directed Vivado 2019.1 XSim from signed LLR to captured payload bytes; excluded from AWGN",
+           "top": "neon_fec_paired_receiver" if paired else "neon_fec_receiver",
            "frames_per_word_checked": 2, "record_bytes": SIZE, "coded_bits_per_word": 65536,
            "original_and_alternate_first_frame_crc_hex": reference[0][-4:].hex(),
            "nominal_channel_llr_magnitude": 7, "cases": measured, "native_counters": counters}
-    publish("wp2-crc-collision-xsim", work, files,
+    publish(name, work, files,
             ["payload-input.txt", "transmitted-records.bin", "alternate-records.bin", "collision-port.txt",
              "compile.txt", "elab.txt", "sim.txt"], out)
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--paired", action="store_true", help="Exercise the two-row output and locally verified repair")
+    main(parser.parse_args().paired)

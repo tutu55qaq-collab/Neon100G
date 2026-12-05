@@ -1,0 +1,74 @@
+{
+  "source": "Vivado 2019.1 XSim on aligned FEC records, independent Python zlib and sequence oracle",
+  "input_bytes_per_beat": 64,
+  "input_beats_per_record": 56,
+  "corpus": {
+    "AWGN 763047936": {
+      "frames": 512,
+      "accepted": 512,
+      "rejected": 0,
+      "crc_misses": 0,
+      "wrong_bits": 0,
+      "delivered_wrong_bits": 0,
+      "corrupt_payload_frames": 0,
+      "crc_failures": 0,
+      "sequence_failures": 0,
+      "fec_rejected": 0
+    },
+    "AWGN 763071877": {
+      "frames": 5,
+      "accepted": 2,
+      "rejected": 3,
+      "crc_misses": 0,
+      "wrong_bits": 113,
+      "delivered_wrong_bits": 0,
+      "corrupt_payload_frames": 3,
+      "crc_failures": 3,
+      "sequence_failures": 0,
+      "fec_rejected": 3
+    },
+    "AWGN 763113841": {
+      "frames": 5,
+      "accepted": 2,
+      "rejected": 3,
+      "crc_misses": 0,
+      "wrong_bits": 80,
+      "delivered_wrong_bits": 0,
+      "corrupt_payload_frames": 2,
+      "crc_failures": 2,
+      "sequence_failures": 0,
+      "fec_rejected": 3
+    }
+  },
+  "observed_native_counters": {
+    "frames": 522,
+    "accepted": 516,
+    "rejected": 6,
+    "crc_misses": 0,
+    "wrong_bits": 193,
+    "delivered_wrong_bits": 0,
+    "decision_stalls": 34,
+    "longest_input_run": 1736
+  },
+  "awgn_decoder_inputs_sha256": {
+    "tools/wp2_fec.cpp": "62d59a880af329ce15de1a2965dd38747737014858d3b8a5b9aac36151d8d299",
+    "neon100g/fec/bch.hpp": "08894c54fb1055384f450163c9c9f9627a63b3ccf39201c333a6b188d4fa0a60",
+    "neon100g/fec/product.hpp": "85a938eb2be7ffe2a5676097e84e98be5570fad713f26f30b5a2e653e0414d49",
+    "neon100g/fec/qc_ldpc.hpp": "7d1630b5c1c86359e1118d5f7703ee4a8a32f45af1bd62084f6c8be53482798a",
+    "neon100g/fec/syndrome_span.hpp": "5b12a76112d3ccf26b5a893575f6b7a3d56d6753ca845039a3382b26b53e7fb5",
+    "wp2-varied-awgn.json": "b75c0f3ae36ddf40ff9d4741fcdd07d51664ca09df080d03c717b9fa9b32537a"
+  },
+  "sample_selection": "One clean superframe, every changed or FEC-rejected record, and their immediate neighbors",
+  "inputs_sha256": {
+    "rtl/fec_frame_check.sv": "d526dcf1c1b4e395d1857e3e8a5cc9b26fb6d974b235ef945750dcf32d745e40",
+    "rtl/fec_crc_masks.svh": "0b0ccf177cd209f64012169700d30f8962e571fa8748697b75e23b14bd97f5d6",
+    "sim/tb_fec_frame_check.sv": "46b8bcef3eb66463471a7e149149a0bbc794ef340a48972e664a301f87686259",
+    "tools/wp2_frame_crc.py": "84c46c6f36828db602ceed4e9ec0cc5c63b8b7290207fbba9e381472d9c3c150"
+  },
+  "evidence_sha256": {
+    "frame-input.txt": "b9536bc08b73059dc32511fad8151f2908d3259fc52cc2efe0584c5e0c4725ab",
+    "compile.txt": "dca12823ae8b133da62cc6acd872165b9e6e146eb6a2e944fcaced5f5f118e83",
+    "elab.txt": "d5a218c29207269cbf488a1179b1a874988fa2816f26d88f0af806554bdb153f",
+    "sim.txt": "d4114c1d7367b1f3e1ef101ef9e69a66649a9bd2774306d9be72a330f39581fc"
+  }
+}

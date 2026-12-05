@@ -1,5 +1,5 @@
 `timescale 1ns/1ps
-module tb_fec_payload #(parameter FULL=0,PAIRED=0);
+module tb_fec_payload #(parameter FULL=0,PAIRED=0,SUPERFRAME=0);
     reg clk=0,rst=1,iv=0,ord=0;reg [7:0] first_word;reg [14:0] skip;reg [63:0] base;
     reg [4:0] chunks;reg [1791:0] llrs;reg [255:0] row,next_row;reg good,last;
     wire ir,ov,ol,dv,crc,seq,fec,row_fire;wire [511:0] data;wire [63:0] keep;
@@ -18,7 +18,7 @@ module tb_fec_payload #(parameter FULL=0,PAIRED=0);
         assign row_fire=iv && ir;
     end
     always #1.6 clk=~clk;
-    localparam MAX_ROWS=PAIRED?255*256:1536,MAX_FRAMES=PAIRED?512:16;
+    localparam MAX_ROWS=(PAIRED || SUPERFRAME)?255*256:1536,MAX_FRAMES=(PAIRED || SUPERFRAME)?512:16;
     reg [1023:0] soft_rows[0:MAX_ROWS-1];reg [255:0] hard_rows[0:MAX_ROWS-1];reg [0:0] row_ok[0:MAX_ROWS-1];
     reg [2:0] verdict[0:MAX_FRAMES-1];reg [511:0] expected[0:MAX_FRAMES*56-1];integer delivered_frame[0:MAX_FRAMES-1];
     reg held;reg [576:0] saved;reg [63:0] mask;
@@ -42,7 +42,7 @@ module tb_fec_payload #(parameter FULL=0,PAIRED=0);
             while(read_rows<nrows || notices<frames || delivered<allowed) begin
                 @(negedge clk);
                 // The four-round rate run has a perpetually ready application interface.
-                ord=FULL?(id==2 || ticks%53!=4):((PAIRED && (id==2 || id==5)) || ticks%571>=360);
+                ord=SUPERFRAME || (FULL?(id==2 || ticks%53!=4):((PAIRED && (id==2 || id==5)) || ticks%571>=360));
                 if(FULL) begin
                     iv=sent<nrows*16;chunks=nrows*16-sent<26?nrows*16-sent:26;llrs=0;
                     for(integer j=0;j<26;j=j+1) if(j<chunks) llrs[64*j+:64]=soft_rows[(sent+j)/16][64*((sent+j)%16)+:64];

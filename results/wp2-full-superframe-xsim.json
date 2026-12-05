@@ -1,0 +1,57 @@
+{
+  "source": "Vivado 2019.1 native XSim from original LLRs to the two-row full receiver application port",
+  "independent_transmitter_manifest_sha256": "804f48b367848919f9ae5c845b8766435b4b84e81fb568c23c1703667498af1e",
+  "coded_bits": 16711680,
+  "llr_magnitude": 7,
+  "injected_hard_errors": 32,
+  "four_round_word_indices": [
+    0,
+    253
+  ],
+  "verified_decoded_words": 255,
+  "clean_bypass_words": 253,
+  "native_counters": {
+    "id": 0,
+    "frames": 512,
+    "rejected": 0,
+    "delivered": 512,
+    "bytes": 1804288,
+    "ticks": 591128,
+    "in_stalls": 445585,
+    "out_stalls": 0
+  },
+  "application_bits_compared": 14434304,
+  "application_bit_errors": 0,
+  "nominal_gbps_for_this_mixed_iteration_population": 7.630699273253847,
+  "inputs_sha256": {
+    "rtl/bch256_locator.sv": "fa4802edfa3b058a4b0ebc37449e235dd9c3fa9db0ebc3698d149f2e7f469694",
+    "rtl/bch256_chase_pair.sv": "91adc79688cc3992282df36c9fa4a064b45f7291d80e38675ea6727d71e41910",
+    "rtl/bch256_log.mem": "2e1f6f73361fc6bd03a1ba421460157670874194ba5b6db1e08b057d087ae4ac",
+    "rtl/bch256_roots.mem": "cef3a9e2be41b4e4e3dc648664d39bccd19e79fa2e81a86181c5b661d76588b8",
+    "rtl/bch256_single.mem": "532737833d9914b096ae877ae1e44861d9c8cb3235128a62b1e66b5861fcc0b4",
+    "rtl/bch256_math.svh": "a2dc9272af7d9b2dbd7be4746497156320562ee34b674ea70d6660c9d3baceb8",
+    "rtl/chase_component.sv": "c85bf3b84fe98afe2ca172801726a165e22011428189c705fb7505bbc7e70a32",
+    "rtl/rectangle_check.sv": "da9691e3097457b5689080f6afb531cdfa2dc9815d8451ba5abdc7ba4fcddda8",
+    "rtl/syndrome_span.sv": "203225350815ed3926d0b0caee061cd8fa2a8d5155110d6407b90b6746ca73b8",
+    "rtl/syndrome_span_pipe.sv": "ce2b219c777e6ee2838d09692fa31e75ed941b7c6994abe1e6e211f79fc19ca1",
+    "rtl/product_decoder.sv": "bb24dc827cd85a26c69817ee1e94f863e3859821ab17a4ec0544daab99b4fdba",
+    "rtl/llr_rate_fifo.sv": "48ac069d31730d1b5aa3f5c602d0d38342cd42c87695966e682f198fa85c486e",
+    "rtl/product_rx.sv": "1ed376f7e0cd478a2fb40954e949f604c981e7a83a336cdef0ba5ad29b7cbc3c",
+    "rtl/fec_receiver.sv": "54018a1d6416acdf1d493f36691d188f8b11937be9c9ce9af9e07e552a5ede3a",
+    "rtl/fec_crc_masks.svh": "0b0ccf177cd209f64012169700d30f8962e571fa8748697b75e23b14bd97f5d6",
+    "rtl/fec_frame_check.sv": "d526dcf1c1b4e395d1857e3e8a5cc9b26fb6d974b235ef945750dcf32d745e40",
+    "rtl/fec_payload.sv": "5bd0fca7880b30ff7df96e5dbe0b47f7d6855a15a82693a88450fb7e2a55a813",
+    "rtl/fec_paired_payload.sv": "34a810c2d3d568b1db2354fffa211aac5f45f2e623669741789e1ce34baf9d12",
+    "rtl/fec_paired_receiver.sv": "bc0b721a7f3392ff49a550ca82554ef5c7fbde26b5d1955b1d0df461dad0c213",
+    "sim/tb_fec_payload.sv": "d7a359630c0b2ef5af6e117759b5f29786862bec87b5fdabd28cee8d7c81397c",
+    "sim/tb_fec_full_superframe.sv": "8cb009a17cc4735793cd3b5664dc38160de4ec12b5b3933eb72312c74d7c7f43",
+    "tools/wp2_payload.py": "ac4942e56cb7c979d5a382ba30bc8c2aceba0fdd162e7b0bf49616df6a3eadfd",
+    "tools/wp2_full_superframe.py": "50f79078f10b2d378f21562d537ed9a9267ddc60a620deba93e8a13dcf300a99"
+  },
+  "evidence_sha256": {
+    "payload-input.txt": "47a475095f7ece6d640f2336cc6802037326e735e026d255580ad7459bc28e16",
+    "compile.txt": "1a6292fa85ae2e94a5ec739a17cbd08d9b7b220b3251b2a623673bdd34a4dfc5",
+    "elab.txt": "f903396a4e9a955a38aac554e81fbebe60929780872a20b456f0361a5b20c318",
+    "sim.txt": "8b9242741c35ceb370dbecb36ebab524e056e9450f6cf12bd072c72b3654373f"
+  }
+}

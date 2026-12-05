@@ -59,7 +59,20 @@
     },
     "adaptive_seven": {
       "evidence": "wp2-qc-full-272-leading-link-strict-255-xsim",
-      "complete": false,
+      "complete": true,
+      "words": 255,
+      "frames": 512,
+      "bytes": 1804288,
+      "stalls": 0,
+      "sixth_word_iterations": 7,
+      "steady_gbps": 99.87297249424327,
+      "witness_gbps": 154.56140350877192,
+      "first_to_last_gbps": 104.42843887729065,
+      "cold_gbps": 96.00544866337476,
+      "max_word_interval_clocks": 2291,
+      "max_interval_ending_word": 17,
+      "intervals_over_200_clocks": 14,
+      "intervals_over_200_ending_on_main": 0,
       "pass": false
     },
     "slr3_ooc": {
@@ -90,9 +103,68 @@
       "attempt_receipt_available": true,
       "routed": false,
       "pass": false,
-      "native_synthesis_stages": {},
+      "native_synthesis_stages": {
+        "lane-utilization.rpt": {
+          "lut": 1196.0,
+          "bram36": 0.0,
+          "uram": 0.0,
+          "dsp": 0.0
+        },
+        "shell-utilization.rpt": {
+          "lut": 31789.0,
+          "bram36": 36.0,
+          "uram": 16.0,
+          "dsp": 0.0
+        },
+        "narrow-shell.rpt": {
+          "lut": 259945.0,
+          "bram36": 970.0,
+          "uram": 0.0,
+          "dsp": 0.0
+        },
+        "narrow-linked.rpt": {
+          "lut": 279081.0,
+          "bram36": 970.0,
+          "uram": 0.0,
+          "dsp": 0.0
+        }
+      },
       "full_linked_utilization_available": false,
-      "timing_available": false
+      "timing_available": false,
+      "physical_helper_failure": {
+        "evidence": "wp2-qc-partition-narrow-sixbit-ooc",
+        "checkpoint_sha256": "6ccc4c45d8c47a38a33aecd65c0836a253664330d0762f63f97e7518f0bcbdd9",
+        "optimized": {
+          "lut": 278659.0,
+          "lutram": 123648.0,
+          "ff": 25941.0,
+          "uram": 0.0,
+          "bram36": 970.0,
+          "dsp": 0.0
+        }
+      }
+    },
+    "same_xsim_rtl": false,
+    "same_xsim_and_implementation_rtl": false,
+    "released": false
+  },
+  "work_balanced_column36": {
+    "forced_six": {
+      "evidence": "wp2-qc-full-272-leading-forced-strict-period25-oldest-adaptive-balance-255-xsim",
+      "complete": false,
+      "pass": false
+    },
+    "adaptive_seven": {
+      "evidence": "wp2-qc-full-272-leading-strict-period25-oldest-adaptive-balance-255-xsim",
+      "complete": false,
+      "pass": false
+    },
+    "slr3_ooc": {
+      "evidence": "wp2-qc-full-272-strict-period25-oldest-adaptive-balance-hier-ooc",
+      "complete": false,
+      "attempt_receipt_available": false,
+      "routed": false,
+      "pass": false
     },
     "same_xsim_rtl": false,
     "same_xsim_and_implementation_rtl": false,

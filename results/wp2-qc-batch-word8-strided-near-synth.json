@@ -1,0 +1,42 @@
+{
+  "source": "Vivado 2019.1 technology synthesis of one complete word data path of the 33-word QC engine",
+  "lanes": 8,
+  "metrics": {
+    "lut": 12628.0,
+    "ff": 12499.0,
+    "dsp": 0.0,
+    "uram": 0.0,
+    "bram36": 0.0
+  },
+  "lift_order": "strided",
+  "bank_plan": "near",
+  "grouped_banks": true,
+  "replicas_in_264_lane_batch": 33,
+  "application_port_measured": false,
+  "excludes": "shared hard memories, address control, admission, syndrome and application backend",
+  "inputs_sha256": {
+    "rtl/qc_min_sum_lane.sv": "95ab64355693bf63aec444b162a0d5234439396fc555528349dcf4689c7744b8",
+    "rtl/qc_wide_post.sv": "9957edea024452948e2efd86bdd5ec7b9a0e28383c57fd297410a93e4a84e971",
+    "rtl/qc_link_update.sv": "059a50cc20a0af2d498307045ec7b2e35b34b305b1df0798c4ac6797307bccb4",
+    "rtl/qc_batch_word.sv": "294f185abea90964b2fc840e252911272ff33cd54c79e2f0bc8cac8462ab250a",
+    "rtl/qc_link_layout.svh": "c13722216a1f94c2484f8ef1a35746f9d5199714ac56e6d11cca8c816a331ad2",
+    "vivado/group.xdc": "df8cad0fb6e62fa196aa4d45305f7dd91bb1a168f73d0f5fe20f74e008a89d47",
+    "vivado/qc_storage_cut.tcl": "151ad77453d448885c1a2dedf625e684d022177785bcac5a3a3cb326d7cd93b8",
+    "tools/wp2_qc_batch_update.py": "cd588b446d01e67919a1c6dc0e44146519c58f432725eb4a3d6ed4b68e9eb12f",
+    "rtl/qc_near_link_banks.mem": "fcc6f229896d882c39dedd72199f8391b9fa12052479fbdfe419164d68ee09d2",
+    "rtl/qc_near_link_slots.mem": "a62ae1aa3ce5b6870934f793c1be67a6a67c037baa3d57f3a551965b1a6a148e",
+    "rtl/qc_near_link_layout.svh": "c13722216a1f94c2484f8ef1a35746f9d5199714ac56e6d11cca8c816a331ad2",
+    "results/wp2-qc-near-link-banks.json": "476cc28b8ad39efd4c1303f0e13be17eea2169bfaa2e548e758fde03f6bbff45",
+    "tools/wp2_qc_bank_groups.py": "dcf23a802da273bd2ee4b57eb022b1e0ca494225973c417d0b7aa45638078173",
+    "results/wp2-qc-bank-groups.json": "9dcfe297f058b7a06aaaaab0a8e9832fa17b6f5a49b037f56d9de86528781b39",
+    "results/wp2-qc-near-bank-assignment.json": "2265f1bc165b3ae0289e9606a9f9b8061370802c4ddedfa87c916ade765d011c",
+    "tools/wp2_qc_link_banks.py": "feaafd6eed23069b3b0326945ca80acca9588b196a12e9a98c74d8eb1fbdf160",
+    "results/wp2-qc-base.txt": "727cc50cef95733e434111894f64acb3ea6708b21bb4e900da9a9a72de627a82"
+  },
+  "evidence_sha256": {
+    "utilization.rpt": "3fda130ca85bfb7bfc656c6cf119cbcb1de7e95c7bd2fd232dc69f95855d1eac",
+    "hierarchy.rpt": "d6e9da37da14320b48fd58b9f700adb5ac1240ce3ce43e8110ec6fbc99c8af7f",
+    "storage.dcp": "69c418edb37e7c5e99ab9e23f003d46796b7c52f8f9b0ea4f75fe3e38373bb60",
+    "native.txt": "3703afeb309dc4049c5ab5ab4fefb12691bb7fae6f32346fa7120d6caa60b9af"
+  }
+}

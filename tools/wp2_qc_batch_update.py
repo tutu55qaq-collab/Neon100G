@@ -1,9 +1,8 @@
 """Drive real received words through the single-read, word-parallel, six-round check pipeline."""
 import argparse
 import json
-from pathlib import Path
 import re
-from common import DEFAULT_BIN,ROOT,digest,run_tool,stage
+from common import DEFAULT_BIN,ROOT,digest,run_synthesis,run_tool,stage
 from wp2_hardware import XDC, publish
 from wp2_qc_full import get_vectors
 from wp2_qc_link_banks import allocation, install_plan, plan_sources
@@ -24,16 +23,7 @@ def synthesize_word(strided=False,variant='original'):
     work=stage(name,files)
     if grouped: install_plan(work,variant,allocation()[1])
     mode='word8-strided' if strided else 'word8'
-    retries=[]
-    for attempt in range(3):
-        try:
-            run_tool(DEFAULT_BIN,'vivado',['-mode','batch','-nolog','-nojournal','-source',tcl,'-tclargs',mode],work,'native.txt')
-            break
-        except RuntimeError:
-            log=work/'native.txt'
-            missing=re.search(r'couldn\'t read file "([^"]+\.tcl)"',log.read_text(errors='replace'))
-            if not missing or not Path(missing[1]).is_file() or attempt==2: raise
-            saved=f'native-attempt-{attempt+1}.txt';log.rename(work/saved);retries.append(saved)
+    retries=run_synthesis(work,tcl,[mode])
     report=(work/'utilization.rpt').read_text(errors='replace')
     totals={}
     for key,label in [('lut','CLB LUTs'),('ff','CLB Registers'),('dsp','DSPs'),('uram','URAM'),('bram36','Block RAM Tile')]:

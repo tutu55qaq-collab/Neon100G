@@ -1,0 +1,42 @@
+{
+  "source": "Native XSim, actual six-bit QC helper, all learned hard decisions vs independent receive decoder",
+  "noise_seed": 28570723,
+  "frame_words_zero_based": [
+    0,
+    5
+  ],
+  "passes": [
+    5,
+    7
+  ],
+  "llrs": 131072,
+  "verified_outer_input_bits": 116224,
+  "mismatched_hard_bits": 0,
+  "application_port_measured": false,
+  "inputs_sha256": {
+    "rtl/qc_channel_scatter.sv": "9e5ee8b942675d391cadd122b77c30c5573a40ce6d1363ccc8d6c7d97a1df2ef",
+    "rtl/qc_scatter_layout.svh": "968bb40743dd115b8a70a40afc805a06d99c2ab608a66528b07f8e88e845fe33",
+    "rtl/qc_link_banks.mem": "e811c52824ea6341a0abbfdc4153b8c99ba18a70ef587615647eef578f24ad1f",
+    "rtl/qc_link_layout.svh": "9bd4041f03a00d24a4db1d43a94d2f98733df9155a3c33d458ade6c65f34fa09",
+    "rtl/qc_matrix_geometry.svh": "166f496f654f5f39ec952d4d3841e7e2ac8e03bbbc37609dae1023b8caa40a47",
+    "results/wp2-qc-scatter-plan.json": "ff49e0c118a54904f2f4819b4dbf09389b5625d15b7ae0cd3b36bd5b40ae3997",
+    "tools/wp2_qc_scatter.py": "67a995368314159ec1de275df2975e083df305e858e7e6400768ae6d59782e21",
+    "rtl/qc_min_sum_lane.sv": "95ab64355693bf63aec444b162a0d5234439396fc555528349dcf4689c7744b8",
+    "rtl/qc_wide_post.sv": "9957edea024452948e2efd86bdd5ec7b9a0e28383c57fd297410a93e4a84e971",
+    "rtl/qc_link_update.sv": "333273d09c979eab79d548a17907ef0019643a53e17d2f737c89e15241bc0dd9",
+    "rtl/qc_matrix_bank.sv": "9f6be034da10180d3e7c432cdeb175f898abc21c578107f217d9489b84252546",
+    "rtl/qc_outer_probe.sv": "57f5f67807d0cd716d6d06a1bf8519da9b1daccbd0f8a1fd98cb8ef5eec2112a",
+    "rtl/qc_matrix_engine.sv": "1835dee1f3683a2b180526f7964a493bed7a401c155383902df27e0c8ee3acb0",
+    "rtl/qc_outer_masks.svh": "eafc878ccda30054c614ed3a2f3a6f8e13a3ff4994d29144e24382011c07824f",
+    "rtl/qc_load_cases.svh": "4ee759debc059693df6f4540cea06ad934333b443878e0cd5ab9e926df5b8ce7",
+    "rtl/qc_link_slots.mem": "41d55a7decf2120ed9ebd2d429219297d4774270c75b75305b29f9a47d976b15",
+    "sim/tb_qc_scatter_helper.sv": "47feaf9c1bef8f3ea6a6af0a406002c7e7e2679b1bf0f95a0fa36fcc31995299"
+  },
+  "evidence_sha256": {
+    "input.hex": "da20e7dfc352937f7456029d7f6d5b7f7577d5edbef06c9df66ea9cba641cd18",
+    "outer.hex": "594ca19d5a9325adb163504510341169797cb7ad164902a62eaa82a5ab4615e6",
+    "compile.txt": "212dc2eafc33c82fb848277ce6a43d663600b196312261cba9b3de0518e38d29",
+    "elab.txt": "e7035b8c779444df9370cbaa444062ca1be9d2122755b5948ab435fa97186e6c",
+    "sim.txt": "d61f168e2e4f1184c4651c9fecd1944be6993c5a39902aecee9bf004c7395799"
+  }
+}

@@ -76,6 +76,8 @@
 
 另用接收端独立计算的逐字停止轮数和最终硬判重放调度，真实运行 FIFO、派发与退休控制、薄 BCH、CRC 和业务输出。对于原来的 17 字周期，两种工况的 255 个码字和 512 个业务帧的全部时间戳都复现了整链 XSim。将辅助单元改成优先服务最早可运行的码字，每 25 枚派发一枚，强制六轮和自适应工况的第 32 至 480 帧分别为 104.225、102.418 Gb/s。这项重放用于选择调度策略，正式放行仍取真实迭代计算端到端结果。[原调度六轮重放](../results/wp2-qc-dispatch-replay-forced-strict-period17-255-xsim.json) · [原调度七轮重放](../results/wp2-qc-dispatch-replay-strict-period17-255-xsim.json) · [25 字六轮](../results/wp2-qc-dispatch-replay-forced-strict-period25-oldest-255-xsim.json) · [25 字七轮](../results/wp2-qc-dispatch-replay-strict-period25-oldest-255-xsim.json)
 
+七轮模式现可按两个引擎实际剩余的提升分组数派发。每枚码字准入时按六轮记账，每次发射扣除一组，早停释放剩余组，实际获准第七轮才增加一轮。一个 64 项的单比特队列记录码字的引擎归属，按原顺序交给 BCH。强制六轮继续按 25 字周期派发。相同配置的调度重放中，原定连续窗口为 104.225 / 107.471 Gb/s，首帧至末帧为 105.111 / 109.456 Gb/s，均无输入反压。正式结果取含真实内码迭代的整链运行。另一个未压缩的 29 银行整链在七轮模式下复现了首版的 99.873 Gb/s，并逐字节正确交付同一超帧。[六轮调度重放](../results/wp2-qc-dispatch-replay-forced-strict-period25-oldest-adaptive-balance-255-xsim.json) · [七轮调度重放](../results/wp2-qc-dispatch-replay-strict-period25-oldest-adaptive-balance-255-xsim.json) · [29 银行实际整链 XSim](../results/wp2-qc-full-272-leading-link-strict-255-xsim.json)
+
 ## 误码平层与 CRC
 
 七轮内码综合征早停在 1.675% 的 8,192 帧中零拒收，1.70% 的 65,536 帧中拒收 32 帧，1.72% 的 8,192 帧中拒收 26 帧。后两档分别有 19、13 个 CRC 前受损业务帧，CRC 分别检出全部 154、78 个载荷错位所在的帧。由两个非零拒收点计算，拒收率的常用对数每增加一个百分点上升约 40.65。这个局部斜率反映瀑布段。对 10⁻¹⁵ 工作点须另外限制残余错位的联合分布。[软件瀑布与分量残余权重](../results/wp2-qc-adaptive-gate.json)
@@ -140,6 +142,16 @@ CRC-32 对错误记录的漏检概率等于其错误多项式落入 CRC 核的�
 
 将每个变量的所有访问固定在同一组银行，八组的宽度分别为 6、6、2、2、4、1、3、5。写入口最多只选 6 个来源，原先局部着色为 16 个。830 条边压缩为 336 个存储槽。真实接收码字的两组 XSim 分别验证了分组写回加入口寄存器，以及分组写回加跨步读和 38 位消息，两者均覆盖 2,549,760 次边更新，硬判无差异。八路跨步通路的综合用量降至 **13,532 LUT**，比相同提升顺序的原版少 6,325 LUT。33 份简单相乘为 446,556 LUT，尚未计入共用逻辑。[分组与端口复核](../results/wp2-qc-grouped-link-banks.json) · [入口流水 XSim](../results/wp2-qc-link-update-sixbit-compact-grouped-piped-xsim.json) · [批次 XSim](../results/wp2-qc-batch2x8-strided-state38-grouped-word-update-xsim.json) · [八路综合](../results/wp2-qc-batch-word8-strided-grouped-synth.json)
 
+分组版在 SLR3 完成八路布线，得到 **15,188 LUT、5 URAM、58 BRAM36、0 DSP**，内部建立 / 保持为 **+0.136 / +0.063 ns**，26,752 条可路由网络全部布通。此前最多 16 个写入来源的局部版同样加入口寄存器后为 21,281 LUT、+0.047 / +0.064 ns。进一步将分组内转发由 587 次压至 483 次后，每个写入口最多选择 5 个来源，跨步八路通路的独立综合为 12,628 LUT。这一综合只计一个码字的八路算术和路由。[八路分组布线](../results/wp2-qc-link-update-sixbit-compact-grouped-piped-ooc.json) · [同流水级数的局部布线](../results/wp2-qc-link-update-sixbit-compact-local-piped-ooc.json) · [邻近分配](../results/wp2-qc-near-link-banks.json) · [八路综合](../results/wp2-qc-batch-word8-strided-near-synth.json)
+
+压缩 29 银行整核原版的 16 路辅助单元在全连接后占 279,081 LUT。对同一检查点单独运行 `opt_design` 得 278,659 LUT、123,648 LUTRAM、970 个 BRAM36 等效。Vivado 放置时报告，单算 RAMB36E2 就需要 914 个位置，SLR3 只有 672 个。检查点 SHA-256 已与整核运行匹配。该版在确认物理失败后结束了余下主单元综合，整核没有 WNS 或 WHS。[辅助单元原生放置失败](../results/wp2-qc-partition-narrow-sixbit-ooc.json) · [对应整核实现记录](../results/wp2-qc-full-272-link-sixbit-hier-ooc.json)
+
+辅助单元的新版输入将两个 256 软值列先写入暂存 RAM，再以每拍四组、每组 16 个软值按首次使用的层和银行分配。全部输入暂存和 29 个局部操作数银行综合为 **9,241 LUT、116 BRAM36、0 LUTRAM、0 DSP**。六个码字循环使用四个上下文，读取前一码字与分配后一码字重叠，393,216 个原始软值全部一致。接入真实辅助译码器后，种子 28,570,723 的第 1、第 6 枚码字分别运行五轮、七轮，116,224 个外码输入位与独立接收机相同。[端口分配](../results/wp2-qc-scatter-plan.json) · [输入存储综合](../results/wp2-qc-scatter16-synth.json) · [并行读写 XSim](../results/wp2-qc-scatter16-xsim.json) · [真实辅助译码 XSim](../results/wp2-qc-scatter16-helper-xsim.json)
+
+固定层的另一种排程给 29 层各配八路，另设五组八路分担每层多出的四个提升分组。逐一核对一轮的 212,480 个标量依赖，最短前驱发射距离为 12 拍。将交互的层对直接各配硬 RAM 时，即使允许同层对所有边理想打包，仅基础后验及消息就需 852 个 72 位端口，超过外围扣除后的 788 个，还未计入辅助读写。按七层、七层、七层、七层、末层分配 64、64、64、64、16 路时，可以每 28 拍发起一轮码字访问，13 个码字槽循环，已核对标量访问依赖。这个排程的硬存储分配尚待验证。[时钟排程与端口计数](../results/wp2-qc-fixed-layer-plan.json)
+
+辅助单元另将同一层最后一次更新的硬判按共同写地址打包。每组 16 个提升位置写一次，验证、外码综合征探测与有序输出共用一个按上下文及轮数标记的快照。新快照经过 16 次读出后生效。两枚真实码字在五轮和七轮分别停下，116,224 个外码输入位逐位正确。该次 XSim 覆盖辅助单元，整机业务口速率另行计量。[折叠硬判 RTL](../rtl/qc_hard_snapshot16.sv) · [真实接收软值 XSim](../results/wp2-qc-scatter16-helper-folded-xsim.json)
+
 ## 复核入口
 
 在仓库根目录运行以下命令。`link-sixbit` 的仿真、强制六轮重放和实现可以使用同一快照内的 RTL 与 ROM。原生运行目录由命令在启动时打印。`--snapshot` 接受该目录的实际路径。所有试验的数值结果与输入 SHA-256 在 `results/`，原生报告、记分器输出和检查点在对应的 `build/` 子目录。
@@ -151,6 +163,10 @@ python tools/wp2_qc_full.py link-sixbit-ooc --snapshot $qcSnapshot
 python tools/wp2_qc_batch_plan.py
 python tools/wp2_qc_storage_cut.py --batch-words 33
 python tools/wp2_qc_batch_update.py --words 33
+python tools/wp2_qc_full.py strict --words 255 --helper-period 25 --oldest-helper --adaptive-balance
+python tools/wp2_qc_link_update.py --six-bit --compact --grouped --pipe-input --ooc
+python tools/wp2_qc_scatter.py xsim --helper
+python tools/wp2_qc_scatter.py xsim --helper --fold-hard --helper-words 6
 python tools/wp2_qc_release.py --archive
 ```
 

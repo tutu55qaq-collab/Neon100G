@@ -2,6 +2,7 @@
 import hashlib
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import tempfile
@@ -36,3 +37,17 @@ def run_tool(bin_dir, program, arguments, work, log_name):
     if result.returncode:
         tail = log.read_text(errors="replace").splitlines()[-18:]
         raise RuntimeError(f"{program} exited {result.returncode} in {work}\n" + "\n".join(tail))
+
+
+def run_synthesis(work,tcl,arguments):
+    """Retry a fresh batch synthesis when the installed Windows Tcl reader fails transiently."""
+    attempts=[]
+    for number in range(1,4):
+        try:
+            run_tool(DEFAULT_BIN,'vivado',['-mode','batch','-nolog','-nojournal','-source',tcl,'-tclargs',*arguments],work,'native.txt')
+            return attempts
+        except RuntimeError:
+            log=work/'native.txt'
+            match=re.search(r'''couldn't read file "([^"]+\.tcl)"''',log.read_text(errors='replace'))
+            if not match or not Path(match[1]).is_file() or number==3: raise
+            saved=f'native-attempt-{number}.txt';log.rename(work/saved);attempts.append(saved)

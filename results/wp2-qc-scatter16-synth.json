@@ -1,0 +1,30 @@
+{
+  "source": "Vivado 2019.1 technology synthesis, entire narrow channel input including staging and all operand banks",
+  "contexts": 4,
+  "read_lifts": 16,
+  "metrics": {
+    "lut": 9241.0,
+    "lutram": 0.0,
+    "ff": 329.0,
+    "uram": 0.0,
+    "bram36": 116.0,
+    "dsp": 0.0
+  },
+  "inputs_sha256": {
+    "rtl/qc_channel_scatter.sv": "9e5ee8b942675d391cadd122b77c30c5573a40ce6d1363ccc8d6c7d97a1df2ef",
+    "rtl/qc_scatter_layout.svh": "968bb40743dd115b8a70a40afc805a06d99c2ab608a66528b07f8e88e845fe33",
+    "rtl/qc_link_banks.mem": "e811c52824ea6341a0abbfdc4153b8c99ba18a70ef587615647eef578f24ad1f",
+    "rtl/qc_link_layout.svh": "9bd4041f03a00d24a4db1d43a94d2f98733df9155a3c33d458ade6c65f34fa09",
+    "rtl/qc_matrix_geometry.svh": "166f496f654f5f39ec952d4d3841e7e2ac8e03bbbc37609dae1023b8caa40a47",
+    "results/wp2-qc-scatter-plan.json": "ff49e0c118a54904f2f4819b4dbf09389b5625d15b7ae0cd3b36bd5b40ae3997",
+    "tools/wp2_qc_scatter.py": "e0aa71aa550d9860deca9cd92d65a1fa81f2a65690cbefb8de3a8a3328359217",
+    "vivado/qc_storage_cut.tcl": "50a9bb33eea367c6aeb67af39039fec89350426d37e4e15df3eb7e59c59b63a6",
+    "vivado/group.xdc": "df8cad0fb6e62fa196aa4d45305f7dd91bb1a168f73d0f5fe20f74e008a89d47"
+  },
+  "evidence_sha256": {
+    "utilization.rpt": "049fa7655533f2a666147faec64f737c01442d140c4bdbab3bec3c7dd9c19fe1",
+    "hierarchy.rpt": "1bb7a1cdef5add46a17530f43e3b5ae046c0f2013dc092f72952220ab025ebce",
+    "storage.dcp": "c70922235640715fb9b264b6fafb8f414f81d79a7240f6b4b613d6de3d942776",
+    "native.txt": "0533430755e99b1665cb5682c7ead57827ac7c6b15a059d4d531c971ed9130d5"
+  }
+}

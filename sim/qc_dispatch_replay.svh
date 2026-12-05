@@ -6,6 +6,10 @@
     wire [CW-1:0] wr_ctx;
     wire [4:0] wr_layer;
     wire [3:0] wr_group;
+    assign {channel_occupied,channel_done,channel_ctx}=0;
+    assign {snapshot_valid,snapshot_ctx,snapshot_pass}=0;
+    wire [CW-1:0] verdict_ctx=verify_ctx;
+    wire verdict=verify;
     neon_qc_delay #(.WIDTH(CW+10),.DEPTH(7)) replay_tags(
         clk,{issue,chosen,layer,grp},{retire,wr_ctx,wr_layer,wr_group});
     reg [14:0] replay_events[0:254],word_event[0:C-1];

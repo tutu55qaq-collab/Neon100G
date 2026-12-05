@@ -67,7 +67,7 @@ def placement(name):
         if record:
             directory = ROOT / 'build' / name
             stages = {}
-            for filename in ('lane-utilization.rpt','shell-utilization.rpt','narrow-shell.rpt','narrow-linked.rpt',
+            for filename in ('channel-cut-utilization.rpt','lane-utilization.rpt','shell-utilization.rpt','narrow-shell.rpt','narrow-linked.rpt',
                              'wide-shell.rpt','wide-linked.rpt','synth-utilization.rpt'):
                 if filename not in record['evidence_sha256']:
                     continue
@@ -82,6 +82,15 @@ def placement(name):
             status['native_synthesis_stages'] = stages
             status['full_linked_utilization_available'] = 'synth-utilization.rpt' in stages
             status['timing_available'] = False
+            partition_name='wp2-qc-partition-narrow-sixbit-ooc'
+            partition=load_result(partition_name)
+            checkpoint=record['evidence_sha256'].get('narrow-linked.dcp')
+            if checkpoint and partition and checkpoint==partition['parent_checkpoint_sha256']:
+                native=ROOT/'build'/partition_name/'native.txt'
+                if digest(native)!=partition['evidence_sha256']['native.txt']: raise ValueError('Changed helper placement log')
+                if '[Place 30-640]' in native.read_text(errors='replace') and not partition['routed']:
+                    status['physical_helper_failure']=dict(evidence=partition_name,checkpoint_sha256=checkpoint,
+                        optimized=partition['measurements']['optimized-utilization.rpt'])
         return status, record
     for file in ("utilization.rpt","internal-paths.txt","route.rpt","timing.rpt","unit.dcp"):
         if digest(ROOT/"build"/name/file) != record["evidence_sha256"][file]:
@@ -146,8 +155,12 @@ def candidate(force_name, adaptive_name, physical_name):
     forced, a = simulation(prefix + force_name + "-255-xsim", False)
     adaptive, b = simulation(prefix + adaptive_name + "-255-xsim", True)
     physical, c = placement("wp2-qc-full-272-" + physical_name)
-    same = bool(a and b and c and rtl_identity(a) == rtl_identity(b) == rtl_identity(c))
-    same_sim = bool(a and b and rtl_identity(a) == rtl_identity(b))
+    def design(record):
+        return (rtl_identity(record),record.get("helper_period",17),record.get("oldest_ready_helper",False),
+                record.get("work_balanced","off"),record.get("scattered_helper_input",False),
+                record.get("folded_helper_decisions",False),record.get("posterior_banks"),record.get("posterior_magnitude_limit"))
+    same = bool(a and b and c and design(a) == design(b) == design(c))
+    same_sim = bool(a and b and design(a) == design(b))
     return dict(forced_six=forced, adaptive_seven=adaptive, slr3_ooc=physical, same_xsim_rtl=same_sim,
                   same_xsim_and_implementation_rtl=same,
                   released=all(row["pass"] for row in (forced,adaptive,physical)) and same)
@@ -159,9 +172,11 @@ def main(pack):
     # Its checkpoint cannot qualify the strict seven-pass functional image.
     forwarded = candidate("link-forced","link-strict","link-hier-ooc")
     compact = candidate("link-sixbit-forced","link-sixbit","link-sixbit-hier-ooc")
+    schedule="period25-oldest-adaptive-balance"
+    balanced=candidate("forced-strict-"+schedule,"strict-"+schedule,"strict-"+schedule+"-hier-ooc")
     output = dict(production_fec="QC-LDPC + 56 BCH(1023,1003) + 1 shortened BCH(824,804)",
-                  column36=column,link29=forwarded,compact_link29_six_bit=compact,
-                  actual_hardware_test=False,optical_test=False,released=any(x['released'] for x in (column,forwarded,compact)))
+                  column36=column,link29=forwarded,compact_link29_six_bit=compact,work_balanced_column36=balanced,
+                  actual_hardware_test=False,optical_test=False,released=any(x['released'] for x in (column,forwarded,compact,balanced)))
     name = "wp2-qc-full-release"
     file = ROOT / "results" / (name + ".json")
     tmp = file.with_suffix(".tmp")
@@ -169,7 +184,7 @@ def main(pack):
     if pack:
         families = ("full-272*", "burst-records*", "burst-hard-cut*", "column36-posterior*", "link29-posterior*",
                     "batch*","1-check-sixbit-local-*","local-link-banks","grouped-link-banks","bank-groups","pair-buffer*","banked-input-shell*",
-                    "dispatch-replay*","partition-narrow*","near-*",
+                    "dispatch-replay*","partition-narrow*","near-*","fixed-layer*","scatter*",
                     "link-banks", "link-update*", "outer-zero-probe*", "quantization", "adaptive*", "outer-stop", "sixbit",
                     "working-points-7pass*")
         names = [p.stem for suffix in families for p in file.parent.glob("wp2-qc-" + suffix + ".json")]

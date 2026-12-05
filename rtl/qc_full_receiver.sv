@@ -1,7 +1,7 @@
 // The 256-check engine and the 16-check engine decode independent whole
 // words. A fixed 16:1 issue order is also the commit order at the BCH port.
 module neon_qc_full_receiver #(parameter OUTER_EARLY=0,HELPER_PHASE=0,LINK_BANKS=0,POSTERIOR_CAP=0,COMPACT=0,
-    HELPER_PERIOD=17,OLDEST_HELPER=0,BALANCE_WORK=0)(
+    HELPER_PERIOD=17,OLDEST_HELPER=0,BALANCE_WORK=0,SCATTER_HELPER=0,FOLD_HELPER=0)(
     input wire clk,rst,adaptive,input wire [63:0] sequence_base,
     input wire in_valid,input wire [4:0] in_chunks,input wire [1791:0] llrs,output wire in_ready,
     output wire out_valid,input wire out_ready,output wire [511:0] payload,output wire [63:0] keep,
@@ -23,7 +23,10 @@ module neon_qc_full_receiver #(parameter OUTER_EARLY=0,HELPER_PHASE=0,LINK_BANKS
         // At most 32 main and four helper contexts can be resident.
         reg owners[0:63];reg [5:0] tail,head;reg first_word,selected;
         wire estimated_earlier={1'b0,main_work}>={1'b0,aux_work}+17'd2610;
-        wire choice=aux_free && (first_word || !main_free || estimated_earlier);
+        wire dynamic_mode=BALANCE_WORK==1 || adaptive;
+        // Forced six has constant work per word and uses its measured fixed
+        // service interval. Adaptive mode follows the work actually retired.
+        wire choice=dynamic_mode?(aux_free && (first_word || !main_free || estimated_earlier)):(load_schedule==HELPER_PHASE);
         assign load_aux=pair_index==0?choice:selected;
         assign has_owner=head!=tail;
         assign emit_aux=has_owner && owners[head];
@@ -53,7 +56,7 @@ module neon_qc_full_receiver #(parameter OUTER_EARLY=0,HELPER_PHASE=0,LINK_BANKS
     assign released=outer_fire && constituent==56;
     neon_qc_matrix_engine #(.L(256),.C(MAIN_C),.OUTER_EARLY(OUTER_EARLY),.LINK_BANKS(LINK_BANKS),.POSTERIOR_CAP(POSTERIOR_CAP),.COMPACT(COMPACT)) wide(clk,rst,adaptive,put && !load_aux,main_load,
         pair_index,channel_pair,main_free,main_emit,constituent,released && !emit_aux,main_done,main_passes,main_hard,!emit_aux,main_work);
-    neon_qc_matrix_engine #(.L(16),.C(4),.OUTER_EARLY(OUTER_EARLY),.LINK_BANKS(LINK_BANKS),.POSTERIOR_CAP(POSTERIOR_CAP),.COMPACT(COMPACT),.OLDEST_READY(OLDEST_HELPER)) narrow(clk,rst,adaptive,put && load_aux,aux_load,
+    neon_qc_matrix_engine #(.L(16),.C(4),.OUTER_EARLY(OUTER_EARLY),.LINK_BANKS(LINK_BANKS),.POSTERIOR_CAP(POSTERIOR_CAP),.COMPACT(COMPACT),.OLDEST_READY(OLDEST_HELPER),.SCATTER_CHANNEL(SCATTER_HELPER),.FOLD_HARD(FOLD_HELPER)) narrow(clk,rst,adaptive,put && load_aux,aux_load,
         pair_index,channel_pair,aux_free,aux_emit,constituent,released && emit_aux,aux_done,aux_passes,aux_hard,emit_aux,aux_work);
     neon_qc_parallel_payload #(.LOCAL_SHORT(1)) back(clk,rst,sequence_base,word_done,emit_aux?aux_hard:main_hard,
         outer_ready,out_valid,out_ready,payload,keep,out_last,decision,crc_ok,seq_ok,fec_ok);

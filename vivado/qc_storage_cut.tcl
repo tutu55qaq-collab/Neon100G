@@ -6,7 +6,14 @@ read_verilog -sv [glob rtl/*.sv]
 read_xdc vivado/group.xdc
 set mode [lindex $argv 0]
 set top [expr {$mode in {word8 word8-strided} ? "neon_qc_batch_word" : "neon_qc_storage_cut"}]
+if {$mode eq "scatter16"} {set top neon_qc_channel_scatter}
 set options {}
+if {$mode in {scatter16-helper scatter16-helper-folded}} {
+    set top neon_qc_matrix_engine
+    set config {L=16 C=4 LINK_BANKS=1 OUTER_EARLY=1 POSTERIOR_CAP=31 COMPACT=1 SCATTER_CHANNEL=1}
+    if {$mode eq "scatter16-helper-folded"} {lappend config FOLD_HARD=1}
+    set options [list -generic $config]
+}
 if {$mode eq "word8-strided"} {set options [list -generic STRIDED=1]}
 synth_design -top $top -part $part -mode out_of_context {*}$options
 report_utilization -file utilization.rpt

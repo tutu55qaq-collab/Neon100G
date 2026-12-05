@@ -1,0 +1,24 @@
+{
+  "source": "Native XSim, natural-index signed-nibble scoreboard including overlapping read and scatter",
+  "contexts": 4,
+  "words": 6,
+  "checked_channel_llrs": 393216,
+  "bit_mismatches": 0,
+  "inputs_sha256": {
+    "rtl/qc_channel_scatter.sv": "9e5ee8b942675d391cadd122b77c30c5573a40ce6d1363ccc8d6c7d97a1df2ef",
+    "rtl/qc_scatter_layout.svh": "968bb40743dd115b8a70a40afc805a06d99c2ab608a66528b07f8e88e845fe33",
+    "rtl/qc_link_banks.mem": "e811c52824ea6341a0abbfdc4153b8c99ba18a70ef587615647eef578f24ad1f",
+    "rtl/qc_link_layout.svh": "9bd4041f03a00d24a4db1d43a94d2f98733df9155a3c33d458ade6c65f34fa09",
+    "rtl/qc_matrix_geometry.svh": "166f496f654f5f39ec952d4d3841e7e2ac8e03bbbc37609dae1023b8caa40a47",
+    "results/wp2-qc-scatter-plan.json": "ff49e0c118a54904f2f4819b4dbf09389b5625d15b7ae0cd3b36bd5b40ae3997",
+    "tools/wp2_qc_scatter.py": "3c599874490ca0c2bc8037cc17b5f44a6811766450854977202b2de1b92e1c7d",
+    "sim/tb_qc_scatter.sv": "0ee32c5ac2b71c35c3c668045c046b5afe844fc43c2f08226e2c9a7066fff2b2"
+  },
+  "evidence_sha256": {
+    "input.hex": "c5f3dcc6c14e4c33de41f5894a65c9adf0ea40ed6fd755e5d442a280bc11645a",
+    "reads.hex": "6e23ce1879ed917f6c66c6ae8df1bf5e37cf476aa7775a70f9fd8d9e4060e688",
+    "compile.txt": "6ddbba7ed8bfb0678ccafa9a5ed2dfbcaf1ca7ef0884e52d4e069650c80e8c15",
+    "elab.txt": "c07376f5a14730c5ac261eb40ec24e77e84f63a7186a98e19f3e488cf85cdd85",
+    "sim.txt": "d0371c1fa6c74b36529d2c090513de066f1e5410e9855a066b5c0f0334caf7cc"
+  }
+}

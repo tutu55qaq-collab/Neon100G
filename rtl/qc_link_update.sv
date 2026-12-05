@@ -1,14 +1,15 @@
 // Store each updated variable at its producing layer. The next occurrence
 // reads that exact address. A bipartite edge colouring gives the 28/29
 // simultaneous inputs and outputs one bank each, even for degree-five variables.
-module neon_qc_link_update #(parameter L=8,C=2,parameter [86:0] WIDTHS={29{3'd7}},parameter STREAM_INPUT=0,POSTERIOR_CAP=0,COMPACT=0,LOCAL_WRITES=0,PIPE_INPUT=0,
+module neon_qc_link_update #(parameter L=8,C=2,parameter [86:0] WIDTHS={29{3'd7}},parameter STREAM_INPUT=0,POSTERIOR_CAP=0,COMPACT=0,LOCAL_WRITES=0,PIPE_INPUT=0,SCATTER_CHANNEL=0,
     parameter GB=(L==256?1:$clog2(256/L)))(
     input wire clk,rst,input wire seed,input wire [$clog2(C)-1:0] seed_ctx,input wire [4:0] seed_bank,seed_row,
     input wire [GB-1:0] seed_group,input wire [7*L-1:0] seed_data,output wire seed_ready,
     input wire issue,input wire [$clog2(C)-1:0] ctx,input wire [4:0] layer,input wire [GB-1:0] grp,
     input wire first,output wire retire,output wire [$clog2(C)-1:0] wr_ctx,output wire [4:0] wr_layer,
     output wire [GB-1:0] wr_group,output wire [203*L-1:0] updated,output wire [40*L-1:0] new_state,
-    input wire load,input wire [$clog2(C)-1:0] load_ctx,input wire [6:0] pair_index,input wire [2047:0] channel_pair
+    input wire load,input wire [$clog2(C)-1:0] load_ctx,input wire [6:0] pair_index,input wire [2047:0] channel_pair,
+    output wire channel_occupied,channel_done,output wire [$clog2(C)-1:0] channel_ctx
 );
     localparam G=256/L,CB=$clog2(C);
     `include "rtl/qc_link_layout.svh"
@@ -16,6 +17,11 @@ module neon_qc_link_update #(parameter L=8,C=2,parameter [86:0] WIDTHS={29{3'd7}
     reg [4:0] slot_plan[0:927];
     initial $readmemh("rtl/qc_link_banks.mem",plan);
     initial if(COMPACT) $readmemh("rtl/qc_link_slots.mem",slot_plan);
+    wire [1855:0] scattered;
+    if(SCATTER_CHANNEL && STREAM_INPUT && L==16) begin : scatter_input
+        neon_qc_channel_scatter #(.C(C)) memory(clk,rst,load,load_ctx,pair_index,channel_pair,
+            channel_occupied,channel_done,channel_ctx,issue && first,ctx,layer,grp,scattered);
+    end else assign {channel_occupied,channel_done,channel_ctx,scattered}=0;
     reg v,clean,full;
     always @(posedge clk) begin v<=issue && !rst;clean<=first;full<=plan[28*32+layer][35];end
     neon_qc_delay #(.WIDTH(CB+5+GB),.DEPTH(7+PIPE_INPUT)) tags(clk,{ctx,layer,grp},{wr_ctx,wr_layer,wr_group});
@@ -79,7 +85,9 @@ module neon_qc_link_update #(parameter L=8,C=2,parameter [86:0] WIDTHS={29{3'd7}
         wire [4*L-1:0] received;
         reg from_channel;
         always @(posedge clk) from_channel<=STREAM_INPUT && first && rd[34];
-        if(STREAM_INPUT) begin : channel_input
+        if(SCATTER_CHANNEL && STREAM_INPUT && L==16) begin
+            assign received=scattered[64*b+:64];
+        end else if(STREAM_INPUT) begin : channel_input
             neon_qc_link_channel #(.B(b),.L(L),.C(C),.GB(GB)) channel(clk,load,load_ctx,pair_index,channel_pair,
                 issue && first && rd[34],ctx,rd[33:26],rd[25:18],grp,received);
         end else assign received=0;

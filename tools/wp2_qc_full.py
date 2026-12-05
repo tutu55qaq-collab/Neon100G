@@ -118,15 +118,28 @@ def place_partition(snapshot):
     if error: raise RuntimeError(error)
 
 
-def go(mode,words,snapshot=None,helper_period=17,oldest=False,replay=False,balance=False):
+def go(mode,words,snapshot=None,helper_period=17,oldest=False,replay=False,balance=False,scatter=False,fold=False):
     link=mode.startswith("link-")
     six_bit="sixbit" in mode
+    varied=helper_period!=17 or oldest or balance or scatter or fold
+    if not 2<=helper_period<=32: raise ValueError("Helper period exceeds the dispatch counter")
+    if (scatter or fold) and (not link or replay): raise ValueError("The compact helper requires real forwarding-bank RTL")
+    tag=(f"-period{helper_period}"+("-oldest" if oldest else "")) if varied or replay else ""
+    if balance: tag+=("-adaptive-balance" if balance==2 else "-balance")
+    if scatter: tag+="-scatter"
+    if fold: tag+="-fold"
+    scatter_files=["rtl/qc_channel_scatter.sv","rtl/qc_scatter_layout.svh"] if scatter else []
+    if fold: scatter_files.append("rtl/qc_hard_snapshot16.sv")
+    control=dict(helper_period=None if balance==1 else helper_period,oldest_ready_helper=oldest,scattered_helper_input=scatter,
+                 folded_helper_decisions=fold,work_balanced={0:"off",1:"both modes",2:"adaptive only"}[balance])
     if mode in ("ooc","strict-ooc","link-ooc","link-sixbit-ooc"):
-        if (helper_period,oldest,replay,balance)!=(17,False,False,False): raise ValueError("The saved OOC target uses the 17-word scheduler")
-        hierarchical=mode!="ooc"
+        if replay: raise ValueError("Scheduling replay cannot be implemented as a decoder")
+        hierarchical=mode!="ooc" or varied
         name=("wp2-qc-full-272-link-sixbit-hier-ooc" if six_bit else "wp2-qc-full-272-link-hier-ooc" if link else
               "wp2-qc-full-272-strict-hier-ooc" if hierarchical else "wp2-qc-full-272-ooc")
-        files=SOURCES+[XDC,"vivado/qc_full.tcl"]
+        if varied: name=name.replace("-hier-ooc",tag+"-hier-ooc")
+        files=SOURCES+scatter_files+[XDC,"vivado/qc_full.tcl"]
+        if varied and not link: files.append("vivado/qc_column_channel_cut.sv")
         work=stage(name,files)
         if snapshot:
             cache=Path(snapshot)
@@ -137,6 +150,8 @@ def go(mode,words,snapshot=None,helper_period=17,oldest=False,replay=False,balan
             for s in frozen:
                 if not (cache/s).is_file(): raise ValueError("Missing frozen implementation source "+s)
                 shutil.copyfile(cache/s,work/s)
+            if "replay_events" in (work/"rtl/qc_matrix_engine.sv").read_text():
+                raise ValueError("A scheduling-only snapshot cannot qualify a physical decoder")
         if hierarchical:
             src=(work/"rtl/qc_min_sum_lane.sv").read_text()
             head=src.index("module neon_qc_min_sum_lane")
@@ -151,6 +166,7 @@ def go(mode,words,snapshot=None,helper_period=17,oldest=False,replay=False,balan
         failure=None;prior_logs=[]
         args=["-mode","batch","-nolog","-nojournal","-source","vivado/qc_full.tcl"]
         if hierarchical: args+=["-tclargs","link-sixbit" if six_bit else "link-hierarchical" if link else "strict-hierarchical"]
+        if varied: args += [str(helper_period),str(int(oldest)),str(int(balance)),str(int(scatter)),str(int(fold))]
         for attempt in range(1,4):
             try:
                 run_tool(DEFAULT_BIN,"vivado",args,work,"native.txt")
@@ -162,7 +178,8 @@ def go(mode,words,snapshot=None,helper_period=17,oldest=False,replay=False,balan
                 if not missing or not Path(missing[1]).is_file() or attempt==3: break
                 previous=f"native-attempt-{attempt}.txt"
                 shutil.copyfile(work/"native.txt",work/previous);prior_logs.append(previous)
-        names=("lane-utilization.rpt","lane.dcp","shell-utilization.rpt","shell.dcp","wide-shell.rpt","narrow-shell.rpt",
+        names=("channel-cut-utilization.rpt","channel-cut-hierarchy.rpt","channel-cut-demand.rpt","channel-cut.dcp",
+               "lane-utilization.rpt","lane.dcp","shell-utilization.rpt","shell.dcp","wide-shell.rpt","narrow-shell.rpt",
                "wide-linked.rpt","narrow-linked.rpt","wide-linked.dcp","narrow-linked.dcp",
                "synth-utilization.rpt","synth-hierarchy.rpt","synth.dcp","pblock-demand.rpt","unit.dcp",
                "utilization.rpt","route.rpt","timing.rpt","drc.rpt","internal-paths.txt","native.txt")
@@ -170,7 +187,7 @@ def go(mode,words,snapshot=None,helper_period=17,oldest=False,replay=False,balan
         result=dict(source="Vivado 2019.1 full QC+BCH SLR3 OOC attempt",part="xcvu13p-flga2577-2-i",
                     check_lanes=272,clock_ns=3.2,routed=(work/"route.rpt").is_file(),tool_error=failure,
                     native_lane_checkpoint_linking=hierarchical,sixth_outer_zero_stop=hierarchical,posterior_banks=29 if link else 36,
-                    posterior_magnitude_limit=31 if six_bit else None)
+                    posterior_magnitude_limit=31 if six_bit else None,**control)
         if hierarchical:
             files+=["rtl/qc_lane_shell.sv","rtl/qc_engine_shell.sv"]
         if result["routed"]:
@@ -181,13 +198,10 @@ def go(mode,words,snapshot=None,helper_period=17,oldest=False,replay=False,balan
         return
     adaptive=mode in ("adaptive","strict","link-strict","link-sixbit")
     strict=mode in ("strict","forced-strict","link-strict","link-forced","link-sixbit","link-sixbit-forced")
-    varied=helper_period!=17 or oldest or balance
-    if not 2<=helper_period<=32: raise ValueError("Helper period exceeds the dispatch counter")
     if replay and (snapshot or not strict): raise ValueError("Scheduling replay requires strict mode and a fresh elaboration")
-    tag=(f"-period{helper_period}"+("-oldest" if oldest else "")) if varied or replay else ""
-    if balance: tag+="-balance"
     name=f"wp2-qc-"+("dispatch-replay" if replay else "full-272-leading")+f"-{mode}{tag}-{words}-xsim"
     files=SOURCES+["sim/tb_qc_full.sv"]
+    files+=scatter_files
     if replay: files+=["sim/qc_dispatch_replay.svh"]
     if snapshot:
         # A second workload must use exactly the first workload's elaborated
@@ -207,12 +221,21 @@ def go(mode,words,snapshot=None,helper_period=17,oldest=False,replay=False,balan
     rx_folder=get_vectors(adaptive,strict and adaptive,six_bit)
     vectors(work,rx_folder,words,adaptive)
     bench="tb_qc_full_link_sixbit" if six_bit else "tb_qc_full_link" if link else "tb_qc_full_outer_early" if strict else "tb_qc_full"
-    extra_sources=[]
+    extra_sources=[f for f in scatter_files if f.endswith(".sv")]
     if varied or replay:
         bench="tb_qc_dispatch"
         wrapper="sim/tb_qc_dispatch.sv"
-        config=f".OUTER_EARLY({int(strict)}),.LINK_BANKS({int(link)}),.POSTERIOR_CAP({31 if six_bit else 0}),.HELPER_PERIOD({helper_period}),.OLDEST_HELPER({int(oldest)}),.BALANCE_WORK({int(balance)})"
-        (work/wrapper).write_bytes(f"module {bench}; tb_qc_full #({config}) test(); endmodule\n".encode())
+        settings=dict(OUTER_EARLY=int(strict),LINK_BANKS=int(link),POSTERIOR_CAP=31 if six_bit else 0,
+                      HELPER_PERIOD=helper_period,OLDEST_HELPER=int(oldest),BALANCE_WORK=int(balance),SCATTER_HELPER=int(scatter),FOLD_HELPER=int(fold))
+        if snapshot:
+            original=(cache/wrapper).read_bytes()
+            actual={n:int(v) for n,v in re.findall(r'\.(\w+)\((\d+)\)',original.decode())}
+            if any(actual.get(n,17 if n=="HELPER_PERIOD" else 0)!=v for n,v in settings.items()):
+                raise ValueError("Different frozen dispatch configuration")
+            (work/wrapper).write_bytes(original)
+        else:
+            config=','.join(f'.{n}({v})' for n,v in settings.items())
+            (work/wrapper).write_bytes(f"module {bench}; tb_qc_full #({config}) test(); endmodule\n".encode())
         extra_sources.append(wrapper);files.append(wrapper)
         if snapshot and digest(cache/wrapper)!=digest(work/wrapper): raise ValueError("Different frozen dispatch configuration")
     if replay:
@@ -265,7 +288,7 @@ def go(mode,words,snapshot=None,helper_period=17,oldest=False,replay=False,balan
                 cold_start_application_gbps=c["bytes"]*8*.3125/c["ticks"],payload_bit_mismatches=0,
                 passes_full_gate=(words==255 and min(rate,app_rate(1,c["frames"]))>=104 and (not adaptive or witness_rate>=104) and c["stalls"]==0),
                 interval_frame_boundaries=[32,480] if words==255 else [2,c["frames"]])
-    result.update(helper_period=None if balance else helper_period,oldest_ready_helper=oldest,work_balanced=balance)
+    result.update(control)
     logs=["case.txt","ingress.txt","outer.txt","passes.txt","app.bin","frame-times.txt","word-times.txt","compile.txt","elab.txt","sim.txt"]
     if replay:
         result.update(source="Vivado 2019.1 XSim scheduling replay from recorded receive-side decisions and iteration counts",
@@ -280,10 +303,15 @@ if __name__=="__main__":
     p.add_argument("--snapshot",help="reuse the original compiled snapshot and archive its exact HDL inputs")
     p.add_argument("--helper-period",type=int,default=17)
     p.add_argument("--oldest-helper",action="store_true")
-    p.add_argument("--balance",action="store_true",help="choose an engine from its measured remaining check work")
+    work_policy=p.add_mutually_exclusive_group()
+    work_policy.add_argument("--balance",dest="balance",action="store_const",const=1,help="choose an engine from its measured remaining check work")
+    work_policy.add_argument("--adaptive-balance",dest="balance",action="store_const",const=2,help="fixed service for forced six and work-aware dispatch for early stop")
+    p.set_defaults(balance=0)
     p.add_argument("--control-replay",action="store_true",help="scheduling-only comparison using receive-side events")
+    p.add_argument("--scatter-helper",action="store_true",help="repack the helper channel columns into 16-lift hard RAM banks")
+    p.add_argument("--fold-helper",action="store_true",help="store final signs by producing layer and gather each helper snapshot in 16 reads")
     args=p.parse_args()
     if args.mode=="partition-narrow-ooc":
         if not args.snapshot: p.error("partition-narrow-ooc requires the parent --snapshot")
         place_partition(args.snapshot)
-    else: go(args.mode,args.words,args.snapshot,args.helper_period,args.oldest_helper,args.control_replay,args.balance)
+    else: go(args.mode,args.words,args.snapshot,args.helper_period,args.oldest_helper,args.control_replay,args.balance,args.scatter_helper,args.fold_helper)

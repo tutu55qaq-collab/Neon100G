@@ -4,6 +4,21 @@ set_param general.maxThreads 2
 set hierarchical [expr {[lindex $argv 0] in {strict-hierarchical link-hierarchical link-sixbit}}]
 set link_banks [expr {[lindex $argv 0] in {link-hierarchical link-sixbit}}]
 set sixbit [expr {[lindex $argv 0] eq "link-sixbit"}]
+set rx_extra {}
+set narrow_extra {}
+if {[llength $argv]>=5} {
+    lassign [lrange $argv 1 4] period priority balance scatter
+    set rx_extra [list HELPER_PERIOD=$period OLDEST_HELPER=$priority BALANCE_WORK=$balance]
+    set narrow_extra [list OLDEST_READY=$priority]
+    if {$scatter} {
+        lappend rx_extra SCATTER_HELPER=1
+        lappend narrow_extra SCATTER_CHANNEL=1
+    }
+    if {[lindex $argv 5] eq "1"} {
+        lappend rx_extra FOLD_HELPER=1
+        lappend narrow_extra FOLD_HARD=1
+    }
+}
 proc read_sources {exclude} {
     foreach f [glob rtl/*.sv] {
         if {[lsearch -exact $exclude [file tail $f]]<0} {read_verilog -sv $f}
@@ -24,6 +39,30 @@ proc save_dcp {name} {
     write_checkpoint -force $tmp
     file rename -force $tmp $name
 }
+proc check_column_channel {} {
+    global part
+    create_project -in_memory -part $part
+    read_verilog -sv [list rtl/qc_matrix_bank.sv vivado/qc_column_channel_cut.sv]
+    read_xdc vivado/group.xdc
+    synth_design -top neon_qc_column_channel_cut -part $part -mode out_of_context
+    opt_design
+    report_utilization -file channel-cut-utilization.rpt
+    report_utilization -hierarchical -hierarchical_depth 3 -file channel-cut-hierarchy.rpt
+    save_dcp channel-cut.dcp
+    set halves [llength [get_cells -quiet -hier -filter {REF_NAME == RAMB18E2}]]
+    set tiles [llength [get_cells -quiet -hier -filter {REF_NAME == RAMB36E2}]]
+    if {2*$tiles+$halves>2*672} {
+        create_pblock channel_slr3
+        set region [get_pblocks channel_slr3]
+        resize_pblock $region -add {CLOCKREGION_X0Y12:CLOCKREGION_X7Y15}
+        add_cells_to_pblock $region [get_cells -hier -filter {IS_PRIMITIVE && REF_NAME != VCC && REF_NAME != GND}]
+        set_property IS_SOFT 0 $region
+        report_utilization -pblocks $region -file channel-cut-demand.rpt
+        place_design
+    }
+    close_project
+    set checked [open channel-cut-clear.flag w];puts $checked clear;close $checked
+}
 if {[lindex $argv 0] eq "interface-shell"} {
     create_project -in_memory -part $part
     read_sources {qc_matrix_engine.sv}
@@ -36,6 +75,7 @@ if {[lindex $argv 0] eq "interface-shell"} {
     exit 0
 }
 if {$hierarchical} {
+    if {!$link_banks && [llength $rx_extra] && ![file exists channel-cut-clear.flag]} {check_column_channel}
     set config [list OUTER_EARLY=1 LINK_BANKS=$link_banks];if {$sixbit} {lappend config POSTERIOR_CAP=31 COMPACT=1}
     if {![file exists lane.dcp]} {
     create_project -in_memory -part $part
@@ -56,7 +96,7 @@ if {$hierarchical} {
     if {![file exists shell.dcp]} {
     create_project -in_memory -part $part
     read_sources {qc_min_sum_lane.sv qc_matrix_engine.sv}
-    synth_design -top neon_qc_full_receiver -part $part -mode out_of_context -generic $config -flatten_hierarchy none
+    synth_design -top neon_qc_full_receiver -part $part -mode out_of_context -generic [concat $config $rx_extra] -flatten_hierarchy none
     report_utilization -file shell-utilization.rpt
     if {[llength [get_cells -hier -filter {IS_BLACKBOX == 1}]]!=2} {error "Missing word engine partition"}
     save_dcp shell.dcp
@@ -68,8 +108,10 @@ if {$hierarchical} {
         if {[file exists ${name}-linked.dcp]} {continue}
         create_project -in_memory -part $part
         read_sources {qc_min_sum_lane.sv qc_engine_shell.sv}
+        set word_config [concat $config [list L=$lanes C=$contexts]]
+        if {$name eq "narrow"} {set word_config [concat $word_config $narrow_extra]}
         synth_design -top neon_qc_matrix_engine -part $part -mode out_of_context \
-            -generic [concat $config [list L=$lanes C=$contexts]] -flatten_hierarchy none
+            -generic $word_config -flatten_hierarchy none
         report_utilization -file ${name}-shell.rpt
         fill_lanes $lanes
         report_utilization -file ${name}-linked.rpt

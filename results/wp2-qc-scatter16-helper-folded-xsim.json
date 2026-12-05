@@ -1,0 +1,44 @@
+{
+  "source": "Native XSim, actual six-bit QC helper, all learned hard decisions vs independent receive decoder",
+  "noise_seed": 28570723,
+  "frame_words_zero_based": [
+    0,
+    5
+  ],
+  "passes": [
+    5,
+    7
+  ],
+  "llrs": 131072,
+  "verified_outer_input_bits": 116224,
+  "mismatched_hard_bits": 0,
+  "folded_decisions": true,
+  "application_port_measured": false,
+  "inputs_sha256": {
+    "rtl/qc_channel_scatter.sv": "9e5ee8b942675d391cadd122b77c30c5573a40ce6d1363ccc8d6c7d97a1df2ef",
+    "rtl/qc_scatter_layout.svh": "968bb40743dd115b8a70a40afc805a06d99c2ab608a66528b07f8e88e845fe33",
+    "rtl/qc_link_banks.mem": "e811c52824ea6341a0abbfdc4153b8c99ba18a70ef587615647eef578f24ad1f",
+    "rtl/qc_link_layout.svh": "9bd4041f03a00d24a4db1d43a94d2f98733df9155a3c33d458ade6c65f34fa09",
+    "rtl/qc_matrix_geometry.svh": "166f496f654f5f39ec952d4d3841e7e2ac8e03bbbc37609dae1023b8caa40a47",
+    "results/wp2-qc-scatter-plan.json": "ff49e0c118a54904f2f4819b4dbf09389b5625d15b7ae0cd3b36bd5b40ae3997",
+    "tools/wp2_qc_scatter.py": "d7da72196395afa145e7170017089e5535f37f76ec4f291832c9be0af16a8acf",
+    "rtl/qc_min_sum_lane.sv": "95ab64355693bf63aec444b162a0d5234439396fc555528349dcf4689c7744b8",
+    "rtl/qc_wide_post.sv": "9957edea024452948e2efd86bdd5ec7b9a0e28383c57fd297410a93e4a84e971",
+    "rtl/qc_link_update.sv": "333273d09c979eab79d548a17907ef0019643a53e17d2f737c89e15241bc0dd9",
+    "rtl/qc_matrix_bank.sv": "9f6be034da10180d3e7c432cdeb175f898abc21c578107f217d9489b84252546",
+    "rtl/qc_outer_probe.sv": "57f5f67807d0cd716d6d06a1bf8519da9b1daccbd0f8a1fd98cb8ef5eec2112a",
+    "rtl/qc_matrix_engine.sv": "ca597eee0965710f4c17d49c704e45a3633ec6668839d1875d671ea446cda9f0",
+    "rtl/qc_outer_masks.svh": "eafc878ccda30054c614ed3a2f3a6f8e13a3ff4994d29144e24382011c07824f",
+    "rtl/qc_load_cases.svh": "4ee759debc059693df6f4540cea06ad934333b443878e0cd5ab9e926df5b8ce7",
+    "rtl/qc_link_slots.mem": "41d55a7decf2120ed9ebd2d429219297d4774270c75b75305b29f9a47d976b15",
+    "rtl/qc_hard_snapshot16.sv": "a3fbff06833ddb22dde800977cbaf8146ea73f00f4e46b45a1006415ccdc0278",
+    "sim/tb_qc_scatter_helper.sv": "7673efc84e15fd059a23978f26ee3a8b2d063da99807dc686c55719d7f36db0c"
+  },
+  "evidence_sha256": {
+    "input.hex": "da20e7dfc352937f7456029d7f6d5b7f7577d5edbef06c9df66ea9cba641cd18",
+    "outer.hex": "594ca19d5a9325adb163504510341169797cb7ad164902a62eaa82a5ab4615e6",
+    "compile.txt": "1a5fcee4891f67becac1fb7478b891892a28f0275dab385c400fe35838d736f2",
+    "elab.txt": "543c4daed70c9014e8c76353c86898e429b9d599d5a506504e44038c2ad91036",
+    "sim.txt": "632021ef0d6d7b5d7d494c87c6b1ea82e2927a80019b400439dead4018cda19f"
+  }
+}

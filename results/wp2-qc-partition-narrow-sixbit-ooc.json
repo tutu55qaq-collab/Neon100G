@@ -1,0 +1,63 @@
+{
+  "source": "Vivado 2019.1 standalone implementation of the frozen 16-lane helper partition",
+  "parent_checkpoint_sha256": "6ccc4c45d8c47a38a33aecd65c0836a253664330d0762f63f97e7518f0bcbdd9",
+  "lanes": 16,
+  "contexts": 4,
+  "clock_ns": 3.2,
+  "routed": false,
+  "measurements": {
+    "linked-utilization.rpt": {
+      "lut": 279081.0,
+      "lutram": 123648.0,
+      "ff": 26031.0,
+      "uram": 0.0,
+      "bram36": 970.0,
+      "dsp": 0.0
+    },
+    "optimized-utilization.rpt": {
+      "lut": 278659.0,
+      "lutram": 123648.0,
+      "ff": 25941.0,
+      "uram": 0.0,
+      "bram36": 970.0,
+      "dsp": 0.0
+    }
+  },
+  "tool_error": "vivado exited 1 in C:\\Users\\Admin\\AppData\\Local\\Temp\\neon100g-wp2-qc-partition-narrow-sixbit-ooc-rq3le4lo\nERROR: [Place 30-640] Place Check : This design requires more RAMB18 and RAMB36/FIFO cells than are available in Pblock 'qc_partition_slr3'. This design requires 1940 of such cell types but only 1344 compatible sites are available in Pblock 'qc_partition_slr3'. Please consider increasing the span of Pblock 'qc_partition_slr3' or removing cells from it.\nERROR: [Place 30-640] Place Check : This design requires more RAMB36E2 cells than are available in Pblock 'qc_partition_slr3'. This design requires 914 of such cell types but only 672 compatible sites are available in Pblock 'qc_partition_slr3'. Please consider increasing the span of Pblock 'qc_partition_slr3' or removing cells from it.\nPhase 1.2 IO Placement/ Clock Placement/ Build Placer Device | Checksum: 393bfda5\n\nTime (s): cpu = 00:01:40 ; elapsed = 00:01:24 . Memory (MB): peak = 8597.199 ; gain = 0.000\nPhase 1 Placer Initialization | Checksum: 393bfda5\n\nTime (s): cpu = 00:01:40 ; elapsed = 00:01:24 . Memory (MB): peak = 8597.199 ; gain = 0.000\nERROR: [Place 30-99] Placer failed with error: 'Implementation Feasibility check failed, Please see the previously displayed individual error or warning messages for more details.'\nPlease review all ERROR, CRITICAL WARNING, and WARNING messages during placement to understand the cause for failure.\nEnding Placer Task | Checksum: 393bfda5\n\nTime (s): cpu = 00:01:40 ; elapsed = 00:01:24 . Memory (MB): peak = 8597.199 ; gain = 0.000\nINFO: [Common 17-83] Releasing license: Implementation\n9 Infos, 0 Warnings, 0 Critical Warnings and 5 Errors encountered.\nplace_design failed\nERROR: [Common 17-69] Command failed: Placer could not place all instances\nINFO: [Common 17-206] Exiting Vivado at Sun Dec  6 04:33:26 2026...",
+  "application_port_measured": false,
+  "inputs_sha256": {
+    "vivado/qc_partition_place.tcl": "e6f224bf34304ac4b3c8db1b8fb2090bcfa27e68b4aaba74a3ed157136a193fa",
+    "rtl/fec_crc_masks.svh": "0b0ccf177cd209f64012169700d30f8962e571fa8748697b75e23b14bd97f5d6",
+    "rtl/fec_frame_check.sv": "d526dcf1c1b4e395d1857e3e8a5cc9b26fb6d974b235ef945750dcf32d745e40",
+    "rtl/fec_paired_payload.sv": "48162520789f4cca5e18e27a83f6c5cbf319e47b2b329970a39e3be2102c2f91",
+    "rtl/fec_payload.sv": "5bd0fca7880b30ff7df96e5dbe0b47f7d6855a15a82693a88450fb7e2a55a813",
+    "rtl/llr_rate_fifo.sv": "5258a1285ccc4e3630ff39e68bd04e1bcb48c09ced10a281ffcd7b93e13cb3b1",
+    "rtl/qc_column_bank.mem": "9ef797c5692886a413a5ca6c0bd656f5fbb9ab1221a449cb6e4d19b4edf37897",
+    "rtl/qc_engine_shell.sv": "79c2a6bc1c7111d7e9678179346f7f353f29c002247c02297a95c119104ecb44",
+    "rtl/qc_full_receiver.sv": "3f04e22121abee1a4a1eb9d8b34b8c4ea4a3909fedc13aa37d70e18cdfb755f1",
+    "rtl/qc_lane_shell.sv": "6cafd75069ca9b55d1f2743a942ac4ad8961b0fcba7b622ff29c45ea4a2ed80e",
+    "rtl/qc_link_banks.mem": "e811c52824ea6341a0abbfdc4153b8c99ba18a70ef587615647eef578f24ad1f",
+    "rtl/qc_link_layout.svh": "2dcc796e48a9a382296578a434b03383351705a496f12ef3241da0b51a895812",
+    "rtl/qc_link_slots.mem": "41d55a7decf2120ed9ebd2d429219297d4774270c75b75305b29f9a47d976b15",
+    "rtl/qc_link_update.sv": "2968db843ef8975447693a870a43198df9d4b8ca150d821624fb63a5e93808b3",
+    "rtl/qc_load_cases.svh": "4ee759debc059693df6f4540cea06ad934333b443878e0cd5ab9e926df5b8ce7",
+    "rtl/qc_matrix_bank.sv": "9f6be034da10180d3e7c432cdeb175f898abc21c578107f217d9489b84252546",
+    "rtl/qc_matrix_engine.sv": "752613b19eeccd4f2fb31dcee08b74565f5c71febe3f609799d6e86e5a423c7b",
+    "rtl/qc_matrix_geometry.svh": "166f496f654f5f39ec952d4d3841e7e2ac8e03bbbc37609dae1023b8caa40a47",
+    "rtl/qc_min_sum_lane.sv": "b762078300e9e0dd0ec676d1de8cfff36543c43921d64b9cfe6c442d1c7941fb",
+    "rtl/qc_outer_bch.sv": "cf1c3eb50ec79d18c93a9dc379114de99449ede268dc5cbf74b9bd011a4ba4e1",
+    "rtl/qc_outer_log.mem": "ae53e7790d5245889f389b1d846f5d366f3374beb3752020ac9978eb9b4b945e",
+    "rtl/qc_outer_masks.svh": "eafc878ccda30054c614ed3a2f3a6f8e13a3ff4994d29144e24382011c07824f",
+    "rtl/qc_outer_probe.sv": "57f5f67807d0cd716d6d06a1bf8519da9b1daccbd0f8a1fd98cb8ef5eec2112a",
+    "rtl/qc_outer_roots.mem": "0e5ad9f3b2ef18f33c888e2c04804ce4a59880c951cc3f479004156bec22a5d1",
+    "rtl/qc_parallel_payload.sv": "91bc0ec122a2c2c775276de241cfb3c651b405a1487b08668e5d38f4d30e275f",
+    "rtl/qc_wide_post.sv": "9957edea024452948e2efd86bdd5ec7b9a0e28383c57fd297410a93e4a84e971"
+  },
+  "evidence_sha256": {
+    "linked-utilization.rpt": "292699fb076dd718171b2cf61b4512e597de8acd4293e3086a564d0f1963d0bc",
+    "optimized-utilization.rpt": "d23a71ef4a11e84654a6e070ff4008fa9c4508a2cfa4b1d8699aea4fb488472d",
+    "optimized-hierarchy.rpt": "9e0bea89d4535e9117c23ad06dca4fd267950c750d48bf0b05a9c1653e787c30",
+    "pblock-demand.rpt": "7952f5d2fffcbdd436d5a644fef76f5458dd2dc47948044c026121b35e289f9f",
+    "native.txt": "80671f8b49e8df4336863c9197b1e92ca430e8d64c3a2fae77ad50da6129454c"
+  }
+}

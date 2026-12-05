@@ -1,6 +1,6 @@
 // A context issues one complete layer in 256/L consecutive beats. A context
 // becomes eligible for its next layer only after the previous write retires.
-module neon_qc_matrix_engine #(parameter L=256,C=32,OUTER_EARLY=0,LINK_BANKS=0,POSTERIOR_CAP=0,COMPACT=0,OLDEST_READY=0)(
+module neon_qc_matrix_engine #(parameter L=256,C=32,OUTER_EARLY=0,LINK_BANKS=0,POSTERIOR_CAP=0,COMPACT=0,OLDEST_READY=0,SCATTER_CHANNEL=0,FOLD_HARD=0)(
     input wire clk,rst,adaptive,input wire load,input wire [$clog2(C)-1:0] load_ctx,
     input wire [6:0] pair_index,input wire [2047:0] channel_pair,output wire vacant,
     input wire [$clog2(C)-1:0] emit_ctx,input wire [5:0] constituent,
@@ -31,12 +31,17 @@ module neon_qc_matrix_engine #(parameter L=256,C=32,OUTER_EARLY=0,LINK_BANKS=0,P
     wire issue=!rst && (grp!=0 || available);
     wire [4:0] layer=next_layer[chosen];
     wire first=passes[chosen]==0;
-    assign vacant=state[load_ctx]==FREE;
-    assign done=state[emit_ctx]==OUTPUT_WORD;
+    wire channel_occupied,channel_done;wire [CW-1:0] channel_ctx;
+    assign vacant=state[load_ctx]==FREE && !channel_occupied;
+    wire snapshot_valid;wire [CW-1:0] snapshot_ctx;wire [2:0] snapshot_pass;
+    wire needs_output=selected_for_output && state[emit_ctx]==OUTPUT_WORD;
+    wire emit_cached=snapshot_valid && snapshot_ctx==emit_ctx && snapshot_pass==passes[emit_ctx];
+    assign done=state[emit_ctx]==OUTPUT_WORD && (!FOLD_HARD || emit_cached);
     assign emitted_passes=passes[emit_ctx];
     reg probe_busy,probe_draining,probe_bad;
     reg [CW-1:0] probe_ctx;reg [5:0] probe_group;
-    wire probe_read=OUTER_EARLY && probe_busy && !probe_draining && !(selected_for_output && done);
+    wire probe_cached=snapshot_valid && snapshot_ctx==probe_ctx && snapshot_pass==passes[probe_ctx];
+    wire probe_read=OUTER_EARLY && probe_busy && !probe_draining && !needs_output && (!FOLD_HARD || probe_cached);
     wire [CW-1:0] hard_read_ctx=probe_read?probe_ctx:emit_ctx;
     wire [5:0] hard_read_group=probe_read?probe_group:constituent;
     wire checked,checked_last,nonzero;
@@ -49,13 +54,15 @@ module neon_qc_matrix_engine #(parameter L=256,C=32,OUTER_EARLY=0,LINK_BANKS=0,P
       wire [GB-1:0] returned_group;
       assign wr_group=returned_group;
       localparam [86:0] WIDTHS=POSTERIOR_CAP==31?{29{3'd6}}:QC_LINK_WIDTHS;
-      neon_qc_link_update #(.L(L),.C(C),.WIDTHS(WIDTHS),.STREAM_INPUT(1),.POSTERIOR_CAP(POSTERIOR_CAP),.COMPACT(COMPACT)) updates(
+      neon_qc_link_update #(.L(L),.C(C),.WIDTHS(WIDTHS),.STREAM_INPUT(1),.POSTERIOR_CAP(POSTERIOR_CAP),.COMPACT(COMPACT),.SCATTER_CHANNEL(SCATTER_CHANNEL)) updates(
         .clk(clk),.rst(rst),.seed(1'b0),.seed_ctx({CW{1'b0}}),.seed_bank(5'd0),.seed_row(5'd0),
         .seed_group({GB{1'b0}}),.seed_data({(7*L){1'b0}}),.seed_ready(),
         .issue(issue),.ctx(chosen),.layer(layer),.grp(grp[GB-1:0]),.first(first),.retire(retire),
         .wr_ctx(wr_ctx),.wr_layer(wr_layer),.wr_group(returned_group),.updated(results),.new_state(new_messages),
-        .load(load),.load_ctx(load_ctx),.pair_index(pair_index),.channel_pair(channel_pair));
+        .load(load),.load_ctx(load_ctx),.pair_index(pair_index),.channel_pair(channel_pair),
+        .channel_occupied(channel_occupied),.channel_done(channel_done),.channel_ctx(channel_ctx));
     end else begin : column_storage
+    assign {channel_occupied,channel_done,channel_ctx}=0;
     wire [L-1:0] valids;
     assign retire=valids[0];
     neon_qc_delay #(.WIDTH(CW+9),.DEPTH(7)) tags(clk,{chosen,layer,grp},{wr_ctx,wr_layer,wr_group});
@@ -91,6 +98,14 @@ module neon_qc_matrix_engine #(parameter L=256,C=32,OUTER_EARLY=0,LINK_BANKS=0,P
     // Each column's final occurrence latches its natural-order hard
     // decisions. A later layer cannot change those bits in the same pass.
     wire [65535:0] verify_bits,emit_bits;
+    if(FOLD_HARD) begin : local_decisions
+        wire needs_probe=probe_busy && !probe_draining;
+        wire [CW-1:0] wanted=needs_output?emit_ctx:needs_probe?probe_ctx:verify_ctx;
+        neon_qc_hard_snapshot16 #(.C(C)) snapshot(clk,rst,retire,wr_ctx,wr_layer,wr_group,results,
+            needs_output || needs_probe || verify,wanted,passes[wanted],snapshot_valid,snapshot_ctx,snapshot_pass,verify_bits);
+        assign emit_bits=verify_bits;
+    end else begin : parallel_decisions
+    assign {snapshot_valid,snapshot_ctx,snapshot_pass}=0;
     for(genvar c=0;c<256;c=c+1) begin : last_decisions
         localparam R=qc_last_row(c),E=LINK_BANKS?qc_link_last_bank(c):qc_last_edge(c),SHIFT=qc_last_shift(c);
         wire [255:0] check_verify,check_emit;
@@ -105,6 +120,9 @@ module neon_qc_matrix_engine #(parameter L=256,C=32,OUTER_EARLY=0,LINK_BANKS=0,P
         assign verify_bits[256*c+:256]={check_verify,check_verify}>>(256-SHIFT);
         assign emit_bits[256*c+:256]={check_emit,check_emit}>>(256-SHIFT);
     end
+    end
+    wire [CW-1:0] verdict_ctx=FOLD_HARD?snapshot_ctx:verify_ctx;
+    wire verdict=FOLD_HARD?(snapshot_valid && state[snapshot_ctx]==TEST && snapshot_pass==passes[snapshot_ctx]):verify;
     wire [28:0] bad_rows;
     for(genvar r=0;r<29;r=r+1) begin : parity_row
         localparam D=qc_check_degree(r);
@@ -131,13 +149,13 @@ module neon_qc_matrix_engine #(parameter L=256,C=32,OUTER_EARLY=0,LINK_BANKS=0,P
 
     // Count remaining lifted groups at a nominal six passes. Only an actual
     // receiver verdict can cancel work or authorize an additional pass.
-    wire early=verify && !(|bad_rows) && passes[verify_ctx]<6;
-    wire add_pass=(verify && (|bad_rows) && passes[verify_ctx]==6 && !OUTER_EARLY) ||
+    wire early=verdict && !(|bad_rows) && passes[verdict_ctx]<6;
+    wire add_pass=(verdict && (|bad_rows) && passes[verdict_ctx]==6 && !OUTER_EARLY) ||
                   (checked && checked_last && (probe_bad || nonzero));
     always @(posedge clk) begin
         if(rst) pending_work<=0;
         else pending_work<=pending_work+(load && pair_index==127?6*29*G:0)
-                        +(add_pass?29*G:0)-(early?(6-passes[verify_ctx])*29*G:0)-issue;
+                        +(add_pass?29*G:0)-(early?(6-passes[verdict_ctx])*29*G:0)-issue;
     end
 
     always @(posedge clk) begin
@@ -146,9 +164,10 @@ module neon_qc_matrix_engine #(parameter L=256,C=32,OUTER_EARLY=0,LINK_BANKS=0,P
             cursor<=0;grp<=0;burst_ctx<=0;probe_busy<=0;probe_draining<=0;probe_bad<=0;probe_group<=0;probe_ctx<=0;
         end else begin
             if(load) begin
-                state[load_ctx]<=pair_index==127?READY:INPUT_WORD;
+                state[load_ctx]<=pair_index==127 && !SCATTER_CHANNEL?READY:INPUT_WORD;
                 passes[load_ctx]<=0;next_layer[load_ctx]<=0;
             end
+            if(channel_done) state[channel_ctx]<=READY;
             if(issue) begin
                 if(grp==0) begin state[chosen]<=ISSUED;burst_ctx<=chosen;cursor<=chosen+1'b1;end
                 grp<=grp==G-1?4'd0:grp+1'b1;
@@ -160,9 +179,9 @@ module neon_qc_matrix_engine #(parameter L=256,C=32,OUTER_EARLY=0,LINK_BANKS=0,P
                     else state[wr_ctx]<=adaptive?TEST:READY;
                 end else begin next_layer[wr_ctx]<=wr_layer+1'b1;state[wr_ctx]<=READY;end
             end
-            if(verify) begin
-                if(!(|bad_rows)) state[verify_ctx]<=OUTPUT_WORD;
-                else state[verify_ctx]<=OUTER_EARLY && passes[verify_ctx]==6?OUTER_TEST:READY;
+            if(verdict) begin
+                if(!(|bad_rows)) state[verdict_ctx]<=OUTPUT_WORD;
+                else state[verdict_ctx]<=OUTER_EARLY && passes[verdict_ctx]==6?OUTER_TEST:READY;
             end
             if(!probe_busy && probe_pending) begin
                 probe_busy<=1;probe_ctx<=probe_candidate;probe_bad<=0;probe_group<=0;probe_draining<=0;

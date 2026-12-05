@@ -1,0 +1,108 @@
+{
+  "source": "Vivado 2019.1 SLR3 placement and routing",
+  "top": "neon_qc_link_fixed",
+  "metrics": {
+    "wns_ns": 0.04,
+    "tns_ns": 0.0,
+    "setup_fail": 0,
+    "setup_endpoints": 20036,
+    "whs_ns": -0.078,
+    "ths_ns": -2.377,
+    "hold_fail": 75,
+    "hold_endpoints": 20036,
+    "wpws_ns": 0.9,
+    "tpws_ns": 0.0,
+    "pulse_fail": 0,
+    "pulse_endpoints": 12857,
+    "lut": 21281,
+    "ff": 12732,
+    "dsp": 0,
+    "bram36_equivalent": 59.0,
+    "uram": 5,
+    "routable_nets": 32014,
+    "routed_nets": 32014,
+    "route_errors": 0,
+    "physical_counts_slr0_to_slr3": {
+      "lut": [
+        0,
+        0,
+        0,
+        21281
+      ],
+      "ff": [
+        0,
+        0,
+        0,
+        12732
+      ],
+      "dsp": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "bram36_equivalent": [
+        0.0,
+        0.0,
+        0.0,
+        59.0
+      ],
+      "uram": [
+        0,
+        0,
+        0,
+        5
+      ]
+    },
+    "dsp_slr": "SLR3",
+    "drc_violations": 0,
+    "drc_by_rule": {}
+  },
+  "register_paths": {
+    "setup_slack_ns": "0.047",
+    "setup_from": "core/tags/pipe_reg[7][8]/C",
+    "setup_to": "core/banks[20].grouped.half[1].tile_ram.mem_reg/DINADIN[23]",
+    "hold_slack_ns": "0.064",
+    "hold_from": "core/lift[1].calc/read_edge[13].signbit_reg/C",
+    "hold_to": "core/lift[1].calc/q_delay/pipe_reg[1][96]/D"
+  },
+  "critical_internal_setup": {
+    "data_ns": 2.869,
+    "logic_ns": 0.556,
+    "routing_ns": 2.313,
+    "routing_percent": 80.62,
+    "logic_levels": 5
+  },
+  "inputs_sha256": {
+    "rtl/qc_min_sum_lane.sv": "fecb649b2275b505c1fcd0f4843f6e3acc833aa4b00898d849aa7d30693dbad2",
+    "rtl/qc_wide_post.sv": "9957edea024452948e2efd86bdd5ec7b9a0e28383c57fd297410a93e4a84e971",
+    "rtl/qc_link_update.sv": "059a50cc20a0af2d498307045ec7b2e35b34b305b1df0798c4ac6797307bccb4",
+    "rtl/qc_link_banks.mem": "9462e6e82add7cc78ba985da2eeaf80ac785ea64fccd1a28c65c73a92c415e4c",
+    "rtl/qc_link_slots.mem": "1087058e06a6036726105978ca8777adba2c822fe1b128ee4f2b8c29314ce8d9",
+    "rtl/qc_link_layout.svh": "ea57f67a74d87deacf10dc19c0b84175ec4172e2eddfbc86b4a286d3f1e8cc60",
+    "results/wp2-qc-base.txt": "727cc50cef95733e434111894f64acb3ea6708b21bb4e900da9a9a72de627a82",
+    "tools/wp2_qc_lane.py": "5f8e774e0be8604358843de816cc858f0b5c6b6c3185077d9653c00c2b3052fd",
+    "tools/wp2_qc_link_banks.py": "9b440479992a4f22593a93f6ed394cb9743cdd961f3f416a99bad5997a5a64f4",
+    "tools/wp2_qc_link_update.py": "dde4478df86bd659c9d031441b502ea1a9e2b777661376b6d565d7997b04997d",
+    "vivado/wp2_unit.tcl": "cda88b88cc76e58bf5f597eff40da5e2de64dc5bcf9ea9a0f5b40dc18d0bd951",
+    "vivado/group.xdc": "df8cad0fb6e62fa196aa4d45305f7dd91bb1a168f73d0f5fe20f74e008a89d47",
+    "results/wp2-qc-local-link-banks.json": "d91ea9c5339b797a9e7a6e3ea42bd0734a1bf98cc8649275dd9f2f894f3380ed",
+    "rtl/qc_local_link_banks.mem": "9462e6e82add7cc78ba985da2eeaf80ac785ea64fccd1a28c65c73a92c415e4c",
+    "rtl/qc_local_link_slots.mem": "1087058e06a6036726105978ca8777adba2c822fe1b128ee4f2b8c29314ce8d9",
+    "rtl/qc_local_link_layout.svh": "ea57f67a74d87deacf10dc19c0b84175ec4172e2eddfbc86b4a286d3f1e8cc60",
+    "tools/wp2_qc_local_links.py": "0d594a570ea66dedb8a5de3252c998e172717146bb226c25244d0d6c376536da",
+    "rtl/qc_link_fixed.sv": "7ae04934e561421923f296ccc7fb8fb7efc43439fe77e2690c869afd1f44588e"
+  },
+  "evidence_sha256": {
+    "native.txt": "316ca79fc94d90050eeddbcbd71c9d64f37497ad9035fed1a915ac2df1dcace7",
+    "route.rpt": "7a0db74ce875453dd345c5c02f9f0dc36e621b98174a4094ef77e866150cd4ec",
+    "timing.rpt": "ad00a3206dc52b31257bc9e38bc93a6ab29f82e258719660a017c700fcce3452",
+    "utilization.rpt": "1678059a27dba80e8de6e5f4c16a2bbb86b11e57465ee05d1e29fd12ce8a182c",
+    "drc.rpt": "4d844b6e3bf5a86f6cc90a70085aac45dbeb0e711e85f26f07bc1017c4a94de9",
+    "internal-paths.txt": "3505535fc89e906dba052267914dd673dca451941212bbe59d6fa5f137abe94b",
+    "unit.dcp": "d8533dd812e68b9fcb698270d0cee45e82d09e48b7db91fd9a30fb0e71c96b29",
+    "hierarchy.rpt": "b5d6f06a181eb9482c3c7d5bfd7690a3e614c7c3840eb9f3ebaf66595eae02b1",
+    "internal-setup.rpt": "e953a62ae85ad642a89e7d8bf922e36e086a957bf2bf3d0ad3da57dc6605ce84",
+    "internal-hold.rpt": "e6a1104abb9fafa8372f30a194850a9d704df7a9ee2680ecf097ad88fd49cf2f"
+  }
+}

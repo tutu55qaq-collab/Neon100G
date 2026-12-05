@@ -2,9 +2,20 @@
 
 2026-12-06。生产码型锁定为提升因子 256 的 QC-LDPC，加 56 个 BCH(1023,1003) 和 1 个缩短至 (824,804) 的分量。TPC 已归档。每个超帧的 255 个内码字对应 512 个业务帧，每帧交付 3,524 字节。每个内码字有 29 × 256 = 7,424 个校验，每轮实际参加 830 × 256 = 212,480 条边更新。[冻结校验矩阵](../results/wp2-qc-base.txt) · [历史裁决](WP2-Top4与QC切换.md)
 
-**WP2 尚未放行。** 36 银行、按剩余工作量派发的 272 路完整接收机在 1.65% AWGN 自适应七轮下完成 255 枚码字，交付全部 512 帧、1,804,288 字节，零反压、零错位。第 32 至 480 帧实交 **107.471 Gb/s**，按整个输入期折合 **104.284 Gb/s**。29 银行提前预取方案的后验、校验消息和首轮缓存合计占用 **747 个 BRAM36 等效**，已经超过 SLR3 的物理容量。264 路批次内码经局部写回重排，从 824,589 降至 440,863 LUT，与 265,000 LUT 整核上限相差 175,863。WP3 至 WP5 等待同一实现满足业务吞吐与物理门限。[七轮整链 XSim](../results/wp2-qc-full-272-leading-strict-period25-oldest-adaptive-balance-255-xsim.json) · [实际存储放置](../results/wp2-qc-ahead-memory-occupancy-ooc.json) · [整核放行记录](../results/wp2-qc-full-release.json)
+**WP2 两项整链 XSim 均已通过，SLR3 物理门禁未过。** 36 银行、按剩余工作量派发的同一版 272 路接收机，在强制六轮及 1.65% AWGN 自适应七轮下各输入 255 枚码字，各交付全部 512 帧、1,804,288 字节，零反压、零错位。第 32 至 480 帧实交 **104.225 / 107.471 Gb/s**，按整个输入期均为 **104.284 Gb/s**。这版辅助单元的通道缓存占 1,086.5 个 BRAM36 等效，放置要求 994 个整块位置。29 银行提前预取方案的后验、校验消息和首轮缓存合计仍占 747 个 BRAM36 等效。SLR3 共有 672 个整块位置，WP2 配额为 560 个。WP3 至 WP5 等待同一实现满足业务吞吐与物理门限。[六轮整链 XSim](../results/wp2-qc-full-272-leading-forced-strict-period25-oldest-adaptive-balance-255-xsim.json) · [七轮整链 XSim](../results/wp2-qc-full-272-leading-strict-period25-oldest-adaptive-balance-255-xsim.json) · [整核放行记录](../results/wp2-qc-full-release.json)
 
 ## 放行口径
+
+| 同版 36 银行原生 XSim | 强制六轮 | 自适应最多七轮 |
+|---|---:|---:|
+| 预设第 32 至 480 帧窗口 | 104.224564 Gb/s | 107.471205 Gb/s |
+| 第 1 至 512 帧出口窗口 | 105.111137 Gb/s | 109.455628 Gb/s |
+| 43,254 拍完整输入期对应的载荷速率 | 104.284459 Gb/s | 104.284459 Gb/s |
+| 从复位后第一个计数拍到最终交付 | 95.576226 Gb/s | 100.611603 Gb/s |
+| 交付字节 / 输入反压拍 / 错位 | 1,804,288 / 0 / 0 | 1,804,288 / 0 / 0 |
+| 第六枚困难码字的实际轮数 | 6 | 7 |
+
+所有出口窗口以 312.5 MHz 下实际业务握手为准。启动延迟影响冷启动速率，缓存排空影响有限输出窗口。两份原生轨迹的输入、业务参考、每码字轮数、逐帧及逐码字时刻均与各自的调度重放吻合。放行检查器另行比对两个 XSim 和对应物理尝试的 RTL/ROM 摘要。[逐项复算与源文件核对](../results/wp2-qc-full-release.json)
 
 压缩 29 银行、16 个主上下文的完整超帧也已跑完。强制六轮与自适应七轮各交付 512 帧、1,804,288 字节，逐字节正确。输入分别反压 10,087 和 8,300 拍。按固定第 32 至 480 帧窗口为 **81.185 / 82.593 Gb/s**，第 1 至 512 帧为 86.232 / 87.623 Gb/s。指定难例仍在第七轮结束。[六轮原生 XSim](../results/wp2-qc-full-272-leading-link-sixbit-forced-255-xsim.json) · [七轮原生 XSim](../results/wp2-qc-full-272-leading-link-sixbit-255-xsim.json)
 
@@ -220,6 +231,10 @@ CRC-32 对错误记录的漏检概率等于其错误多项式落入 CRC 核的�
 
 同一组存储及地址发生器已在 SLR3 布通，实占 **914 LUT、1,048 FF、1 URAM、1.5 BRAM36 等效、0 DSP**，1,577 条网络全部布通。内部建立 / 保持为 **+0.413 / +0.067 ns**。完整校验状态与整个后验阵列另行计费。[内部寻址 SLR3 布线](../results/wp2-qc-recycling-control-ooc.json)
 
+让 Vivado 按字推断地址 ROM 后，同一小块布线使用 260 LUT、917 FF、1 URAM、7 BRAM36 等效，内部建立 / 保持为 +0.524 / +0.066 ns。额外 5.5 个 BRAM36 已超过整核小计余下的 1 个。独立码字版本改用显式 LUT 保存地址描述。该寻址实现已在同一组真实存储上通过 1,210,716 位的 XSim 检查。[按字推断的布线结果](../results/wp2-qc-recycling-control-array-ooc.json) · [显式 LUT 寻址 XSim](../results/wp2-qc-recycling-control-logic-xsim.json)
+
+267 路按三枚码字并排计算时，各码字须能独立启动与复用。在指定 1.65% 超帧中，255 枚码字实际平均需要 5.772549 轮。按输入顺序每三枚同时退出，则每组要等最慢的码字，平均 6.188235 轮。即使每 84 拍无空档地执行三枚各一轮，业务速率上限也只有 **102.089 Gb/s**。RTL 已为三枚码字各自设置有效位与首轮位，测试向量在第 0、2、1 次访问分别投入三枚码字。[整链逐码字轮数摘要](../results/wp2-qc-full-272-leading-strict-period25-oldest-adaptive-balance-255-xsim.json) · [独立码字的 RTL 记分器](../sim/tb_qc_recycling_inner.sv)
+
 ## 复核入口
 
 在仓库根目录运行以下命令。`link-sixbit` 的仿真、强制六轮重放和实现可以使用同一快照内的 RTL 与 ROM。原生运行目录由命令在启动时打印。`--snapshot` 接受该目录的实际路径。所有试验的数值结果与输入 SHA-256 在 `results/`，原生报告、记分器输出和检查点在对应的 `build/` 子目录。
@@ -250,6 +265,8 @@ python tools/wp2_qc_recycling_ports.py xsim
 python tools/wp2_qc_recycling_fabric.py
 python tools/wp2_qc_recycling_awgn.py
 python tools/wp2_qc_recycling_control.py xsim
+python tools/wp2_qc_recycling_control.py ooc --logic-rom
+python tools/wp2_qc_recycling_inner.py xsim --independent
 python tools/wp2_qc_lane.py xsim --six-bit --selected-carry
 python tools/wp2_qc_local_endpoints.py synth --sweeps 4
 python tools/wp2_qc_release.py --archive

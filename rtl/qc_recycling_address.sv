@@ -19,9 +19,21 @@ module neon_qc_recycling_address #(
         end
         assign epochs[W*k+:W]=epoch;
     end
-    wire [W-1:0] epoch_value,plus_value,wrap_value;
+    wire [W-1:0] epoch_value,plus_value,wrap_value,range_start,range_end;
     wire [W:0] limit_value;
-    if(ARRAY_ROM) begin : word_addressed
+    if(ARRAY_ROM==2) begin : logic_table
+        function automatic [84*W-1:0] endpoint(input take_end);
+            for(integer p=0;p<84;p=p+1)
+                endpoint[W*p+:W]=(take_end?PLUS[W*p+:W]:WRAP[W*p+:W])+LIMITS[(W+1)*p+:W+1];
+        endfunction
+        wire [SEL-1:0] pick;wire [W-1:0] epoch_list[0:K-1];
+        for(genvar i=0;i<K;i=i+1) assign epoch_list[i]=epochs[W*i+:W];
+        neon_qc_phase_table #(.W(SEL),.TABLE(WHICH)) orbit_number(phase,pick);
+        neon_qc_phase_table #(.W(W+1),.TABLE(LIMITS)) phase_limit(phase,limit_value);
+        neon_qc_phase_table #(.W(W),.TABLE(endpoint(0))) start_address(phase,range_start);
+        neon_qc_phase_table #(.W(W),.TABLE(endpoint(1))) end_address(phase,range_end);
+        assign epoch_value=epoch_list[pick];
+    end else if(ARRAY_ROM==1) begin : word_addressed
         wire [SEL-1:0] orbit[0:83];
         wire [W-1:0] plus_rom[0:83],wrap_rom[0:83],epoch_list[0:K-1];
         wire [W:0] limit_rom[0:83];
@@ -40,7 +52,15 @@ module neon_qc_recycling_address #(
     end
     reg [W-1:0] counter0,counter1,positive,wrapped,offset;
     reg [W:0] limit;
-    always @(posedge clk) if(advance) begin
+    if(ARRAY_ROM==2) begin : orbit_offset
+        reg [W-1:0] base0,end0,base1,end1,difference;
+        reg borrow;
+        always @(posedge clk) if(advance) begin
+            counter0<=epoch_value;limit<=limit_value;base0<=range_start;end0<=range_end;
+            {borrow,difference}<={1'b0,counter0}-limit;base1<=base0;end1<=end0;
+            address<=difference+(borrow?end1:base1);
+        end
+    end else always @(posedge clk) if(advance) begin
         counter0<=epoch_value;
         positive<=plus_value;
         wrapped<=wrap_value;
@@ -48,6 +68,30 @@ module neon_qc_recycling_address #(
         counter1<=counter0;
         offset<=counter0<limit?positive:wrapped;
         address<=counter1+offset;
+    end
+endmodule
+
+// The high page has only 20 legal entries. Explicit LUTs keep address
+// descriptors out of the BRAM blocks assigned to posterior samples.
+module neon_qc_phase_table #(parameter W=1,parameter [84*W-1:0] TABLE=0)(
+    input wire [6:0] phase,output wire [W-1:0] descriptor
+);
+    function automatic [63:0] page(input integer bit_index,input integer high_page);
+        integer index_in_page,address;
+        for(integer i=0;i<64;i=i+1) begin
+            index_in_page=i%32;
+            address=high_page?(64+(index_in_page<20?index_in_page:index_in_page%16)):i;
+            page[i]=TABLE[W*address+bit_index];
+        end
+    endfunction
+    for(genvar k=0;k<W;k=k+1) begin : plane
+        localparam [63:0] LO=page(k,0),HI=page(k,1);
+        wire low,high;
+        if(LO==0 || &LO) assign low=LO[0];
+        else LUT6 #(.INIT(LO)) lower(.I0(phase[0]),.I1(phase[1]),.I2(phase[2]),.I3(phase[3]),.I4(phase[4]),.I5(phase[5]),.O(low));
+        if(HI==0 || &HI) assign high=HI[0];
+        else LUT5 #(.INIT(HI[31:0])) upper(.I0(phase[0]),.I1(phase[1]),.I2(phase[2]),.I3(phase[3]),.I4(phase[4]),.O(high));
+        assign descriptor[k]=phase[6]?high:low;
     end
 endmodule
 

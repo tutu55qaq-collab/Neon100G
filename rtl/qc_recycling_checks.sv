@@ -2,8 +2,8 @@
 // The updated posterior and the next compressed state are stable seven
 // clocks later, ready for the storage write on the eighth edge.
 module neon_qc_recycling_triplet #(parameter [28:0] CAP_EDGES=29'h1fffffff)(
-    input wire clk,rst,valid,first,degree29,input wire [521:0] post_in,
-    input wire [113:0] prior,output reg retire,output reg [521:0] post_out,
+    input wire clk,rst,input wire [2:0] valid,first,input wire degree29,input wire [521:0] post_in,
+    input wire [113:0] prior,output reg [2:0] retire,output reg [521:0] post_out,
     output reg [113:0] next_state
 );
     wire [2:0] done;
@@ -17,11 +17,11 @@ module neon_qc_recycling_triplet #(parameter [28:0] CAP_EDGES=29'h1fffffff)(
         end
         neon_qc_state_unpack expand(prior[38*word+:38],degree29,old_state);
         neon_qc_min_sum_lane #(.EXPLICIT_CARRY(3),.POSTERIOR_CAP(31),.CAP_EDGES(CAP_EDGES))
-            check(clk,rst,valid,degree29,input_values,first?40'd0:old_state,done[word],updated,new_state);
+            check(clk,rst,valid[word],degree29,input_values,first[word]?40'd0:old_state,done[word],updated,new_state);
         neon_qc_state_pack compact(new_state,compressed);
         always @(posedge clk) next_state[38*word+:38]<=compressed;
     end
-    always @(posedge clk) retire<=!rst && done[0];
+    always @(posedge clk) retire<=rst?3'd0:done;
 endmodule
 
 module neon_qc_recycling_ultra #(parameter LOW=1,parameter [83:0] LONG_READ=0)(

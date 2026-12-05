@@ -31,7 +31,7 @@
     "neon100g/fec/product.hpp": "85a938eb2be7ffe2a5676097e84e98be5570fad713f26f30b5a2e653e0414d49",
     "neon100g/fec/qc_ldpc.hpp": "98fe1c3ea856da1605dc8c17c97dc19edac54d83142df82ead9bbc4d1aeb870d",
     "neon100g/fec/syndrome_span.hpp": "5b12a76112d3ccf26b5a893575f6b7a3d56d6753ca845039a3382b26b53e7fb5",
-    "tools/wp2_qc_recycling_awgn.cpp": "2aef6e3a4a4f343ed3a46cfe1869aeadf2c42ad63ead8226f000e588e0c5e37a",
+    "tools/wp2_qc_recycling_awgn.cpp": "7c65a62bbb85daac0daf4ad32b4f5ff24bc8cf94a8e202642abb2fd2d097af0a",
     "results/wp2-qc-recycling-fabric.json": "c887aa7024bd910c8ca33ffcff48fb46a90abef6211a1660d0264b8932ebaa24",
     "tools/wp2_qc_recycling_awgn.py": "f3a1fef8f7c176711c5842c1157fffbaad4ea96c7336a5bf274aac33c16751f9",
     "tools/wp2_qc_recycling_fabric.py": "03aaca08514d40d1338c195da2cc94ffbfb38783ca1c4c364f81542180227b15"

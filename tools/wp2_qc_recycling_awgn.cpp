@@ -111,9 +111,12 @@ struct Model {
     std::array<std::array<State,267>,16> state_writes;
     std::vector<signed char> signs=std::vector<signed char>(turns*words*65536,-1);
     std::ofstream rtl_trace;
+    bool independent;
+    const std::array<int,words> starts;
     long long comparisons=0,old_feedback=0,memory_ticks=0;
-    explicit Model(const Fixture& fixture,bool trace):f(fixture),ref(scalar(f)),memory(f.cells,empty),
-        received(pins,empty),read_bus(f.ports.size(),empty) {
+    explicit Model(const Fixture& fixture,bool trace,bool stagger=false):f(fixture),ref(scalar(f)),memory(f.cells,empty),
+        received(pins,empty),read_bus(f.ports.size(),empty),independent(stagger),
+        starts(stagger?std::array<int,3>{{0,2,1}}:std::array<int,3>{{0,0,0}}) {
         if(trace) {rtl_trace.open("rtl-events.bin",std::ios::binary);require(bool(rtl_trace),"cannot write RTL events");}
         for(auto& q:writes) q.assign(f.ports.size(),empty);
         for(auto& q:state_writes) q.fill(invalid_state);
@@ -141,18 +144,26 @@ struct Model {
     void read_inputs(int t) {
         int cycle=t/visit,phase=t%visit;
         for(auto read:f.reads[phase]) {
-            int turn=cycle-read.turn_offset;if(turn>=turns) continue;
+            int pass_slot=cycle-read.turn_offset;
             const auto& edge=f.edges[read.pin];
-            if(turn==0 && edge.first) continue;
+            bool needed=false;
+            for(int start:starts) {
+                int turn=pass_slot-start;
+                needed|=turn>=0 && turn<turns && (turn>0 || !edge.first);
+            }
+            if(!needed) continue;
             require(read_bus[edge.read_port]!=empty,"RAM returned an overwritten or uninitialized posterior");
             received[read.pin]=read_bus[edge.read_port];
         }
     }
     void issue(int t,int c) {
-        int turn=t/visit,unit=f.slots[c].unit,degree=0;
+        int pass_slot=t/visit,unit=f.slots[c].unit,degree=0,active=0,first_bits=0;
         while(degree<29 && f.edges[29*c+degree].var>=0) ++degree;
         int bundle[29]={};
         for(int j=0;j<words;++j) {
+            int turn=pass_slot-starts[j];
+            if(turn<0 || turn>=turns) continue;
+            active|=1<<j;if(!turn) first_bits|=1<<j;
             int lane=3*unit+j;
             State previous=state_store[((t-visit+8)&2047)*267+lane];
             require(!turn || previous!=invalid_state,"invalid local state return");
@@ -184,6 +195,7 @@ struct Model {
                 }
             }
         }
+        if(!active) return;
         for(int e=0;e<degree;++e) {
             int k=29*c+e;const auto& edge=f.edges[k];
             auto& target=writes[(t+8+edge.late)%64][edge.write_port];
@@ -191,20 +203,23 @@ struct Model {
             target=bundle[e];received[k]=empty;
         }
         if(rtl_trace.is_open()) {
-            int record[62]={t,unit,degree,turn==0};
+            int record[63]={t,unit,degree,independent?active:int(first_bits!=0)};
+            if(independent) record[4]=first_bits;
+            int header=independent?5:4;
             for(int e=0;e<degree;++e) {
                 const auto& edge=f.edges[29*c+e];
-                if(!turn && edge.first) for(int j=0;j<words;++j)
-                    record[4+e]|=(f.input[j][edge.var]&63)<<(6*j);
-                record[33+e]=bundle[e];
+                if(edge.first) for(int j=0;j<words;++j) if(first_bits>>j&1)
+                    record[header+e]|=(f.input[j][edge.var]&63)<<(6*j);
+                record[header+29+e]=bundle[e];
             }
-            rtl_trace.write(reinterpret_cast<const char*>(record),sizeof(record));require(bool(rtl_trace),"failed to write RTL events");
+            rtl_trace.write(reinterpret_cast<const char*>(record),sizeof(int)*(header+58));require(bool(rtl_trace),"failed to write RTL events");
         }
     }
     void run() {
-        for(int t=0;t<visit*turns+42;++t) {
+        const int pass_slots=turns+*std::max_element(starts.begin(),starts.end());
+        for(int t=0;t<visit*pass_slots+42;++t) {
             memory_clock(t);read_inputs(t);
-            if(t/visit<turns) for(int c:f.issues[t%visit]) issue(t,c);
+            if(t/visit<pass_slots) for(int c:f.issues[t%visit]) issue(t,c);
         }
         neon::Bch2 outer(10,0x409,false);
         int hard_bits=0;std::array<int,3> stopped{};
@@ -244,8 +259,9 @@ struct Model {
 }
 int main(int argc,char** argv) {
     try {
-        require(argc==1 || (argc==2 && std::string(argv[1])=="--rtl-trace"),"unknown argument");
-        Fixture fixture; Model model(fixture,argc==2);model.run();
+        std::string mode=argc==2?argv[1]:"";
+        require(argc<=2 && (mode.empty() || mode=="--rtl-trace" || mode=="--independent-trace"),"unknown argument");
+        Fixture fixture; Model model(fixture,argc==2,mode=="--independent-trace");model.run();
     }
     catch(const std::exception& e) {std::cerr<<e.what()<<'\n';return 1;}
 }

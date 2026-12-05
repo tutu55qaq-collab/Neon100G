@@ -197,8 +197,25 @@
   "work_balanced_column36": {
     "forced_six": {
       "evidence": "wp2-qc-full-272-leading-forced-strict-period25-oldest-adaptive-balance-255-xsim",
-      "complete": false,
-      "pass": false
+      "complete": true,
+      "words": 255,
+      "frames": 512,
+      "bytes": 1804288,
+      "stalls": 0,
+      "sixth_word_iterations": 6,
+      "steady_gbps": 104.22456362724128,
+      "witness_gbps": 154.56140350877192,
+      "first_to_last_gbps": 105.11113705346719,
+      "ingress_schedule_clocks": 43254,
+      "ingress_handshake_clocks": 43254,
+      "application_bits_per_ingress_duration_gbps": 104.28445924076387,
+      "clocks_after_last_input": 3941,
+      "cold_gbps": 95.57622629515839,
+      "max_word_interval_clocks": 1550,
+      "max_interval_ending_word": 150,
+      "intervals_over_200_clocks": 10,
+      "intervals_over_200_ending_on_main": 0,
+      "pass": true
     },
     "adaptive_seven": {
       "evidence": "wp2-qc-full-272-leading-strict-period25-oldest-adaptive-balance-255-xsim",
@@ -243,8 +260,8 @@
       "available_slr3_ramb36e2": 672,
       "failed_cut_checkpoint_sha256": "8c0843a72b6dacef40d1e9ac298fba3ba4d720d6cb37fb543315875b8030f69c"
     },
-    "same_xsim_rtl": false,
-    "same_xsim_and_implementation_rtl": false,
+    "same_xsim_rtl": true,
+    "same_xsim_and_implementation_rtl": true,
     "released": false
   },
   "buffered_main_compact_link29": {
@@ -343,7 +360,19 @@
     {
       "real": "wp2-qc-full-272-leading-forced-strict-period25-oldest-adaptive-balance-255-xsim",
       "replay": "wp2-qc-dispatch-replay-forced-strict-period25-oldest-adaptive-balance-255-xsim",
-      "complete": false
+      "complete": true,
+      "words": 255,
+      "frames": 512,
+      "matching_files": {
+        "ingress.txt": true,
+        "outer.txt": true,
+        "app.bin": true,
+        "passes.txt": true,
+        "word-times.txt": true,
+        "frame-times.txt": true
+      },
+      "matching_counters": true,
+      "exact": true
     },
     {
       "real": "wp2-qc-full-272-leading-strict-period25-oldest-adaptive-balance-255-xsim",

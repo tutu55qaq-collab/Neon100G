@@ -1,0 +1,147 @@
+{
+  "source": "Vivado 2019.1 physical RAMs and internal phase/epoch/address control on eight 18-bit posterior streams",
+  "allocated_ports": {
+    "bram18": [
+      [
+        2494,
+        0,
+        412
+      ],
+      [
+        938,
+        412,
+        186
+      ]
+    ],
+    "bram36": [
+      [
+        2080,
+        0,
+        1154
+      ],
+      [
+        2123,
+        1154,
+        893
+      ]
+    ],
+    "uram": {
+      "low": 1037,
+      "high_phases": "fffffffffffffffff03ff",
+      "fields": [
+        [
+          816,
+          30,
+          7
+        ],
+        [
+          2215,
+          0,
+          0
+        ],
+        [
+          817,
+          29,
+          7
+        ],
+        [
+          2214,
+          1,
+          0
+        ]
+      ]
+    }
+  },
+  "word_addressed_rom": true,
+  "application_port_measured": false,
+  "excludes": "remaining RAMs, producer and consumer adapters, check logic and frame handling",
+  "metrics": {
+    "wns_ns": 0.524,
+    "tns_ns": 0.0,
+    "setup_fail": 0,
+    "setup_endpoints": 2403,
+    "whs_ns": -0.126,
+    "ths_ns": -16.397,
+    "hold_fail": 408,
+    "hold_endpoints": 2403,
+    "wpws_ns": 0.9,
+    "tpws_ns": 0.0,
+    "pulse_fail": 0,
+    "pulse_endpoints": 933,
+    "lut": 260,
+    "ff": 917,
+    "dsp": 0,
+    "bram36_equivalent": 7.0,
+    "uram": 1,
+    "routable_nets": 1147,
+    "routed_nets": 1147,
+    "route_errors": 0,
+    "physical_counts_slr0_to_slr3": {
+      "lut": [
+        0,
+        0,
+        0,
+        260
+      ],
+      "ff": [
+        0,
+        0,
+        0,
+        917
+      ],
+      "dsp": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "bram36_equivalent": [
+        0.0,
+        0.0,
+        0.0,
+        7.0
+      ],
+      "uram": [
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    "dsp_slr": "SLR3",
+    "drc_violations": 0,
+    "drc_by_rule": {}
+  },
+  "register_paths": {
+    "setup_slack_ns": "0.524",
+    "setup_from": "ultra_bank/CLK",
+    "setup_to": "prior_reg[82]/D",
+    "hold_slack_ns": "0.066",
+    "hold_from": "d0_reg[77]/C",
+    "hold_to": "d1_reg[77]/D"
+  },
+  "clock_ns": 3.2,
+  "inputs_sha256": {
+    "rtl/qc_recycling_ram.sv": "f3e802c0340d03ff3dec4c698ba3fa12cef860b882714107d09991c1e51e84e7",
+    "rtl/qc_recycling_address.sv": "4f03335105b0512e34a98deb75bacd0fe4defc085f06825498fdf51c8fee7d16",
+    "results/wp2-qc-recycling-fabric.json": "c887aa7024bd910c8ca33ffcff48fb46a90abef6211a1660d0264b8932ebaa24",
+    "tools/wp2_qc_recycling_control.py": "3bf940b36a3c2baf58d918839776c283c2f13a30f9bae5dfcff31e9b0c5fb3e5",
+    "tools/wp2_qc_recycling_fabric.py": "03aaca08514d40d1338c195da2cc94ffbfb38783ca1c4c364f81542180227b15",
+    "tools/wp2_qc_recycling_ports.py": "066c9898459d0ca17d174c8e50875a8ecdca1cef4c5f7375b6f4c15af50ec55b",
+    "tools/wp2_qc_link_banks.py": "808f4e09176b86d31bc61294c3daa44cc5b87f1fc925545a4b5cce1d8dea1919",
+    "tools/wp2_qc_segmented_ports.py": "ffb755a8d12f20a51a64598056a0c166d9d441e6acb52e468353c62c7c22b66f",
+    "results/wp2-qc-base.txt": "727cc50cef95733e434111894f64acb3ea6708b21bb4e900da9a9a72de627a82",
+    "vivado/wp2_unit.tcl": "14e23de080fa6cb97c408b4c4f79cb4f1142cd89aa5dc0c09961ffad78ba721d",
+    "vivado/group.xdc": "df8cad0fb6e62fa196aa4d45305f7dd91bb1a168f73d0f5fe20f74e008a89d47",
+    "rtl/qc_recycling_control.sv": "75a3d99bafb8958deed3549a6c7c98a3efc22bbb294845863a562c6439d5d0c2"
+  },
+  "evidence_sha256": {
+    "native.txt": "b49bd069889b465e12ab9ab91a4ec90b40f53c5c771a724f2034171abb72f170",
+    "unit.dcp": "8e4f19c0cc01ba946910429296d9169298ab5bd1bd564fcd53ec165cc689a984",
+    "timing.rpt": "2ee5af254dd20d9633e00ad854f20198f0b49995190dbc7702db66d36560e559",
+    "route.rpt": "d7a84d66032e80e4cd68169471e1c127b9a9e2482cca203c52fb628c84fdca12",
+    "utilization.rpt": "1d1a7652237f8f3c284d9be85333f13a6685fb3edc831509b759ffb05f7a6e93",
+    "drc.rpt": "2c0dded5085f2c5b8bb9a4c0af1f2d1dbe2d1f9a7178210808685350b6e9a684",
+    "internal-paths.txt": "b056eeef67dc5c07beff1241cfc09a7849e57f844fb39782cd6f415dbe8a816b"
+  }
+}

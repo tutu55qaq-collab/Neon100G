@@ -12,7 +12,7 @@ from ooc import read_metrics
 def main(pipelined=False):
     rtl="rtl/syndrome_span.sv";tb="sim/tb_syndrome_span.sv"
     files=[rtl,"rtl/syndrome_span_pipe.sv","rtl/bch256_math.svh",tb]
-    name="wp2-span-pipe-xsim" if pipelined else "wp2-span-xsim"
+    name="wp2-span-local-xsim" if pipelined==2 else "wp2-span-pipe-xsim" if pipelined else "wp2-span-xsim"
     work=stage(name,files)
     tags=[65536|(multiply(multiply(x,x),x)<<8)|x for x in field()]+[65536]
     replay=json.loads((ROOT/"results/wp2-stall-replay.json").read_bytes())
@@ -38,18 +38,22 @@ def main(pipelined=False):
     mixed=bytearray(sparse)
     for c in (16,17,18,19,32,114): mixed[256*20+c]^=1
     cases.append((mixed,mixed,False,0))
+    if pipelined==2:
+        # Keep all row data solvable and introduce an inconsistency only in the final compare cycle.
+        cases.append((sparse,sparse,False,0))
     with (work/"span.txt").open("w",encoding="ascii",newline="\n") as f:
-        for raw,correct,transpose,ok in cases:
+        for index,(raw,correct,transpose,ok) in enumerate(cases):
             rows=[0]*256;cols=[0]*256;patch=[0]*256
             for p,v in enumerate(raw):
                 r,c=divmod(p,256)
                 if transpose: r,c=c,r
                 if v: rows[r]^=tags[c];cols[c]^=tags[r]
                 if v!=correct[p]: patch[r]|=1<<c
+            if pipelined==2 and index==len(cases)-1: cols[255]^=1
             f.write(str(ok)+"\n")
             for r in range(256): f.write(f"{rows[r]:05x} {cols[r]:05x} {patch[r]:064x}\n")
     run_tool(DEFAULT_BIN,"xvlog",["--sv",*[f for f in files if f.endswith(".sv")]],work,"compile.txt")
-    bench="tb_syndrome_span_pipe" if pipelined else "tb_syndrome_span"
+    bench="tb_syndrome_span_local" if pipelined==2 else "tb_syndrome_span_pipe" if pipelined else "tb_syndrome_span"
     run_tool(DEFAULT_BIN,"xelab",["--mt","2","--timescale","1ns/1ps",bench,"-s","span"],work,"elab.txt")
     run_tool(DEFAULT_BIN,"xsim",["span","-R"],work,"sim.txt")
     log=(work/"sim.txt").read_text(errors="replace")
@@ -64,7 +68,7 @@ def main(pipelined=False):
 def word_test(pipelined=False,holdout=False):
     files=[*FILES,"rtl/bch256_math.svh","rtl/chase_component.sv","rtl/rectangle_check.sv",
            "rtl/syndrome_span.sv","rtl/syndrome_span_pipe.sv","rtl/product_decoder.sv","sim/tb_span_product.sv"]
-    variant="-pipe" if pipelined else ""
+    variant="-local" if pipelined==2 else "-pipe" if pipelined else ""
     name=f"wp2-span{variant}-{'holdout' if holdout else 'word'}-xsim"
     work=stage(name,files)
     capture="wp2-stall-holdout" if holdout else "wp2-stall-replay"
@@ -86,7 +90,7 @@ def word_test(pipelined=False,holdout=False):
                 hard=sum(v<<j for j,v in enumerate(golden[start:start+256]))
                 stream.write(f"{soft} {hard:064x}\n")
     run_tool(DEFAULT_BIN,"xvlog",["--sv",*[f for f in files if f.endswith(".sv")]],work,"compile.txt")
-    bench="tb_span_product_pipe" if pipelined else "tb_span_product"
+    bench="tb_span_product_local" if pipelined==2 else "tb_span_product_pipe" if pipelined else "tb_span_product"
     run_tool(DEFAULT_BIN,"xelab",["--mt","2","--timescale","1ns/1ps",bench,"-s","product"],work,"elab.txt")
     run_tool(DEFAULT_BIN,"xsim",["product","-R"],work,"sim.txt")
     log=(work/"sim.txt").read_text(errors="replace");hit=re.search(r"^NEON_SPAN_WORD_PASS (.+)$",log,re.M)
@@ -102,8 +106,9 @@ def word_test(pipelined=False,holdout=False):
 def route(pipelined=False):
     module="syndrome_span_pipe" if pipelined else "syndrome_span"
     files=["rtl/"+module+".sv","rtl/bch256_math.svh",TCL,XDC]
-    name="wp2-span-pipe-ooc" if pipelined else "wp2-span-ooc";work=stage(name,files)
-    run_tool(DEFAULT_BIN,"vivado",["-mode","batch","-nolog","-nojournal","-source",TCL,"-tclargs","neon_"+module],work,"native.txt")
+    name="wp2-span-local-ooc" if pipelined==2 else "wp2-span-pipe-ooc" if pipelined else "wp2-span-ooc";work=stage(name,files)
+    generic=[str(int(pipelined==2))] if pipelined else []
+    run_tool(DEFAULT_BIN,"vivado",["-mode","batch","-nolog","-nojournal","-source",TCL,"-tclargs","neon_"+module,*generic],work,"native.txt")
     data={"source":"Vivado 2019.1 SLR3 post-pass OOC","metrics":read_metrics(work),
           "register_paths":dict(x.split(" ",1) for x in (work/"internal-paths.txt").read_text().splitlines())}
     publish(name,work,files,["native.txt","timing.rpt","utilization.rpt","route.rpt","drc.rpt","internal-paths.txt","unit.dcp"],data)
@@ -111,9 +116,12 @@ def route(pipelined=False):
 
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__);p.add_argument("mode",nargs="?",choices=("xsim","word","ooc"),default="xsim")
-    p.add_argument("--pipelined",action="store_true")
+    impl=p.add_mutually_exclusive_group()
+    impl.add_argument("--pipelined",action="store_true")
+    impl.add_argument("--local-verify",action="store_true",help="Pipeline coordinate matching and the orthogonal column comparison")
     p.add_argument("--holdout",action="store_true",help="Use the independent AWGN words for the full decoder XSim")
     a=p.parse_args()
-    if a.mode=="word": word_test(a.pipelined,a.holdout)
+    impl=2 if a.local_verify else int(a.pipelined)
+    if a.mode=="word": word_test(impl,a.holdout)
     elif a.holdout: p.error("--holdout requires word")
-    else: {"xsim":main,"ooc":route}[a.mode](a.pipelined)
+    else: {"xsim":main,"ooc":route}[a.mode](impl)

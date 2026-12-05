@@ -1,0 +1,44 @@
+{
+  "source": "Vivado 2019.1 XSim on aligned FEC records, independent Python zlib and sequence oracle",
+  "input_bytes_per_beat": 64,
+  "input_beats_per_record": 56,
+  "corpus": {
+    "consecutive four rounds": {
+      "frames": 12,
+      "accepted": 12,
+      "rejected": 0,
+      "crc_misses": 0,
+      "wrong_bits": 0,
+      "delivered_wrong_bits": 0,
+      "corrupt_payload_frames": 0,
+      "crc_failures": 0,
+      "sequence_failures": 0,
+      "fec_rejected": 0
+    }
+  },
+  "observed_native_counters": {
+    "frames": 12,
+    "accepted": 12,
+    "rejected": 0,
+    "crc_misses": 0,
+    "wrong_bits": 0,
+    "delivered_wrong_bits": 0,
+    "decision_stalls": 2,
+    "longest_input_run": 616
+  },
+  "awgn_decoder_inputs_sha256": {
+    "wp2-four-round-stream-xsim.json": "bc2a3e671151a88966eaef762a72ccf868f7120618d63392f41ba271618cb0e4"
+  },
+  "inputs_sha256": {
+    "rtl/fec_frame_check.sv": "d526dcf1c1b4e395d1857e3e8a5cc9b26fb6d974b235ef945750dcf32d745e40",
+    "rtl/fec_crc_masks.svh": "0b0ccf177cd209f64012169700d30f8962e571fa8748697b75e23b14bd97f5d6",
+    "sim/tb_fec_frame_check.sv": "46b8bcef3eb66463471a7e149149a0bbc794ef340a48972e664a301f87686259",
+    "tools/wp2_frame_crc.py": "802b93bcb73e6da3342674e7222121a269ed2df9f9c228e4e355487ea45284be"
+  },
+  "evidence_sha256": {
+    "frame-input.txt": "2d6e7aa0f64887034673bd8a2b21f578ad84a1261de46b2d45deddb47e63a856",
+    "compile.txt": "beb79f774dd4f45605c591a3b4a37599035c81118fa3e5a890d93aa86c1b1e12",
+    "elab.txt": "f194a5ddf7e1e390dae116281153fcb019f3d800bdea244f2dcfb73262845aa4",
+    "sim.txt": "2a8dec921881d22a6515fc193dae0cfa8d912da3a3845b0265caaf73e1a79576"
+  }
+}

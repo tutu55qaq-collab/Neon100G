@@ -1,0 +1,85 @@
+{
+  "source": "Vivado 2019.1, routed standalone SLR3 aligned frame checker",
+  "metrics": {
+    "wns_ns": 0.909,
+    "tns_ns": 0.0,
+    "setup_fail": 0,
+    "setup_endpoints": 262,
+    "whs_ns": -0.015,
+    "ths_ns": -0.699,
+    "hold_fail": 66,
+    "hold_endpoints": 262,
+    "wpws_ns": 1.325,
+    "tpws_ns": 0.0,
+    "pulse_fail": 0,
+    "pulse_endpoints": 108,
+    "lut": 1364,
+    "ff": 108,
+    "dsp": 0,
+    "bram36_equivalent": 0.0,
+    "uram": 0,
+    "routable_nets": 1660,
+    "routed_nets": 1660,
+    "route_errors": 0,
+    "physical_counts_slr0_to_slr3": {
+      "lut": [
+        0,
+        0,
+        0,
+        1364
+      ],
+      "ff": [
+        0,
+        0,
+        0,
+        108
+      ],
+      "dsp": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "bram36_equivalent": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "uram": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "dsp_slr": "SLR3",
+    "drc_violations": 0,
+    "drc_by_rule": {}
+  },
+  "register_paths": {
+    "setup_slack_ns": "0.909",
+    "setup_from": "crc_reg[25]/C",
+    "setup_to": "crc_ok_reg/D",
+    "hold_slack_ns": "0.061",
+    "hold_from": "expected_seq_reg[39]/C",
+    "hold_to": "expected_seq_reg[39]/D"
+  },
+  "input_bytes_per_beat": 64,
+  "input_beats_per_record": 56,
+  "inputs_sha256": {
+    "rtl/fec_frame_check.sv": "d526dcf1c1b4e395d1857e3e8a5cc9b26fb6d974b235ef945750dcf32d745e40",
+    "rtl/fec_crc_masks.svh": "0b0ccf177cd209f64012169700d30f8962e571fa8748697b75e23b14bd97f5d6",
+    "vivado/wp2_unit.tcl": "e10bab3d2af961a7b55f38041083998ffbe9f1415c1c2ed3b049e665d4a50840",
+    "vivado/group.xdc": "df8cad0fb6e62fa196aa4d45305f7dd91bb1a168f73d0f5fe20f74e008a89d47"
+  },
+  "evidence_sha256": {
+    "native.txt": "97fc118729878d050db08cf72c76b7e5a760fb46b611c3bde0d0ab4395db0a75",
+    "route.rpt": "c437c8eed46bbb2cdf0af79d1a2268799f3b9d887f565ebe77471fd17c9b125b",
+    "timing.rpt": "f4d9da0525accc0735761e45d06eb7d90f13ac25ad5c41232b587de84b2c1cd8",
+    "utilization.rpt": "036e1211a490f57fc0558f27e9f816d626ce887700fead3f2c594f8484a838aa",
+    "drc.rpt": "9d11e27228be6df65212509fe3d54d6971a08cd70a9a84182d6834aa87a65b67",
+    "internal-paths.txt": "0e87dbb7c817383fa2181c07cf26770fea2ffda25297dfd957072ccca8e27730",
+    "unit.dcp": "2f66c80eedb25eaf620418472529f90db8ef4cb869027784eeb1e976c76bd9b5"
+  }
+}

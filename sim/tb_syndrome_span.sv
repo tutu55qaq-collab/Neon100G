@@ -3,7 +3,7 @@ module tb_syndrome_span #(parameter PIPE=0);
     reg clk=0,rst=1,start=0,iv=0;reg [16:0] rs,cs;
     reg [7:0] lookup;wire ready,done,accepted;wire [7:0] mask;wire [63:0] locations;
     if(PIPE) begin
-        neon_syndrome_span_pipe dut(clk,rst,start,iv,rs,cs,ready,done,accepted,lookup,mask,locations);
+        neon_syndrome_span_pipe #(.LOCAL_VERIFY(PIPE==2)) dut(clk,rst,start,iv,rs,cs,ready,done,accepted,lookup,mask,locations);
     end else begin
         neon_syndrome_span dut(clk,rst,start,iv,rs,cs,ready,done,accepted,lookup,mask,locations);
     end
@@ -32,3 +32,4 @@ module tb_syndrome_span #(parameter PIPE=0);
     end
 endmodule
 module tb_syndrome_span_pipe;tb_syndrome_span #(.PIPE(1)) test();endmodule
+module tb_syndrome_span_local;tb_syndrome_span #(.PIPE(2)) test();endmodule

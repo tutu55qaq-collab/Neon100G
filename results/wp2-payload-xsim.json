@@ -1,0 +1,81 @@
+{
+  "source": "Vivado 2019.1 native XSim, enabled bytes actually accepted on a 512-bit application port",
+  "input_boundary": "decoded word rows",
+  "cases": [
+    "independent seed 19976568",
+    "independent seed 19992348",
+    "six valid four-round words",
+    "superframe wrap",
+    "CRC-correct records crossing a forced invalid word"
+  ],
+  "counters": [
+    {
+      "id": 0,
+      "frames": 5,
+      "rejected": 0,
+      "delivered": 5,
+      "bytes": 17620,
+      "ticks": 1171,
+      "in_stalls": 403,
+      "out_stalls": 558
+    },
+    {
+      "id": 1,
+      "frames": 5,
+      "rejected": 3,
+      "delivered": 2,
+      "bytes": 7048,
+      "ticks": 987,
+      "in_stalls": 1,
+      "out_stalls": 329
+    },
+    {
+      "id": 2,
+      "frames": 12,
+      "rejected": 0,
+      "delivered": 12,
+      "bytes": 42288,
+      "ticks": 2840,
+      "in_stalls": 1259,
+      "out_stalls": 1615
+    },
+    {
+      "id": 3,
+      "frames": 9,
+      "rejected": 0,
+      "delivered": 9,
+      "bytes": 31716,
+      "ticks": 2269,
+      "in_stalls": 681,
+      "out_stalls": 1276
+    },
+    {
+      "id": 4,
+      "frames": 5,
+      "rejected": 3,
+      "delivered": 2,
+      "bytes": 7048,
+      "ticks": 987,
+      "in_stalls": 2,
+      "out_stalls": 458
+    }
+  ],
+  "accepted_payload_bit_mismatches": 0,
+  "source_capture_sha256": {
+    "wp2-window-xsim": "8114f485f9487e8448263ee961d65f61db5025e2bc5e590610b80abe921695de",
+    "wp2-four-round-stream-xsim": "bc2a3e671151a88966eaef762a72ccf868f7120618d63392f41ba271618cb0e4"
+  },
+  "inputs_sha256": {
+    "rtl/fec_crc_masks.svh": "0b0ccf177cd209f64012169700d30f8962e571fa8748697b75e23b14bd97f5d6",
+    "rtl/fec_frame_check.sv": "d526dcf1c1b4e395d1857e3e8a5cc9b26fb6d974b235ef945750dcf32d745e40",
+    "rtl/fec_payload.sv": "5bd0fca7880b30ff7df96e5dbe0b47f7d6855a15a82693a88450fb7e2a55a813",
+    "sim/tb_fec_payload.sv": "f694bc5665c5a4e33774fb4b6f267b127e3a8634803288c679179f5205222775",
+    "tools/wp2_payload.py": "1e9f0ac2bc69fe228da1463933a829c238d8720235de24c3cd306a3aa1f5723a"
+  },
+  "evidence_sha256": {
+    "payload-input.txt": "aae51d91f53afb6d1a25e33e6b86a3ed85cdbfa639d9fcd13d9f9233e351db3a",
+    "compile.txt": "9350b3ab819912981c32875a07cf282ebadf2e3651b8e162dc06ecb5c1f12119",
+    "elab.txt": "f55b723ffef4124a5e50337fb067d76ad51bb629a8d9b556dafa90299f7e636a",
+    "sim.txt": "516cfeed612aa5385466faa0998bf3a9e06b305da4f436fb6f1dfa213c415c32"
+  }
+}

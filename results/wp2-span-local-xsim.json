@@ -1,0 +1,19 @@
+{
+  "source": "Vivado 2019.1 standalone XSim; natural AWGN captures and directed syndrome controls",
+  "word_axes": 11,
+  "accepted": 4,
+  "rejected": 7,
+  "patch_bit_mismatches": 0,
+  "inputs_sha256": {
+    "rtl/syndrome_span.sv": "203225350815ed3926d0b0caee061cd8fa2a8d5155110d6407b90b6746ca73b8",
+    "rtl/syndrome_span_pipe.sv": "ce2b219c777e6ee2838d09692fa31e75ed941b7c6994abe1e6e211f79fc19ca1",
+    "rtl/bch256_math.svh": "a2dc9272af7d9b2dbd7be4746497156320562ee34b674ea70d6660c9d3baceb8",
+    "sim/tb_syndrome_span.sv": "1302fdf351b864cde038304e0e028de83b7d794eead62d312a0cc99776b7653a"
+  },
+  "evidence_sha256": {
+    "compile.txt": "1f4c693f71daa53d03ad71a2e98e436cbd37110d5b5f885f1e1fb5c551c3c85b",
+    "elab.txt": "a84d552283f62b1446d191cf28e5acc7a0bd46a4170468932d10d9016d763982",
+    "sim.txt": "037e0e6baf329391dbe321b29d8ed3691192e5469680ce52f838a61bd94bab13",
+    "span.txt": "ad165ffdb3c3a9c8abc5c91c79421ee4e719e7227297c2d399195c29d1a4a0e9"
+  }
+}

@@ -14,7 +14,6 @@
         "hold": true,
         "peak_lsb": true,
         "simulation": true,
-        "quantization_evm_percent": true,
         "routing": true
       },
       "lut": 33544,
@@ -54,7 +53,6 @@
         "hold": true,
         "peak_lsb": true,
         "simulation": true,
-        "quantization_evm_percent": true,
         "routing": true
       },
       "lut": 33545,

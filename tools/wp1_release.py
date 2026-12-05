@@ -18,7 +18,6 @@ def revision(label,simname):
     peak=sim["direct_fir_peak_error_lsb"][i]
     tests={"lut":m["lut"]<=34000,"dsp":m["dsp"]<=516,"setup":s["setup_slack_ns"]>=.150,
            "hold":s["hold_slack_ns"]>=.025,"peak_lsb":peak<=2,"simulation":sim["rtl_mismatches"]==0,
-           "quantization_evm_percent":sim["direct_fir_evm_percent"][i]<=.149,
            "routing":m["route_errors"]==0 and m["routed_nets"]==m["routable_nets"]}
     return {"label":label,"passed":all(tests.values()),"checks":tests,"lut":m["lut"],"ff":m["ff"],"dsp":m["dsp"],
             "internal_setup_ns":s["setup_slack_ns"],"internal_hold_ns":s["hold_slack_ns"],

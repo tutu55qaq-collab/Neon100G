@@ -1,8 +1,8 @@
 if {[version -short] ne "2019.1"} {error "Expected Vivado 2019.1"}
 set part xcvu13p-flga2577-2-i
 set top [lindex $argv 0]
-if {$top ni {neon_llr_rate_fifo neon_bch256_locator neon_bch256_chase_pair neon_chase_component neon_product_decoder neon_product_rx neon_soft_store neon_syndrome_span neon_syndrome_span_pipe neon_fec_frame_check}} {error "Unknown WP2 unit $top"}
-set_param general.maxThreads [expr {$top in {neon_product_rx neon_syndrome_span_pipe neon_fec_frame_check} ? 1 : 2}]
+if {$top ni {neon_llr_rate_fifo neon_bch256_locator neon_bch256_chase_pair neon_chase_component neon_product_decoder neon_product_rx neon_soft_store neon_syndrome_span neon_syndrome_span_pipe neon_fec_frame_check neon_fec_payload neon_fec_receiver}} {error "Unknown WP2 unit $top"}
+set_param general.maxThreads [expr {$top in {neon_product_rx neon_syndrome_span_pipe neon_fec_frame_check neon_fec_payload neon_fec_receiver} ? 1 : 2}]
 create_project -in_memory -part $part
 read_verilog -sv [glob rtl/*.sv]
 read_xdc vivado/group.xdc
@@ -10,6 +10,10 @@ if {$top eq "neon_product_decoder"} {
     set taper [lindex $argv 1]
     if {$taper ni {0 1}} {error "Expected product search selection"}
     synth_design -top $top -part $part -mode out_of_context -generic TAPERED=$taper
+} elseif {$top eq "neon_syndrome_span_pipe"} {
+    set local_verify [lindex $argv 1]
+    if {$local_verify ni {0 1}} {error "Expected local column verification selection"}
+    synth_design -top $top -part $part -mode out_of_context -generic LOCAL_VERIFY=$local_verify
 } else {
     synth_design -top $top -part $part -mode out_of_context
 }

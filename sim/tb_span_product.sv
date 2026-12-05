@@ -29,3 +29,4 @@ module tb_span_product #(parameter SPAN=1);
     end
 endmodule
 module tb_span_product_pipe;tb_span_product #(.SPAN(2)) test();endmodule
+module tb_span_product_local;tb_span_product #(.SPAN(3)) test();endmodule

@@ -85,13 +85,30 @@ def controls(tx):
     return [(v,tx,ok,BASE,True) for v,ok in ((tx,True),(single,True),(burst,True),(burst,False),(seq,True))]
 
 
-def main():
+def from_native_windows(four_rounds=False):
+    name="wp2-four-round-stream-xsim" if four_rounds else "wp2-window-xsim";path=ROOT/"results"/(name+".json")
+    groups={}
+    for window in json.loads(path.read_bytes())["windows"]:
+        base=ROOT/"build"/name;seed=window["seed"]
+        rx=(base/f"{seed}-rx.bin").read_bytes();tx=(base/f"{seed}-reference.bin").read_bytes()
+        fec=(base/f"{seed}-fec.bin").read_bytes()
+        if len(rx)!=len(tx) or len(rx)!=RECORD*window["frames"] or len(fec)!=window["frames"]: raise ValueError(window)
+        label="consecutive four rounds" if four_rounds else f"native AWGN {seed}"
+        groups[label]=[(rx[i*RECORD:(i+1)*RECORD],tx[i*RECORD:(i+1)*RECORD],bool(ok),
+                                        BASE+window["first_frame"]+i,i==0) for i,ok in enumerate(fec)]
+    return groups,{path.name:digest(path)}
+
+
+def main(windows=False,four_rounds=False):
     if (ROOT/MASKS).read_text()!=mask_source(): raise ValueError("CRC matrix differs from the generating polynomial")
     files=["rtl/fec_frame_check.sv",MASKS,"sim/tb_fec_frame_check.sv","tools/wp2_frame_crc.py"]
-    name="wp2-frame-crc-xsim";work=stage(name,files)
-    groups,source_hash=from_awgn()
-    groups["FIFO-to-product native XSim"]=from_word_xsim()
-    groups["directed controls"]=controls(groups["FIFO-to-product native XSim"][0][1])
+    name="wp2-frame-crc-four-round-xsim" if four_rounds else "wp2-frame-crc-window-xsim" if windows else "wp2-frame-crc-xsim"
+    work=stage(name,files)
+    if windows or four_rounds: groups,source_hash=from_native_windows(four_rounds)
+    else:
+        groups,source_hash=from_awgn()
+        groups["FIFO-to-product native XSim"]=from_word_xsim()
+        groups["directed controls"]=controls(groups["FIFO-to-product native XSim"][0][1])
     rows={}
     with (work/"frame-input.txt").open("w",newline="\n",encoding="ascii") as stream:
         for label,records in groups.items():
@@ -120,7 +137,7 @@ def main():
     counts={k:int(v) for k,v in re.findall(r"(\w+)=(\d+)",hit[1])}
     for k,value in counts.items():
         if k=="longest_input_run":
-            if value<29*56: raise ValueError("No sustained consecutive 64-byte input service")
+            if value<(2 if windows or four_rounds else 29)*56: raise ValueError("No sustained consecutive 64-byte input service")
             continue
         expected=2*((counts["frames"]+30)//31) if k=="decision_stalls" else sum(r[k] for r in rows.values())
         if expected!=value: raise ValueError((k,value,expected))
@@ -146,7 +163,9 @@ if __name__=="__main__":
     mode=p.add_mutually_exclusive_group()
     mode.add_argument("--write-masks",action="store_true",help="Rebuild the fixed 12-byte and 64-byte CRC parity matrices")
     mode.add_argument("--ooc",action="store_true",help="Route the isolated checker in SLR3")
+    mode.add_argument("--windows",action="store_true",help="Use complete received frames assembled from neighboring native RTL words")
+    mode.add_argument("--four-rounds",action="store_true",help="Use received frames from six valid consecutive four-round words")
     args=p.parse_args()
     if args.write_masks: (ROOT/MASKS).write_bytes(mask_source().encode("ascii"))
     elif args.ooc: route()
-    else: main()
+    else: main(args.windows,args.four_rounds)

@@ -1,0 +1,88 @@
+{
+  "source": "Vivado 2019.1 SLR3 post-pass OOC",
+  "metrics": {
+    "wns_ns": -0.456,
+    "tns_ns": -0.456,
+    "setup_fail": 1,
+    "setup_endpoints": 3982,
+    "whs_ns": -0.135,
+    "ths_ns": -18.173,
+    "hold_fail": 136,
+    "hold_endpoints": 3982,
+    "wpws_ns": 1.058,
+    "tpws_ns": 0.0,
+    "pulse_fail": 0,
+    "pulse_endpoints": 1125,
+    "lut": 1138,
+    "ff": 939,
+    "dsp": 0,
+    "bram36_equivalent": 0.5,
+    "uram": 0,
+    "routable_nets": 1711,
+    "routed_nets": 1711,
+    "route_errors": 0,
+    "physical_counts_slr0_to_slr3": {
+      "lut": [
+        0,
+        0,
+        0,
+        1138
+      ],
+      "ff": [
+        0,
+        0,
+        0,
+        939
+      ],
+      "dsp": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "bram36_equivalent": [
+        0.0,
+        0.0,
+        0.0,
+        0.5
+      ],
+      "uram": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "dsp_slr": "SLR3",
+    "drc_violations": 1,
+    "drc_by_rule": {
+      "RTSTAT-10": {
+        "severity": "Warning",
+        "count": 1
+      }
+    }
+  },
+  "register_paths": {
+    "setup_slack_ns": "-0.456",
+    "setup_from": "num_reg[2]/C",
+    "setup_to": "bad_reg/D",
+    "hold_slack_ns": "0.063",
+    "hold_from": "delta_reg[6][11]/C",
+    "hold_to": "delta_reg[6][11]/D"
+  },
+  "inputs_sha256": {
+    "rtl/syndrome_span_pipe.sv": "222a4b361b067a4b528ea2d66426a11fd9fb54aa615d32fd8c2a364f8c507ce3",
+    "rtl/bch256_math.svh": "a2dc9272af7d9b2dbd7be4746497156320562ee34b674ea70d6660c9d3baceb8",
+    "vivado/wp2_unit.tcl": "e10bab3d2af961a7b55f38041083998ffbe9f1415c1c2ed3b049e665d4a50840",
+    "vivado/group.xdc": "df8cad0fb6e62fa196aa4d45305f7dd91bb1a168f73d0f5fe20f74e008a89d47"
+  },
+  "evidence_sha256": {
+    "native.txt": "bce595e4ee390c9867386fbf7ff45d4d82c8ee09606eebf01306a7f1095e1b15",
+    "timing.rpt": "8ba945bead68c2d0ef3e5fbefb9b58ad2650ef93fda20ffe8cf9dc5131f85c01",
+    "utilization.rpt": "72e6159874975d10cb5e995cf5923d82a4f29528e06a584797029ffc975b7b09",
+    "route.rpt": "2c0b38afbda37af8c722d5ed257b826a944fb113443c5d3a8f1a1338b9d58241",
+    "drc.rpt": "3ec8da9de75dd0b53e8b8352ce955b71c990f80b9cf118fb32eca9addf8e3817",
+    "internal-paths.txt": "cb989f79e5d37b90d19e84e692087b6161c28195bfd5aa139b6a1f9bf6219daa",
+    "unit.dcp": "9d6e37241c0af5b19c3e1d5a70557f66e6491198c1795d78a94fc96febdd975c"
+  }
+}

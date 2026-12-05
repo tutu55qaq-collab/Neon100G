@@ -1,0 +1,56 @@
+{
+  "source": "Vivado 2019.1 XSim, LLR through front FIFO, product and rank-eight recovery: six consecutive correctable four-round words without output stalls",
+  "counters": {
+    "words": 6,
+    "accepted": 6,
+    "captured_code_bits": 393216,
+    "checked_info_bits": 342726,
+    "input_backpressure": 200941,
+    "output_backpressure": 0,
+    "ticks": 605277
+  },
+  "windows": [
+    {
+      "seed": 0,
+      "first_word": 0,
+      "last_word": 5,
+      "first_frame": 0,
+      "frames": 12,
+      "fec_accepted_frames": 12
+    }
+  ],
+  "generator_inputs_sha256": {
+    "tools/wp2_fec.cpp": "995f052091b384cd7ab07c85fc6bc634be18e59f49de1b5048b924185962d5e6",
+    "neon100g/fec/bch.hpp": "08894c54fb1055384f450163c9c9f9627a63b3ccf39201c333a6b188d4fa0a60",
+    "neon100g/fec/product.hpp": "85a938eb2be7ffe2a5676097e84e98be5570fad713f26f30b5a2e653e0414d49",
+    "neon100g/fec/qc_ldpc.hpp": "7d1630b5c1c86359e1118d5f7703ee4a8a32f45af1bd62084f6c8be53482798a",
+    "neon100g/fec/syndrome_span.hpp": "5b12a76112d3ccf26b5a893575f6b7a3d56d6753ca845039a3382b26b53e7fb5"
+  },
+  "inputs_sha256": {
+    "rtl/bch256_locator.sv": "fa4802edfa3b058a4b0ebc37449e235dd9c3fa9db0ebc3698d149f2e7f469694",
+    "rtl/bch256_chase_pair.sv": "91adc79688cc3992282df36c9fa4a064b45f7291d80e38675ea6727d71e41910",
+    "rtl/bch256_log.mem": "2e1f6f73361fc6bd03a1ba421460157670874194ba5b6db1e08b057d087ae4ac",
+    "rtl/bch256_roots.mem": "cef3a9e2be41b4e4e3dc648664d39bccd19e79fa2e81a86181c5b661d76588b8",
+    "rtl/bch256_single.mem": "532737833d9914b096ae877ae1e44861d9c8cb3235128a62b1e66b5861fcc0b4",
+    "rtl/bch256_math.svh": "a2dc9272af7d9b2dbd7be4746497156320562ee34b674ea70d6660c9d3baceb8",
+    "rtl/chase_component.sv": "c85bf3b84fe98afe2ca172801726a165e22011428189c705fb7505bbc7e70a32",
+    "rtl/rectangle_check.sv": "da9691e3097457b5689080f6afb531cdfa2dc9815d8451ba5abdc7ba4fcddda8",
+    "rtl/syndrome_span.sv": "203225350815ed3926d0b0caee061cd8fa2a8d5155110d6407b90b6746ca73b8",
+    "rtl/syndrome_span_pipe.sv": "ce2b219c777e6ee2838d09692fa31e75ed941b7c6994abe1e6e211f79fc19ca1",
+    "rtl/product_decoder.sv": "bb24dc827cd85a26c69817ee1e94f863e3859821ab17a4ec0544daab99b4fdba",
+    "rtl/llr_rate_fifo.sv": "48ac069d31730d1b5aa3f5c602d0d38342cd42c87695966e682f198fa85c486e",
+    "rtl/product_rx.sv": "1ed376f7e0cd478a2fb40954e949f604c981e7a83a336cdef0ba5ad29b7cbc3c",
+    "sim/tb_wp2_window.sv": "24f60eb830338bf43672efdd6e2bae86f0598eb39ba31ea04c3a83b9b0c12bca",
+    "tools/wp2_window.py": "cb971c7f739c21a0493305641cb40ca12ccd2012fdf1f510cb820fe8a08dfe1c"
+  },
+  "evidence_sha256": {
+    "window-input.txt": "99af0a6d4fcb5d703776c6a83ecae43acf1ac5da50f2a52e3489dc79a2607ff8",
+    "window-capture.txt": "2236bc982fe7a9e04b57496c00c29809a2d02dfc677821acc3f8d718589bceeb",
+    "compile.txt": "cf23000801da83087e94e533818e9d1b0178fd906feb179ed1756cc8a998b929",
+    "elab.txt": "a4728e97a8bedecdabd147a9c54bce39a95fff19a94f450d4bbc89c55194e7d3",
+    "sim.txt": "30cb4fece6df720eeb65b8a5fb2697f812cc1a95015334f656926d59ef95261c",
+    "0-rx.bin": "a6dfc38e71233be6113f007b0e49adfb3fc171fe69d8d521850093cbb6a3f51a",
+    "0-fec.bin": "3ee5f0d83bf791f0fb4d750a5719ce19d6d352ef7e5a4264e4b760f0f9c15014",
+    "0-reference.bin": "a6dfc38e71233be6113f007b0e49adfb3fc171fe69d8d521850093cbb6a3f51a"
+  }
+}

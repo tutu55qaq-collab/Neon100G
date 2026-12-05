@@ -1,0 +1,30 @@
+{
+  "words": 2,
+  "checked_bits": 131072,
+  "span_accepted": 1,
+  "worst_cycles": 101943,
+  "source": "Vivado 2019.1 full 64-candidate four-round product XSim from natural LLR captures",
+  "terminal_errors_in_accepted_coded_words": 0,
+  "terminal_errors_in_rejected_coded_words": 106,
+  "capture_set": "wp2-stall-holdout",
+  "inputs_sha256": {
+    "rtl/bch256_locator.sv": "fa4802edfa3b058a4b0ebc37449e235dd9c3fa9db0ebc3698d149f2e7f469694",
+    "rtl/bch256_chase_pair.sv": "91adc79688cc3992282df36c9fa4a064b45f7291d80e38675ea6727d71e41910",
+    "rtl/bch256_log.mem": "2e1f6f73361fc6bd03a1ba421460157670874194ba5b6db1e08b057d087ae4ac",
+    "rtl/bch256_roots.mem": "cef3a9e2be41b4e4e3dc648664d39bccd19e79fa2e81a86181c5b661d76588b8",
+    "rtl/bch256_single.mem": "532737833d9914b096ae877ae1e44861d9c8cb3235128a62b1e66b5861fcc0b4",
+    "rtl/bch256_math.svh": "a2dc9272af7d9b2dbd7be4746497156320562ee34b674ea70d6660c9d3baceb8",
+    "rtl/chase_component.sv": "c85bf3b84fe98afe2ca172801726a165e22011428189c705fb7505bbc7e70a32",
+    "rtl/rectangle_check.sv": "da9691e3097457b5689080f6afb531cdfa2dc9815d8451ba5abdc7ba4fcddda8",
+    "rtl/syndrome_span.sv": "203225350815ed3926d0b0caee061cd8fa2a8d5155110d6407b90b6746ca73b8",
+    "rtl/syndrome_span_pipe.sv": "ce2b219c777e6ee2838d09692fa31e75ed941b7c6994abe1e6e211f79fc19ca1",
+    "rtl/product_decoder.sv": "bb24dc827cd85a26c69817ee1e94f863e3859821ab17a4ec0544daab99b4fdba",
+    "sim/tb_span_product.sv": "76055bd41d24606c11a4b30c0cb57c31b7f0cfb05109d5d22a2d9f1713b0d0be"
+  },
+  "evidence_sha256": {
+    "compile.txt": "09be725dc345b69979b300d91102972aaa975e5aff791179fd858cb397fb8ad1",
+    "elab.txt": "3c2a7efe532ab03bbdfb00179e3d4a1b085b025741aaa40ea67ffb440ca68fca",
+    "sim.txt": "e9dff8b61cf2c36a99291de67c175f269964191cd5388a71c8c708ff30dc75bd",
+    "natural-words.txt": "8446c777ffbc1a8a26e455722e772229287bbf4b2d23ccdd3a39c4947ae77ae3"
+  }
+}

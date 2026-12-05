@@ -44,6 +44,8 @@ static void measure(Codec& codec,const Bits& bytes,double sigma,const std::strin
     Bits recovered(bytes.size()),valid(WORDS);
     long long pre=0,post=0,zeros=0,info_errors=0,false_valid=0;
     std::map<int,int> histogram;
+    const char* window_setting=std::getenv("NEON_CAPTURE_WORD_CENTER");
+    const int center=window_setting?std::stoi(window_setting):-2;
     for(int w=0;w<WORDS;++w) {
         Bits msg(Codec::K);
         for(int j=0;j<Codec::K;++j) {
@@ -61,6 +63,14 @@ static void measure(Codec& codec,const Bits& bytes,double sigma,const std::strin
         }
         auto d=codec.decode(llr);
         if(int(d.info.size())!=Codec::K) throw std::logic_error("Information length");
+        if(window_setting && std::abs(w-center)<=1) {
+            const std::string stem="window-"+std::to_string(w);
+            std::ofstream soft(stem+".llr",std::ios::binary),info(stem+".info",std::ios::binary),flags(stem+".status");
+            soft.write(reinterpret_cast<const char*>(llr.data()),llr.size());
+            info.write(reinterpret_cast<const char*>(d.info.data()),d.info.size());
+            flags<<int(d.valid)<<' '<<d.iterations<<'\n';
+            if(!soft || !info || !flags) throw std::runtime_error("Cannot capture consecutive received words");
+        }
         int delta=0;
         for(int j=0;j<Codec::K;++j) {
             int b=w*Codec::K+j;
@@ -182,8 +192,38 @@ public:
         return result;
     }
 };
+
+static void four_round_window() {
+    Product256 codec(6,4,true,false,IntersectionMode::final_and_channel);
+    const Bits records=make_records();
+    for(int w=0;w<6;++w) {
+        Bits info(Product256::K);
+        for(int j=0;j<Product256::K;++j) {
+            const int bit=w*Product256::K+j;
+            info[j]=(records[bit/8]>>(7-bit%8))&1;
+        }
+        const auto encoded=codec.encode(info);
+        Soft llr(Product256::N);
+        for(int j=0;j<Product256::N;++j) llr[j]=encoded[j]?-7:7;
+        for(int i=0;i<4;++i) for(int j=0;j<4;++j) llr[(33+11*i)*256+42+13*j]*=-1;
+        IntersectionTrace trace;
+        const auto decoded=codec.decode(llr,&trace);
+        if(!decoded.valid || decoded.iterations!=4 || !trace.channel_repaired || decoded.info!=info)
+            throw std::logic_error("Expected six valid four-round words");
+        const std::string stem="window-"+std::to_string(w);
+        std::ofstream soft(stem+".llr",std::ios::binary),decoded_info(stem+".info",std::ios::binary),status(stem+".status");
+        soft.write(reinterpret_cast<const char*>(llr.data()),llr.size());
+        decoded_info.write(reinterpret_cast<const char*>(decoded.info.data()),decoded.info.size());
+        status<<"1 4\n";
+        if(!soft || !decoded_info || !status) throw std::runtime_error("Four-round window output");
+    }
+    std::ofstream reference("tx-records.bin",std::ios::binary);
+    reference.write(reinterpret_cast<const char*>(records.data()),records.size());
+    if(!reference) throw std::runtime_error("Four-round terminal reference");
+}
 int main(int argc,char** argv) {
     try {
+        if(argc==2 && std::string(argv[1])=="--four-round-window") {four_round_window();return 0;}
         const bool refined=argc==4 && std::string(argv[2])=="refined";
         const bool sweep=argc==5 && std::string(argv[2])=="product";
         const bool release=argc==5 && std::string(argv[2])=="release";

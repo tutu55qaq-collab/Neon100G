@@ -38,8 +38,8 @@ module neon_product_decoder #(parameter TAPERED=0,SPAN=0)(
     wire [255:0] span_patch;
     if(SPAN) begin : postpass
         wire [7:0] selected;wire [63:0] positions;wire span_ready;
-        if(SPAN==2) begin : registered
-            neon_syndrome_span_pipe recovery(clk,rst,state==SPAN_START,state==SPAN_FEED,row_query,col_query,
+        if(SPAN>=2) begin : registered
+            neon_syndrome_span_pipe #(.LOCAL_VERIFY(SPAN==3)) recovery(clk,rst,state==SPAN_START,state==SPAN_FEED,row_query,col_query,
                 span_ready,span_done,span_accept,line,selected,positions);
         end else begin : combinational
             neon_syndrome_span recovery(clk,rst,state==SPAN_START,state==SPAN_FEED,row_query,col_query,

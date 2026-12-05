@@ -1,0 +1,74 @@
+{
+  "source": "Vivado 2019.1 native XSim, enabled bytes actually accepted on a 512-bit application port",
+  "input_boundary": "original signed LLR chunks",
+  "cases": [
+    "independent seed 19976568",
+    "independent seed 19992348",
+    "six valid four-round words"
+  ],
+  "counters": [
+    {
+      "id": 0,
+      "frames": 5,
+      "rejected": 0,
+      "delivered": 5,
+      "bytes": 17620,
+      "ticks": 229197,
+      "in_stalls": 0,
+      "out_stalls": 5
+    },
+    {
+      "id": 1,
+      "frames": 5,
+      "rejected": 3,
+      "delivered": 2,
+      "bytes": 7048,
+      "ticks": 253502,
+      "in_stalls": 0,
+      "out_stalls": 2
+    },
+    {
+      "id": 2,
+      "frames": 12,
+      "rejected": 0,
+      "delivered": 12,
+      "bytes": 42288,
+      "ticks": 605308,
+      "in_stalls": 200941,
+      "out_stalls": 0
+    }
+  ],
+  "accepted_payload_bit_mismatches": 0,
+  "source_capture_sha256": {
+    "wp2-window-xsim": "8114f485f9487e8448263ee961d65f61db5025e2bc5e590610b80abe921695de",
+    "wp2-four-round-stream-xsim": "bc2a3e671151a88966eaef762a72ccf868f7120618d63392f41ba271618cb0e4"
+  },
+  "four_round_application_gbps_at_nominal_312_5_mhz": 0.1746548864379787,
+  "inputs_sha256": {
+    "rtl/bch256_locator.sv": "fa4802edfa3b058a4b0ebc37449e235dd9c3fa9db0ebc3698d149f2e7f469694",
+    "rtl/bch256_chase_pair.sv": "91adc79688cc3992282df36c9fa4a064b45f7291d80e38675ea6727d71e41910",
+    "rtl/bch256_log.mem": "2e1f6f73361fc6bd03a1ba421460157670874194ba5b6db1e08b057d087ae4ac",
+    "rtl/bch256_roots.mem": "cef3a9e2be41b4e4e3dc648664d39bccd19e79fa2e81a86181c5b661d76588b8",
+    "rtl/bch256_single.mem": "532737833d9914b096ae877ae1e44861d9c8cb3235128a62b1e66b5861fcc0b4",
+    "rtl/bch256_math.svh": "a2dc9272af7d9b2dbd7be4746497156320562ee34b674ea70d6660c9d3baceb8",
+    "rtl/chase_component.sv": "c85bf3b84fe98afe2ca172801726a165e22011428189c705fb7505bbc7e70a32",
+    "rtl/rectangle_check.sv": "da9691e3097457b5689080f6afb531cdfa2dc9815d8451ba5abdc7ba4fcddda8",
+    "rtl/syndrome_span.sv": "203225350815ed3926d0b0caee061cd8fa2a8d5155110d6407b90b6746ca73b8",
+    "rtl/syndrome_span_pipe.sv": "ce2b219c777e6ee2838d09692fa31e75ed941b7c6994abe1e6e211f79fc19ca1",
+    "rtl/product_decoder.sv": "bb24dc827cd85a26c69817ee1e94f863e3859821ab17a4ec0544daab99b4fdba",
+    "rtl/llr_rate_fifo.sv": "48ac069d31730d1b5aa3f5c602d0d38342cd42c87695966e682f198fa85c486e",
+    "rtl/product_rx.sv": "1ed376f7e0cd478a2fb40954e949f604c981e7a83a336cdef0ba5ad29b7cbc3c",
+    "rtl/fec_receiver.sv": "54018a1d6416acdf1d493f36691d188f8b11937be9c9ce9af9e07e552a5ede3a",
+    "rtl/fec_crc_masks.svh": "0b0ccf177cd209f64012169700d30f8962e571fa8748697b75e23b14bd97f5d6",
+    "rtl/fec_frame_check.sv": "d526dcf1c1b4e395d1857e3e8a5cc9b26fb6d974b235ef945750dcf32d745e40",
+    "rtl/fec_payload.sv": "5bd0fca7880b30ff7df96e5dbe0b47f7d6855a15a82693a88450fb7e2a55a813",
+    "sim/tb_fec_payload.sv": "f694bc5665c5a4e33774fb4b6f267b127e3a8634803288c679179f5205222775",
+    "tools/wp2_payload.py": "d4e878212adc2acc16b23726038c370fc88bc5560756703837228c0d6fee84ae"
+  },
+  "evidence_sha256": {
+    "payload-input.txt": "5419a4f7b7c0b074b390a26d432b038d4832a5845438619ef6c1c02980cb445d",
+    "compile.txt": "219a93752824ad007ae647729f93340a4360abb8d6bde9cb1d13c792415edc13",
+    "elab.txt": "78b22b7bbac52ccd8188f136caf4a16ff3bd9479899ca61e2e7833696cd5bc14",
+    "sim.txt": "d3e4831e337e3f6724b1a14bfbe68d81f13fbf259fa76067c96dcb0702e8f685"
+  }
+}

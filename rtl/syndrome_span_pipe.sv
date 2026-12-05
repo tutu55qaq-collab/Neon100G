@@ -1,13 +1,13 @@
 // One registered elimination stage per possible pivot. A stage captures the first
 // independent residual which reaches it while building a basis; later inputs see that pivot.
-module neon_syndrome_span_pipe(
+module neon_syndrome_span_pipe #(parameter LOCAL_VERIFY=0)(
     input wire clk,rst,start,in_valid,input wire [16:0] row_s,col_s,
     output wire ready,output reg done,accepted,
     input wire [7:0] patch_row,output wire [7:0] patch_mask,output wire [63:0] coordinates
 );
     `include "rtl/bch256_math.svh"
     localparam IDLE=0,LOAD=1,WAIT_LOAD=2,FIND=3,WAIT_FIND=4,PREP=5,BUILD=6,WAIT_BUILD=7,
-               CHECK_BASIS=8,SOLVE=9,WAIT_SOLVE=10,VERIFY=11,FINISH=12;
+               CHECK_BASIS=8,SOLVE=9,WAIT_SOLVE=10,VERIFY=11,FINISH=12,DRAIN_VERIFY=13;
     reg [3:0] state,num;
     reg [7:0] pos,coord[0:7];
     reg bad;
@@ -45,19 +45,41 @@ module neon_syndrome_span_pipe(
         assign v[k+1]=value_q;assign mix[k+1]=mix_q;assign index_in[k+1]=index_q;assign control[k+1]=control_q;
     end
     // Occupied stages form a contiguous prefix. Comparing its mask needs no popcount.
-    wire [7:0] expected_used=(9'd1<<num)-1;
+    reg [7:0] active_coords;
+    wire [7:0] expected_used=LOCAL_VERIFY?active_coords:(9'd1<<num)-1;
     reg [16:0] expected_column;
     always @* begin
         expected_column=0;
         for(integer j=0;j<8;j=j+1) if(j<num && pos==coord[j]) expected_column=expected_column^delta[j];
     end
+    wire verification_done,verification_bad;
+    if(LOCAL_VERIFY) begin : local_columns
+        reg [16:0] term[0:7],expected_q,observed,observed_q;
+        reg [1:0] valid_pipe,last_pipe;
+        reg sticky;
+        for(genvar j=0;j<8;j=j+1) begin : column
+            always @(posedge clk) term[j]<=active_coords[j] && pos==coord[j]?delta[j]:17'd0;
+        end
+        // The physical coordinate search visits each column once, so at most one term is active.
+        always @(posedge clk) begin
+            expected_q<=term[0]|term[1]|term[2]|term[3]|term[4]|term[5]|term[6]|term[7];
+            observed<=cols[pos];observed_q<=observed;
+            if(rst || (state==IDLE && start)) begin valid_pipe<=0;last_pipe<=0;sticky<=0;end
+            else begin
+                valid_pipe<={valid_pipe[0],state==VERIFY};
+                last_pipe<={last_pipe[0],state==VERIFY && pos==255};
+                if(valid_pipe[1] && observed_q!=expected_q) sticky<=1;
+            end
+        end
+        assign verification_done=last_pipe[1];assign verification_bad=sticky;
+    end else begin assign verification_done=0;assign verification_bad=0;end
     always @(posedge clk) begin
         done<=0;
         if(rst) begin state<=IDLE;accepted<=0;end
         else begin
             case(state)
                 IDLE: if(start) begin
-                    state<=LOAD;pos<=0;num<=0;bad<=0;accepted<=0;
+                    state<=LOAD;pos<=0;num<=0;bad<=0;accepted<=0;active_coords<=0;
                     for(integer j=0;j<8;j=j+1) begin coord[j]<=0;support[j]<=0;delta[j]<=0;end
                 end
                 LOAD: if(in_valid) begin
@@ -77,10 +99,11 @@ module neon_syndrome_span_pipe(
                 end
                 SOLVE: begin pos<=pos+1;if(pos==255) state<=WAIT_SOLVE;end
                 VERIFY: begin
-                    if(cols[pos]!=expected_column) bad<=1;
-                    pos<=pos+1;if(pos==255) state<=FINISH;
+                    if(!LOCAL_VERIFY && cols[pos]!=expected_column) bad<=1;
+                    pos<=pos+1;if(pos==255) state<=LOCAL_VERIFY?DRAIN_VERIFY:FINISH;
                 end
-                FINISH: begin accepted<=!bad;done<=1;state<=IDLE;end
+                DRAIN_VERIFY: if(verification_done) state<=FINISH;
+                FINISH: begin accepted<=!bad && !verification_bad;done<=1;state<=IDLE;end
                 default: ;
             endcase
             if(control[8][2]) case(control[8][1:0])
@@ -91,7 +114,10 @@ module neon_syndrome_span_pipe(
                 1: begin
                     if(v[8]==0) begin
                         if(num==8) bad<=1;
-                        else begin coord[num]<=index_in[8];support[num]<=tags[index_in[8]];num<=num+1;end
+                        else begin
+                            coord[num]<=index_in[8];support[num]<=tags[index_in[8]];num<=num+1;
+                            active_coords<={active_coords[6:0],1'b1};
+                        end
                     end
                     if(index_in[8]==255) state<=PREP;
                 end

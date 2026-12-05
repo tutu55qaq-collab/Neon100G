@@ -1,6 +1,7 @@
 // One lifted check per clock. A layer has 28 or 29 edges. Store two
 // normalized magnitudes, the first minimum's index and one sign per edge.
-module neon_qc_min_sum_lane #(parameter EXPLICIT_CARRY=0)(
+module neon_qc_min_sum_lane #(parameter EXPLICIT_CARRY=0,
+    parameter [86:0] POST_WIDTHS={29{3'd7}},CAVITY_WIDTHS={29{3'd7}})(
     input wire clk,rst,in_valid,use_edge28,input wire [202:0] posterior_in,
     input wire [39:0] old_state,output reg out_valid,output wire [202:0] posterior_out,
     output reg [39:0] new_state
@@ -25,17 +26,19 @@ module neon_qc_min_sum_lane #(parameter EXPLICIT_CARRY=0)(
     reg use_q,use_normal;
     always @(posedge clk) begin use_q<=use_edge28;use_normal<=use_q;end
     for(genvar e=0;e<29;e=e+1) begin : read_edge
+        localparam integer W=CAVITY_WIDTHS[3*e+:3];
         wire active=e<28 || use_edge28;
         wire [2:0] old_m=old_state[10:6]==e?old_state[5:3]:old_state[2:0];
         wire signed [6:0] m=$signed({4'd0,old_m});
-        reg signed [6:0] cavity;
+        reg signed [W-1:0] narrow_cavity;
+        wire signed [6:0] cavity={{(7-W){narrow_cavity[W-1]}},narrow_cavity};
         reg [2:0] magnitude;reg signbit;
         if(EXPLICIT_CARRY) begin
-            wire [6:0] difference;
-            neon_qc_mag_add subtract(posterior_in[7*e+:7],active?old_m:3'd0,!old_state[11+e],difference);
-            always @(posedge clk) cavity<=difference;
+            wire [W-1:0] difference;
+            neon_qc_mag_add #(.WIDTH(W)) subtract(posterior_in[7*e+:W],active?old_m:3'd0,!old_state[11+e],difference);
+            always @(posedge clk) narrow_cavity<=difference;
         end else begin
-            always @(posedge clk) cavity<=$signed(posterior_in[7*e+:7])+(active?(old_state[11+e]?m:-m):7'sd0);
+            always @(posedge clk) narrow_cavity<=$signed(posterior_in[7*e+:W])+(active?(old_state[11+e]?m:-m):7'sd0);
         end
         always @(posedge clk) begin
             magnitude<=e<28 || use_q?normalized(cavity):3'd7;
@@ -66,19 +69,20 @@ module neon_qc_min_sum_lane #(parameter EXPLICIT_CARRY=0)(
         clk,{use_normal,^negative,negative},{active28,parity,final_negative});
     wire [28:0] out_signs;
     for(genvar e=0;e<29;e=e+1) begin : write_edge
+        localparam integer W=POST_WIDTHS[3*e+:3];
         wire active=e<28 || active28;
         wire [2:0] magnitude=tree[1][4:0]==e?tree[1][7:5]:tree[1][10:8];
         wire signed [6:0] m=$signed({4'd0,magnitude});
         assign out_signs[e]=active && (parity^final_negative[e]);
-        reg signed [6:0] next_value;
+        reg signed [W-1:0] next_value;
         if(EXPLICIT_CARRY) begin
-            wire [6:0] sum;
-            neon_qc_mag_add add_message(final_q[7*e+:7],active?magnitude:3'd0,out_signs[e],sum);
+            wire [W-1:0] sum;
+            neon_qc_mag_add #(.WIDTH(W)) add_message(final_q[7*e+:W],active?magnitude:3'd0,out_signs[e],sum);
             always @(posedge clk) next_value<=sum;
         end else begin
             always @(posedge clk) next_value<=$signed(final_q[7*e+:7])+(active?(out_signs[e]?-m:m):7'sd0);
         end
-        assign posterior_out[7*e+:7]=next_value;
+        assign posterior_out[7*e+:7]={{(7-W){next_value[W-1]}},next_value};
     end
     reg [4:0] valid;
     always @(posedge clk) begin
@@ -89,12 +93,12 @@ module neon_qc_min_sum_lane #(parameter EXPLICIT_CARRY=0)(
 endmodule
 
 // Fuse sign, conditional complement and the carry-in of a signed-magnitude update.
-module neon_qc_mag_add(input wire [6:0] value,input wire [2:0] magnitude,input wire subtract,
-                       output wire [6:0] result);
-    wire [6:0] propagate=value^{4'b0,magnitude}^{7{subtract}};
+module neon_qc_mag_add #(parameter WIDTH=7)(input wire [WIDTH-1:0] value,input wire [2:0] magnitude,input wire subtract,
+                       output wire [WIDTH-1:0] result);
+    wire [WIDTH-1:0] propagate=value^{{(WIDTH-3){1'b0}},magnitude}^{WIDTH{subtract}};
     wire [7:0] sum;
-    CARRY8 carry(.CI(subtract),.CI_TOP(1'b0),.DI({1'b0,value}),.S({1'b0,propagate}),.O(sum),.CO());
-    assign result=sum[6:0];
+    CARRY8 carry(.CI(subtract),.CI_TOP(1'b0),.DI({{(8-WIDTH){1'b0}},value}),.S({{(8-WIDTH){1'b0}},propagate}),.O(sum),.CO());
+    assign result=sum[WIDTH-1:0];
 endmodule
 
 module neon_qc_delay #(parameter WIDTH=1,DEPTH=1)(input wire clk,input wire [WIDTH-1:0] d,output wire [WIDTH-1:0] q);

@@ -11,24 +11,36 @@ RTL=["rtl/qc_min_sum_lane.sv","rtl/qc_forward_tile.sv"]
 GRAPH="results/wp2-qc-base.txt"
 
 
-def shifts(layer):
+def geometry(layer):
     rows=[dict(tuple(map(int,v.split(":"))) for v in line.split())
           for line in (ROOT/GRAPH).read_text().splitlines() if line and not line.startswith("#")]
     offsets=[]
     for col,current in rows[layer].items():
         previous=next(rows[(layer-i)%29][col] for i in range(1,30) if col in rows[(layer-i)%29])
         offsets.append((current-previous)%256)
-    return offsets+[0]*(29-len(offsets))
+    degrees=[sum(col in row for row in rows) for col in rows[layer]]
+    return offsets+[0]*(29-len(offsets)),degrees+[3]*(29-len(degrees))
 
 
-def stimulus(work,offsets):
+def stimulus(work,offsets,degrees):
     rng=random.Random(0x51a9f)
     old={}
     pages=[None,None]
     with (work/"forward.txt").open("w",encoding="ascii",newline="\n") as stream:
         for epoch in range(65):
             page=epoch%2
-            pages[page]=[[rng.randint(-42,42) for z in range(256)] for e in range(29)]
+            # p = q + old message. A variable of degree d has |q| <= 7*d
+            # before adding the current edge's signed message.
+            incoming_page=[[0]*256 for e in range(29)]
+            for z in range(256):
+                state=old.get((epoch%13,z//8,z%8),0)
+                for e,d in enumerate(degrees):
+                    magnitude=(state>>3)&7 if e==(state>>6)&31 else state&7
+                    message=(-magnitude if state>>(11+e)&1 else magnitude) if e<28 or epoch%13%2 else 0
+                    bound=7*d
+                    q=rng.choice((-bound,bound)) if z%13==0 else rng.randint(-bound,bound)
+                    incoming_page[e][(z+offsets[e])%256]=q+message
+            pages[page]=incoming_page
             for group in range(32):
                 current=pages[page]
                 incoming=packed([current[e][8*group+z] for e in range(29) for z in range(8)],7)
@@ -50,18 +62,22 @@ def stimulus(work,offsets):
                              f"{context} {int(clean)} {int(full)} {post:x} {state:x}\n")
 
 
-def run(mode,post,messages,layer):
-    name=f"wp2-qc-forward-{layer}-{MAPPING[post]}-{MAPPING[messages]}-{mode}"
+def run(mode,post,messages,layer,narrow,carry):
+    variant=("-bounded" if narrow else "")+("-inferred" if not carry else "")
+    name=f"wp2-qc-forward-{layer}-{MAPPING[post]}-{MAPPING[messages]}{variant}-{mode}"
     tb="sim/tb_qc_forward_tile.sv";tcl="vivado/qc_forward.tcl"
     files=RTL+[GRAPH,"tools/wp2_qc_forward.py","tools/wp2_qc_tile.py","tools/wp2_qc_lane.py"]
     files+= [tb] if mode=="xsim" else [tcl,XDC]
     work=stage(name,files)
-    offsets=shifts(layer)
+    offsets,degrees=geometry(layer)
     word=packed(offsets,8)
+    pw=packed([(7*(d+1)).bit_length()+1 if narrow else 7 for d in degrees],3)
+    cw=packed([(7*d).bit_length()+1 if narrow else 7 for d in degrees],3)
     if mode=="xsim":
         if (post,messages)!=(0,2): raise ValueError("Simulation uses fabric posterior and UltraRAM messages")
-        (work/"forward-shifts.svh").write_text(f"localparam [231:0] OFFSETS=232'h{word:058x};\n",encoding="ascii")
-        stimulus(work,offsets)
+        constants=f"localparam [231:0] OFFSETS=232'h{word:058x};\nlocalparam [86:0] PW=87'h{pw:x},CW=87'h{cw:x};\nlocalparam CARRY={carry};\n"
+        (work/"forward-shifts.svh").write_text(constants,encoding="ascii")
+        stimulus(work,offsets,degrees)
         run_tool(DEFAULT_BIN,"xvlog",["--sv",*RTL,tb],work,"compile.txt")
         run_tool(DEFAULT_BIN,"xelab",["--mt","2","-L","unisims_ver","--timescale","1ns/1ps","tb_qc_forward_tile","-s","forward_tile"],work,"elab.txt")
         run_tool(DEFAULT_BIN,"xsim",["forward_tile","-R"],work,"sim.txt")
@@ -74,8 +90,11 @@ def run(mode,post,messages,layer):
         source=(work/RTL[1]).read_text()
         header=source[source.index("module neon_qc_forward_tile"):source.index(");")+2]
         header=header.replace("module neon_qc_forward_tile","module neon_qc_forward_fixed").replace("SHIFTS=0",f"SHIFTS=232'h{word:058x}")
+        header=header.replace("POST_WIDTHS={29{3'd7}}",f"POST_WIDTHS=87'h{pw:x}").replace("CAVITY_WIDTHS={29{3'd7}}",f"CAVITY_WIDTHS=87'h{cw:x}")
+        header=header.replace("EXPLICIT_CARRY=1",f"EXPLICIT_CARRY={carry}")
         wrapper="rtl/qc_forward_fixed.sv"
-        (work/wrapper).write_bytes((header+"\n    neon_qc_forward_tile #(.POST_MEM(POST_MEM),.MSG_MEM(MSG_MEM),.SHIFTS(SHIFTS)) unit(.*);\nendmodule\n").encode())
+        params=".POST_MEM(POST_MEM),.MSG_MEM(MSG_MEM),.EXPLICIT_CARRY(EXPLICIT_CARRY),.SHIFTS(SHIFTS),.POST_WIDTHS(POST_WIDTHS),.CAVITY_WIDTHS(CAVITY_WIDTHS)"
+        (work/wrapper).write_bytes((header+"\n    neon_qc_forward_tile #("+params+") unit(.*);\nendmodule\n").encode())
         run_tool(DEFAULT_BIN,"vivado",["-mode","batch","-nolog","-nojournal","-source",tcl,"-tclargs",str(post),str(messages)],work,"native.txt")
         rpt=(work/"utilization.rpt").read_text(errors="replace")
         labels={"lut":"CLB LUTs","ff":"CLB Registers","dsp":"DSPs","bram36":"Block RAM Tile","uram":"URAM","lutram":"LUT as Distributed RAM"}
@@ -85,7 +104,7 @@ def run(mode,post,messages,layer):
             if not match: raise ValueError("Missing rotated tile utilization "+label)
             data[key]=float(match[1].replace(",","")) if key=="bram36" else int(match[1].replace(",",""))
         logs=[wrapper,"native.txt","hierarchy.rpt","utilization.rpt","unit.dcp"]
-    data.update(layer=layer,relative_shifts=offsets,posterior_storage=MAPPING[post],
+    data.update(layer=layer,relative_shifts=offsets,column_degrees=degrees,lossless_degree_widths=narrow,explicit_carry=bool(carry),posterior_storage=MAPPING[post],
                 message_storage=MAPPING[messages],lanes=8,excluded="global word scheduler, other layers, outer BCH, CRC and payload ports")
     publish(name,work,files,logs,data)
 
@@ -93,5 +112,6 @@ def run(mode,post,messages,layer):
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__);p.add_argument("mode",choices=("xsim","synth"))
     p.add_argument("--post",choices=MAPPING,default="fabric");p.add_argument("--messages",choices=MAPPING[1:],default="ultra")
-    p.add_argument("--layer",type=int,choices=range(29),default=1);a=p.parse_args()
-    run(a.mode,MAPPING.index(a.post),MAPPING.index(a.messages),a.layer)
+    p.add_argument("--layer",type=int,choices=range(29),default=1)
+    p.add_argument("--bounded",action="store_true");p.add_argument("--carry",choices=(0,1),type=int,default=1);a=p.parse_args()
+    run(a.mode,MAPPING.index(a.post),MAPPING.index(a.messages),a.layer,a.bounded,a.carry)

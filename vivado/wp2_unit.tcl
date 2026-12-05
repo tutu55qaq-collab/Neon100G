@@ -1,7 +1,7 @@
 if {[version -short] ne "2019.1"} {error "Expected Vivado 2019.1"}
 set part xcvu13p-flga2577-2-i
 set top [lindex $argv 0]
-if {$top ni {neon_llr_rate_fifo neon_bch256_locator neon_bch256_chase_pair neon_chase_component neon_product_decoder neon_product_rx neon_soft_store neon_syndrome_span neon_syndrome_span_pipe neon_fec_frame_check neon_fec_payload neon_fec_paired_payload neon_fec_receiver neon_fec_paired_receiver neon_qc_payload_receiver}} {error "Unknown WP2 unit $top"}
+if {$top ni {neon_llr_rate_fifo neon_bch256_locator neon_bch256_chase_pair neon_chase_component neon_product_decoder neon_product_rx neon_soft_store neon_syndrome_span neon_syndrome_span_pipe neon_fec_frame_check neon_fec_payload neon_fec_paired_payload neon_fec_receiver neon_fec_paired_receiver neon_qc_payload_receiver neon_qc_burst_receiver}} {error "Unknown WP2 unit $top"}
 set_param general.maxThreads [expr {$top in {neon_product_rx neon_syndrome_span_pipe neon_fec_frame_check neon_fec_payload neon_fec_paired_payload neon_fec_receiver neon_fec_paired_receiver} ? 1 : 2}]
 create_project -in_memory -part $part
 read_verilog -sv [glob rtl/*.sv]
@@ -35,7 +35,7 @@ report_utilization -file utilization.rpt
 report_route_status -file route.rpt
 report_drc -file drc.rpt
 set regs [all_registers -clock [get_clocks compute]]
-if {$top in {neon_fec_paired_payload neon_fec_paired_receiver neon_qc_payload_receiver}} {
+if {$top in {neon_fec_paired_payload neon_fec_paired_receiver neon_qc_payload_receiver neon_qc_burst_receiver}} {
     report_utilization -hierarchical -hierarchical_depth 3 -file hierarchy.rpt
     report_timing -from $regs -to $regs -delay_type max -max_paths 3 -file internal-setup.rpt
     report_timing -from $regs -to $regs -delay_type min -max_paths 3 -file internal-hold.rpt

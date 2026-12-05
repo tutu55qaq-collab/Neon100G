@@ -1,7 +1,8 @@
 // The posterior write port is driven only by the preceding layer. Each fixed
 // edge reads its true cyclic offset from a two-page local buffer. The check
 // message remains at its own layer across passes of up to 64 in-flight words.
-module neon_qc_forward_tile #(parameter POST_MEM=0,MSG_MEM=2,parameter [231:0] SHIFTS=0)(
+module neon_qc_forward_tile #(parameter POST_MEM=0,MSG_MEM=2,EXPLICIT_CARRY=1,parameter [231:0] SHIFTS=0,
+    parameter [86:0] POST_WIDTHS={29{3'd7}},CAVITY_WIDTHS={29{3'd7}})(
     input wire clk,rst,input wire write_valid,write_page,input wire [4:0] write_group,
     input wire [1623:0] input_columns,input wire issue,read_page,input wire [4:0] read_group,
     input wire [5:0] context_id,input wire first_pass,degree29,
@@ -64,7 +65,8 @@ module neon_qc_forward_tile #(parameter POST_MEM=0,MSG_MEM=2,parameter [231:0] S
     neon_qc_delay #(.WIDTH(11),.DEPTH(6)) address_delay(clk,ra,updated_address);
     wire [7:0] valid;
     for(genvar z=0;z<8;z=z+1) begin : lifted
-        neon_qc_min_sum_lane #(.EXPLICIT_CARRY(1)) check_node(clk,rst,rv,full,aligned[203*z+:203],
+        neon_qc_min_sum_lane #(.EXPLICIT_CARRY(EXPLICIT_CARRY),.POST_WIDTHS(POST_WIDTHS),.CAVITY_WIDTHS(CAVITY_WIDTHS))
+            check_node(clk,rst,rv,full,aligned[203*z+:203],
             clean?40'd0:old[40*z+:40],valid[z],posterior_out[203*z+:203],state_out[40*z+:40]);
     end
     assign out_valid=valid[0];

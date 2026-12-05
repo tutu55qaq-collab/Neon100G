@@ -115,5 +115,6 @@
     "frequency_bin_matrix": 384,
     "inverse_ffts": 24
   },
-  "source_commit": "9717dda76a16c08d12afa67210fc624bb8df9759"
+  "source_commit": "9717dda76a16c08d12afa67210fc624bb8df9759",
+  "audit_source_commit": "198b3fafec18fa36d546af6c9281fad6abfcf023"
 }

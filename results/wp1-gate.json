@@ -1,0 +1,445 @@
+{
+  "source": "Vivado 2019.1 routed SLR3 OOC and native XSim plus independent causal FIR",
+  "part": "xcvu13p-flga2577-2-i",
+  "clock_mhz": 312.5,
+  "dp_symbols_per_accepted_clock": 8,
+  "routed_device_site_capacity_by_slr": {
+    "SLR0": {
+      "lut": 432000,
+      "dsp": 3072,
+      "uram": 320,
+      "bram36": 672
+    },
+    "SLR1": {
+      "lut": 432000,
+      "dsp": 3072,
+      "uram": 320,
+      "bram36": 672
+    },
+    "SLR2": {
+      "lut": 432000,
+      "dsp": 3072,
+      "uram": 320,
+      "bram36": 672
+    },
+    "SLR3": {
+      "lut": 432000,
+      "dsp": 3072,
+      "uram": 320,
+      "bram36": 672
+    }
+  },
+  "original_width_radix2_reference": {
+    "max_component_error_lsb": 1,
+    "evm_percent": 0.1157795950386666,
+    "sum_error_squared": 3292,
+    "sum_reference_squared": 2455815715
+  },
+  "same_input_dp_symbols": 3192,
+  "exhaustive_twelve_bit_static_schedules": 252,
+  "passing_static_schedules": 0,
+  "rows": {
+    "fde32": {
+      "lut": 58370,
+      "ff": 69807,
+      "dsp": 648,
+      "uram": 0,
+      "bram36": 0.0,
+      "internal_wns_ns": 0.654,
+      "internal_whs_ns": 0.019,
+      "ooc_wns_ns": 0.654,
+      "ooc_whs_ns": -0.08,
+      "routed_nets": 100488,
+      "routable_nets": 100488,
+      "route_errors": 0,
+      "drc_violations": 649,
+      "drc_by_rule": {
+        "DPOP-4": {
+          "severity": "Warning",
+          "count": 648
+        },
+        "RTSTAT-10": {
+          "severity": "Warning",
+          "count": 1
+        }
+      },
+      "local_native_checkpoint_rehashed": true,
+      "lut_by_report_hierarchy": {
+        "remaining_hierarchy_including_flattened_logic": 1796,
+        "forward_ffts": 26548,
+        "input_window": 1,
+        "named_bin_logic": 17384,
+        "inverse_ffts": 12711,
+        "cross_hierarchy_lut_combining_adjustment": -70
+      },
+      "dsp_by_report_hierarchy": {
+        "forward_ffts": 204,
+        "frequency_bin_matrix": 384,
+        "inverse_ffts": 60
+      },
+      "replication_14_groups_lut": 817180,
+      "replication_14_groups_dsp": 9072,
+      "SLR3_free_after_this_single_group": {
+        "lut": 373630,
+        "dsp": 2424,
+        "uram": 320,
+        "bram36": 672.0
+      },
+      "equalizer_only_projection_24_32_24_32": {
+        "SLR0": {
+          "copies": 3,
+          "lut": 175110,
+          "dsp": 1944
+        },
+        "SLR1": {
+          "copies": 4,
+          "lut": 233480,
+          "dsp": 2592
+        },
+        "SLR2": {
+          "copies": 3,
+          "lut": 175110,
+          "dsp": 1944
+        },
+        "SLR3": {
+          "copies": 4,
+          "lut": 233480,
+          "dsp": 2592
+        }
+      }
+    },
+    "fde12": {
+      "lut": 31893,
+      "ff": 40783,
+      "dsp": 504,
+      "uram": 0,
+      "bram36": 0.0,
+      "internal_wns_ns": 0.647,
+      "internal_whs_ns": 0.039,
+      "ooc_wns_ns": 0.52,
+      "ooc_whs_ns": -0.08,
+      "routed_nets": 64383,
+      "routable_nets": 64383,
+      "route_errors": 0,
+      "drc_violations": 841,
+      "drc_by_rule": {
+        "DPIP-2": {
+          "severity": "Warning",
+          "count": 336
+        },
+        "RTSTAT-10": {
+          "severity": "Warning",
+          "count": 1
+        },
+        "REQP-1678": {
+          "severity": "Advisory",
+          "count": 504
+        }
+      },
+      "local_native_checkpoint_rehashed": true,
+      "lut_by_report_hierarchy": {
+        "remaining_hierarchy_including_flattened_logic": 4098,
+        "forward_ffts": 19120,
+        "input_window": 769,
+        "named_bin_logic": 2634,
+        "inverse_ffts": 5540,
+        "cross_hierarchy_lut_combining_adjustment": -268
+      },
+      "dsp_by_report_hierarchy": {
+        "forward_ffts": 96,
+        "frequency_bin_matrix": 384,
+        "inverse_ffts": 24
+      },
+      "replication_14_groups_lut": 446502,
+      "replication_14_groups_dsp": 7056,
+      "peak_original_output_lsb": 4,
+      "evm_percent": 0.25045687889869506,
+      "evm_delta_percentage_points": 0.13467728386002847,
+      "evm_relative_change_percent": 116.32212378619104,
+      "requirements": {
+        "twelve_bit_narrowing": true,
+        "lut": false,
+        "dsp": true,
+        "hard_multiplier_unit": true,
+        "forward_and_inverse_dsp": true,
+        "special_rotations_use_zero_dsp": true,
+        "native_bit_model_agreement": true,
+        "internal_setup": true,
+        "internal_hold": true,
+        "routing": true,
+        "direct_fir_peak": false,
+        "evm_delta_under_0p2_percentage_points": true
+      },
+      "passes_all": false,
+      "SLR3_free_after_this_single_group": {
+        "lut": 400107,
+        "dsp": 2568,
+        "uram": 320,
+        "bram36": 672.0
+      },
+      "equalizer_only_projection_24_32_24_32": {
+        "SLR0": {
+          "copies": 3,
+          "lut": 95679,
+          "dsp": 1512
+        },
+        "SLR1": {
+          "copies": 4,
+          "lut": 127572,
+          "dsp": 2016
+        },
+        "SLR2": {
+          "copies": 3,
+          "lut": 95679,
+          "dsp": 1512
+        },
+        "SLR3": {
+          "copies": 4,
+          "lut": 127572,
+          "dsp": 2016
+        }
+      }
+    },
+    "fde14": {
+      "lut": 33544,
+      "ff": 45711,
+      "dsp": 504,
+      "uram": 0,
+      "bram36": 0.0,
+      "internal_wns_ns": 0.645,
+      "internal_whs_ns": 0.039,
+      "ooc_wns_ns": 0.201,
+      "ooc_whs_ns": -0.08,
+      "routed_nets": 71859,
+      "routable_nets": 71859,
+      "route_errors": 0,
+      "drc_violations": 841,
+      "drc_by_rule": {
+        "DPIP-2": {
+          "severity": "Warning",
+          "count": 336
+        },
+        "RTSTAT-10": {
+          "severity": "Warning",
+          "count": 1
+        },
+        "REQP-1678": {
+          "severity": "Advisory",
+          "count": 504
+        }
+      },
+      "local_native_checkpoint_rehashed": true,
+      "lut_by_report_hierarchy": {
+        "remaining_hierarchy_including_flattened_logic": 2470,
+        "forward_ffts": 18784,
+        "input_window": 769,
+        "named_bin_logic": 4660,
+        "inverse_ffts": 7067,
+        "cross_hierarchy_lut_combining_adjustment": -206
+      },
+      "dsp_by_report_hierarchy": {
+        "forward_ffts": 96,
+        "frequency_bin_matrix": 384,
+        "inverse_ffts": 24
+      },
+      "replication_14_groups_lut": 469616,
+      "replication_14_groups_dsp": 7056,
+      "peak_original_output_lsb": 2,
+      "evm_percent": 0.14882011724179925,
+      "evm_delta_percentage_points": 0.03304052220313265,
+      "evm_relative_change_percent": 28.537431135510708,
+      "requirements": {
+        "twelve_bit_narrowing": false,
+        "lut": false,
+        "dsp": true,
+        "hard_multiplier_unit": true,
+        "forward_and_inverse_dsp": true,
+        "special_rotations_use_zero_dsp": true,
+        "native_bit_model_agreement": true,
+        "internal_setup": true,
+        "internal_hold": true,
+        "routing": true,
+        "direct_fir_peak": true,
+        "evm_delta_under_0p2_percentage_points": true
+      },
+      "passes_all": false,
+      "SLR3_free_after_this_single_group": {
+        "lut": 398456,
+        "dsp": 2568,
+        "uram": 320,
+        "bram36": 672.0
+      },
+      "equalizer_only_projection_24_32_24_32": {
+        "SLR0": {
+          "copies": 3,
+          "lut": 100632,
+          "dsp": 1512
+        },
+        "SLR1": {
+          "copies": 4,
+          "lut": 134176,
+          "dsp": 2016
+        },
+        "SLR2": {
+          "copies": 3,
+          "lut": 100632,
+          "dsp": 1512
+        },
+        "SLR3": {
+          "copies": 4,
+          "lut": 134176,
+          "dsp": 2016
+        }
+      }
+    },
+    "td7": {
+      "lut": 34557,
+      "ff": 42650,
+      "dsp": 672,
+      "uram": 0,
+      "bram36": 0.0,
+      "internal_wns_ns": 0.581,
+      "internal_whs_ns": 0.03,
+      "ooc_wns_ns": 0.581,
+      "ooc_whs_ns": -0.08,
+      "routed_nets": 67735,
+      "routable_nets": 67735,
+      "route_errors": 0,
+      "drc_violations": 673,
+      "drc_by_rule": {
+        "DPOP-4": {
+          "severity": "Warning",
+          "count": 672
+        },
+        "RTSTAT-10": {
+          "severity": "Warning",
+          "count": 1
+        }
+      },
+      "local_native_checkpoint_rehashed": true,
+      "lut_by_report_hierarchy": {
+        "remaining_hierarchy_including_flattened_logic": 160,
+        "input_window": 2561,
+        "time_domain_multipliers": 19533,
+        "time_domain_sum_trees": 12698,
+        "cross_hierarchy_lut_combining_adjustment": -395
+      },
+      "dsp_by_report_hierarchy": {
+        "time_domain_tap_products": 672
+      },
+      "replication_14_groups_lut": 483798,
+      "replication_14_groups_dsp": 9408,
+      "SLR3_free_after_this_single_group": {
+        "lut": 397443,
+        "dsp": 2400,
+        "uram": 320,
+        "bram36": 672.0
+      },
+      "equalizer_only_projection_24_32_24_32": {
+        "SLR0": {
+          "copies": 3,
+          "lut": 103671,
+          "dsp": 2016
+        },
+        "SLR1": {
+          "copies": 4,
+          "lut": 138228,
+          "dsp": 2688
+        },
+        "SLR2": {
+          "copies": 3,
+          "lut": 103671,
+          "dsp": 2016
+        },
+        "SLR3": {
+          "copies": 4,
+          "lut": 138228,
+          "dsp": 2688
+        }
+      }
+    },
+    "td7_hard": {
+      "lut": 12789,
+      "ff": 16491,
+      "dsp": 672,
+      "uram": 0,
+      "bram36": 0.0,
+      "internal_wns_ns": 0.751,
+      "internal_whs_ns": 0.039,
+      "ooc_wns_ns": 0.751,
+      "ooc_whs_ns": -0.08,
+      "routed_nets": 39245,
+      "routable_nets": 39245,
+      "route_errors": 0,
+      "drc_violations": 1121,
+      "drc_by_rule": {
+        "DPIP-2": {
+          "severity": "Warning",
+          "count": 448
+        },
+        "RTSTAT-10": {
+          "severity": "Warning",
+          "count": 1
+        },
+        "REQP-1678": {
+          "severity": "Advisory",
+          "count": 672
+        }
+      },
+      "local_native_checkpoint_rehashed": true,
+      "lut_by_report_hierarchy": {
+        "remaining_hierarchy_including_flattened_logic": 256,
+        "input_window": 1,
+        "time_domain_multipliers": 28,
+        "time_domain_sum_trees": 12532,
+        "cross_hierarchy_lut_combining_adjustment": -28
+      },
+      "dsp_by_report_hierarchy": {
+        "time_domain_tap_products": 672
+      },
+      "replication_14_groups_lut": 179046,
+      "replication_14_groups_dsp": 9408,
+      "SLR3_free_after_this_single_group": {
+        "lut": 419211,
+        "dsp": 2400,
+        "uram": 320,
+        "bram36": 672.0
+      },
+      "equalizer_only_projection_24_32_24_32": {
+        "SLR0": {
+          "copies": 3,
+          "lut": 38367,
+          "dsp": 2016
+        },
+        "SLR1": {
+          "copies": 4,
+          "lut": 51156,
+          "dsp": 2688
+        },
+        "SLR2": {
+          "copies": 3,
+          "lut": 38367,
+          "dsp": 2016
+        },
+        "SLR3": {
+          "copies": 4,
+          "lut": 51156,
+          "dsp": 2688
+        }
+      }
+    }
+  },
+  "any_rewritten_fde_passes_all": false,
+  "input_results_sha256": {
+    "wp1-xsim.json": "e289acb25afa586087a77a660d93d3850c6624b5c241ed887373c7016414b158",
+    "wp1-precision.json": "86b9dccda18ebc3e1fcf718850d3a844476fc1523f1ca3a4f5440a7461d0557b",
+    "wp1-scale-search.json": "5101c9910f253952ad5ebb998fb57883d9bdcba4594a40dd4ce1cf94be10f016",
+    "wp1-hard-product.json": "ab2110c0db4a68f1ae3dac8984810085d445b9e9a9567f784b1c52f80d083cbc",
+    "wp1-fft-cost.json": "96c43e3ade31796813e1c5dca20440ffcd29c9c1086ee2f8ce6a13048c6ecdce",
+    "fde32-ooc.json": "209fc668d1800a7dd1eda89bc5654188270460a34ab824d1049b88849a1a46bb",
+    "fde12-ooc.json": "9e437977022db3813b41195ed948f5282ed1919dd948dc2423f0ecb6777a2236",
+    "fde14-ooc.json": "cde85e7018d54a52319ed6f874ae8ccdc75b2b5462b75118b30deddafd508220",
+    "td7-ooc.json": "f38c175f19db182ab4194dc4ab001762377c69d585fd49cbb06ba0810c8d005d",
+    "td7_hard-ooc.json": "9bb1dd139859c9ac2d2a9a891cea61a161b81077045d48dc6e774fd2534ea5c1"
+  }
+}

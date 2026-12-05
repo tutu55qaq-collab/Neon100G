@@ -30,5 +30,12 @@
     "sim/tb_dsp_cmul.sv": "da4e948e4620a3fcbde41ba8de7b58f4268d41f629ad40d7378b50f70ebde275",
     "vivado/hard_product.tcl": "d0eca9d0845affe95cd00a97eef7a37d798f99056ef90f0faad6a2c211238f0c"
   },
-  "utilization_sha256": "6284e7e149cc5265f839c14d4004b39a9f487662119940e455abc90fbbdc00da"
+  "utilization_sha256": "6284e7e149cc5265f839c14d4004b39a9f487662119940e455abc90fbbdc00da",
+  "evidence_sha256": {
+    "compile.txt": "5dc78a98eba3f788c6369980e9d9cc0c7dc82689ff076ab61d0934b5713b77de",
+    "elab.txt": "c25e0c4fc2938a3fb895672ef38a84b29ba790066e7d12d1e2ae20359b9a2893",
+    "sim.txt": "a46af454f6ff98179c6386c98c349aeb3ca245705215707cf62f21240349d078",
+    "synth.txt": "e0fcc3b167547b541393a0bc589c4910a9b8d188bbe77b491371d049fb5a3567",
+    "product.rpt": "6284e7e149cc5265f839c14d4004b39a9f487662119940e455abc90fbbdc00da"
+  }
 }

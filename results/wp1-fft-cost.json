@@ -1,0 +1,134 @@
+{
+  "source": "Vivado 2019.1, deep hierarchical utilization of the routed checkpoints",
+  "note": "Reported twiddle hierarchy includes alignment SRLs and registers. Lower-level LUT sums can include cross-hierarchy combining.",
+  "inputs_sha256": {
+    "vivado/fft_cost.tcl": "0ed780a65f30b4a407f2371b54e3c6c28a48d7245988c7d30bcd30493787d902",
+    "tools/wp1_fft_cost.py": "0abfd9460b9a51899b554ad9f65f69dafa8bd78532ceb6201e24f8c79ef3eb09"
+  },
+  "groups": {
+    "fde12": {
+      "checkpoint_sha256": "0969dccc3efcf613851e64ccd97e4f3ef69905e44c0bddb1a92e13762efb4325",
+      "hierarchy_sha256": "a04664e1e556123bcaea00fba5e563ca1fccb5ff952da26583c5e4543b8302b9",
+      "twiddles": {
+        "forward_identity": {
+          "instances": 30,
+          "lut": 1156,
+          "srl": 540,
+          "ff": 720,
+          "dsp": 0
+        },
+        "forward_general_dsp": {
+          "instances": 32,
+          "lut": 1752,
+          "srl": 0,
+          "ff": 768,
+          "dsp": 96
+        },
+        "forward_eighth_csd": {
+          "instances": 24,
+          "lut": 2264,
+          "srl": 0,
+          "ff": 5196,
+          "dsp": 0
+        },
+        "forward_quadrant_nonidentity": {
+          "instances": 10,
+          "lut": 186,
+          "srl": 170,
+          "ff": 250,
+          "dsp": 0
+        },
+        "inverse_identity": {
+          "instances": 14,
+          "lut": 502,
+          "srl": 252,
+          "ff": 336,
+          "dsp": 0
+        },
+        "inverse_general_dsp": {
+          "instances": 8,
+          "lut": 308,
+          "srl": 0,
+          "ff": 192,
+          "dsp": 24
+        },
+        "inverse_eighth_csd": {
+          "instances": 8,
+          "lut": 728,
+          "srl": 0,
+          "ff": 1732,
+          "dsp": 0
+        },
+        "inverse_quadrant_nonidentity": {
+          "instances": 2,
+          "lut": 34,
+          "srl": 34,
+          "ff": 50,
+          "dsp": 0
+        }
+      }
+    },
+    "fde14": {
+      "checkpoint_sha256": "7d5d7b4644305ee14c50611e194ecee52820b583f11438d28855e1dc4533388e",
+      "hierarchy_sha256": "df734877e2cc4e8c3f2a9454bdc79f2f25db90cfad6a9cf0f8752ad04604cfdc",
+      "twiddles": {
+        "forward_identity": {
+          "instances": 30,
+          "lut": 1252,
+          "srl": 540,
+          "ff": 840,
+          "dsp": 0
+        },
+        "forward_general_dsp": {
+          "instances": 32,
+          "lut": 2016,
+          "srl": 0,
+          "ff": 896,
+          "dsp": 96
+        },
+        "forward_eighth_csd": {
+          "instances": 24,
+          "lut": 2568,
+          "srl": 0,
+          "ff": 5868,
+          "dsp": 0
+        },
+        "forward_quadrant_nonidentity": {
+          "instances": 10,
+          "lut": 186,
+          "srl": 170,
+          "ff": 290,
+          "dsp": 0
+        },
+        "inverse_identity": {
+          "instances": 14,
+          "lut": 852,
+          "srl": 252,
+          "ff": 392,
+          "dsp": 0
+        },
+        "inverse_general_dsp": {
+          "instances": 8,
+          "lut": 492,
+          "srl": 0,
+          "ff": 224,
+          "dsp": 24
+        },
+        "inverse_eighth_csd": {
+          "instances": 8,
+          "lut": 976,
+          "srl": 0,
+          "ff": 1956,
+          "dsp": 0
+        },
+        "inverse_quadrant_nonidentity": {
+          "instances": 2,
+          "lut": 34,
+          "srl": 34,
+          "ff": 58,
+          "dsp": 0
+        }
+      }
+    }
+  }
+}

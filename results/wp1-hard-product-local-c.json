@@ -1,0 +1,44 @@
+{
+  "source": "Vivado 2019.1 XSim UNISIM and OOC synthesis",
+  "products_compared": 8192,
+  "latency": 5,
+  "dsp48e2": 3,
+  "lut": 0,
+  "ff": 48,
+  "amultsel_ad_mreg_preg_creg": [
+    [
+      "AD",
+      "1",
+      "1",
+      "1",
+      "1"
+    ],
+    [
+      "AD",
+      "1",
+      "1",
+      "1",
+      "1"
+    ],
+    [
+      "AD",
+      "1",
+      "1",
+      "0",
+      "0"
+    ]
+  ],
+  "inputs_sha256": {
+    "rtl/dsp_complex.sv": "79db7678c1b61bf7d8ed0607db8296470511d62335769b5308f0e0837bdc5df8",
+    "sim/tb_dsp_cmul.sv": "da4e948e4620a3fcbde41ba8de7b58f4268d41f629ad40d7378b50f70ebde275",
+    "vivado/hard_product.tcl": "911440f7354179b04e4146e6040411f7fcb4696094e55087adc4496d535eb497"
+  },
+  "utilization_sha256": "faa861b9b462d56aa5f2e999d83cce908272e372f06ff77dca05a71325c3b6d5",
+  "evidence_sha256": {
+    "compile.txt": "c70babc5ff5c889b2747bdb667998404b42c64f6afb48081fafe10ccdfcfd3fc",
+    "elab.txt": "ae1967a944ead179c07ddcc8818c606a5818bbd0c09641dc0431e78a1368c9f1",
+    "sim.txt": "f6360f32f51eb87aec60250da7e38bf9fb21378f3440f4c0986d9f2dd82b35d8",
+    "synth.txt": "1ac7279e2fbdcd6e7e4c28300b046901170649583ff2769e529a8db642f7b9de",
+    "product.rpt": "faa861b9b462d56aa5f2e999d83cce908272e372f06ff77dca05a71325c3b6d5"
+  }
+}

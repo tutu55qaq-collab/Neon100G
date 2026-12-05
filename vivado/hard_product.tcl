@@ -5,7 +5,7 @@ set dsps [get_cells -hier -filter {REF_NAME == DSP48E2}]
 set luts [get_cells -quiet -hier -filter {REF_NAME =~ LUT*}]
 set ffs [get_cells -quiet -hier -filter {REF_NAME =~ FD*}]
 foreach d $dsps {
-    puts "NEON_DSP_CONFIG [get_property AMULTSEL $d] [get_property ADREG $d] [get_property MREG $d] [get_property PREG $d]"
+    puts "NEON_DSP_CONFIG [get_property AMULTSEL $d] [get_property ADREG $d] [get_property MREG $d] [get_property PREG $d] [get_property CREG $d]"
 }
 puts "NEON_HARD_PRODUCT [llength $dsps] [llength $luts] [llength $ffs]"
 report_utilization -file product.rpt

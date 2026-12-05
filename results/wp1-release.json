@@ -1,0 +1,110 @@
+{
+  "source": "Native Vivado 2019.1 SLR3 OOC and XSim",
+  "released": true,
+  "selected": "fde14-local-c",
+  "selected_rtl_matches_worktree": true,
+  "candidate_history": [
+    {
+      "label": "fde14",
+      "passed": true,
+      "checks": {
+        "lut": true,
+        "dsp": true,
+        "setup": true,
+        "hold": true,
+        "peak_lsb": true,
+        "simulation": true,
+        "quantization_evm_percent": true,
+        "routing": true
+      },
+      "lut": 33544,
+      "ff": 45711,
+      "dsp": 504,
+      "internal_setup_ns": 0.645,
+      "internal_hold_ns": 0.039,
+      "ooc_setup_ns": 0.201,
+      "ooc_hold_ns": -0.08,
+      "route_errors": 0,
+      "drc_rules": {
+        "DPIP-2": {
+          "severity": "Warning",
+          "count": 336
+        },
+        "RTSTAT-10": {
+          "severity": "Warning",
+          "count": 1
+        },
+        "REQP-1678": {
+          "severity": "Advisory",
+          "count": 504
+        }
+      },
+      "peak_lsb": 2,
+      "quantization_evm_percent": 0.14882011724179925,
+      "route_sha256": "cde85e7018d54a52319ed6f874ae8ccdc75b2b5462b75118b30deddafd508220",
+      "simulation_sha256": "e289acb25afa586087a77a660d93d3850c6624b5c241ed887373c7016414b158"
+    },
+    {
+      "label": "fde14-local-c",
+      "passed": true,
+      "checks": {
+        "lut": true,
+        "dsp": true,
+        "setup": true,
+        "hold": true,
+        "peak_lsb": true,
+        "simulation": true,
+        "quantization_evm_percent": true,
+        "routing": true
+      },
+      "lut": 33545,
+      "ff": 45711,
+      "dsp": 504,
+      "internal_setup_ns": 0.747,
+      "internal_hold_ns": 0.039,
+      "ooc_setup_ns": 0.204,
+      "ooc_hold_ns": -0.08,
+      "route_errors": 0,
+      "drc_rules": {
+        "DPOP-3": {
+          "severity": "Warning",
+          "count": 168
+        },
+        "RTSTAT-10": {
+          "severity": "Warning",
+          "count": 1
+        }
+      },
+      "peak_lsb": 2,
+      "quantization_evm_percent": 0.14882011724179925,
+      "route_sha256": "e52c8a14000a34b82c65821fd9d03d03f286c0dd8f1337c2948e142490fc566a",
+      "simulation_sha256": "de74f4793d629506c7614a5222a71f1ddd5a7e1b00cddd4f5382bfec23d32165"
+    }
+  ],
+  "groups_per_slr": [
+    4,
+    4,
+    4,
+    2
+  ],
+  "symbols_per_slr": [
+    32,
+    32,
+    32,
+    16
+  ],
+  "equalizer_only_luts_per_slr": [
+    134180,
+    134180,
+    134180,
+    67090
+  ],
+  "equalizer_only_dsps_per_slr": [
+    2016,
+    2016,
+    2016,
+    1008
+  ],
+  "whole_board_routed": false,
+  "historical_20k_gate_sha256": "33144131b9ec468069e14c31f13c0547f70b30718ab4d12b8fec023619f459d0"
+}

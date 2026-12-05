@@ -63,15 +63,15 @@ def read_metrics(work):
     metrics["drc_by_rule"] = violations
     return metrics
 
-def build(group, bin_dir):
+def build(group, bin_dir, label=None):
     top = "neon_" + group + "_group"
     rtl = list(MIXED_RTL if group in ("fde12","fde14","td7_hard") else GROUP_RTL)
     sources = rtl + ["vivado/group.xdc","vivado/group.tcl"]
-    work = stage(group, sources)
+    work = stage(label or group, sources)
     shutil.copyfile(work / "vivado/group.xdc", work / "group.xdc")
     run_tool(bin_dir,"vivado",["-mode","batch","-nolog","-nojournal","-source",
                                "vivado/group.tcl","-tclargs",top],work,"native.txt")
-    record(group,work)
+    record(group,work,label)
 
 def record(group,work,label=None,note=None,source_commit=None):
     top = "neon_" + group + "_group"
@@ -106,6 +106,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("groups",nargs="+",choices=("td7","fde32","fde12","fde14","td7_hard"))
     parser.add_argument("--bin",type=Path,default=DEFAULT_BIN)
+    parser.add_argument("--label",help="Evidence directory for a single named revision")
     args = parser.parse_args()
+    if args.label and len(args.groups)!=1:
+        parser.error("--label needs one group")
     for group in args.groups:
-        build(group,args.bin)
+        build(group,args.bin,args.label)

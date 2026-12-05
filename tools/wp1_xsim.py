@@ -41,7 +41,7 @@ def main():
     log=(work/"sim.txt").read_text(errors="replace")
     if f"NEON_MIXED_PASS blocks={len(cases)}" not in log:
         raise ValueError(log[-3000:])
-    evidence=ROOT/"build/wp1-xsim"
+    evidence=ROOT/"build/wp1-xsim-local-c"
     evidence.mkdir(parents=True,exist_ok=True)
     for name in ("compile.txt","elab.txt","sim.txt","mixed_vectors.txt","coefficients.txt"):
         shutil.copyfile(work/name,evidence/name)
@@ -52,7 +52,7 @@ def main():
          "latency_fde_td":[39,11],"rtl_mismatches":0,"fde_widths":[12,14],
          "direct_fir_peak_error_lsb":maximum,"direct_fir_evm_percent":[100*(e/energy)**0.5 for e in total_err],
          "inputs_sha256":{f:digest(ROOT/f) for f in files+models_files}}
-    (ROOT/"results/wp1-xsim.json").write_bytes((json.dumps(out,indent=2)+"\n").encode())
+    (ROOT/"results/wp1-xsim-local-c.json").write_bytes((json.dumps(out,indent=2)+"\n").encode())
     print(out,flush=True)
 
 if __name__=="__main__":

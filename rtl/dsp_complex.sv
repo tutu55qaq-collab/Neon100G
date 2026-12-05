@@ -1,5 +1,5 @@
 // Five stages for (ar+j ai)*(br+j bi), one new product each clock.
-// A shared P goes to two local C ports; both consumers need the same sample.
+// The shared M register feeds the two local C registers on the same cycle.
 module neon_dsp_term #(
     parameter SUB_PRE=0, SUB_PRODUCT=0, ADD_C=0
 ) (
@@ -12,7 +12,7 @@ module neon_dsp_term #(
     DSP48E2 #(
         .AMULTSEL("AD"), .BMULTSEL("B"), .PREADDINSEL("A"),
         .AREG(1), .ACASCREG(1), .DREG(1), .ADREG(1),
-        .BREG(2), .BCASCREG(2), .MREG(1), .PREG(1), .CREG(0),
+        .BREG(2), .BCASCREG(2), .MREG(1), .PREG(ADD_C), .CREG(ADD_C),
         .INMODEREG(0), .OPMODEREG(0), .ALUMODEREG(0),
         .CARRYINREG(0), .CARRYINSELREG(0), .USE_MULT("MULTIPLY")
     ) mac (
@@ -23,7 +23,7 @@ module neon_dsp_term #(
         .CARRYIN(1'b0), .CARRYINSEL(3'b0), .ACIN(30'b0), .BCIN(18'b0),
         .PCIN(48'b0), .CARRYCASCIN(1'b0), .MULTSIGNIN(1'b0),
         .CEA1(1'b1), .CEA2(1'b1), .CEB1(1'b1), .CEB2(1'b1), .CED(1'b1),
-        .CEAD(1'b1), .CEM(1'b1), .CEP(1'b1), .CEC(1'b1),
+        .CEAD(1'b1), .CEM(1'b1), .CEP(ADD_C != 0), .CEC(ADD_C != 0),
         .CEINMODE(1'b1), .CEALUMODE(1'b1), .CECTRL(1'b1), .CECARRYIN(1'b1),
         .RSTA(1'b0), .RSTB(1'b0), .RSTC(1'b0), .RSTD(1'b0),
         .RSTM(1'b0), .RSTP(1'b0), .RSTCTRL(1'b0), .RSTINMODE(1'b0),

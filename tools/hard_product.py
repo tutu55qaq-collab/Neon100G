@@ -9,13 +9,13 @@ def archive(work,out):
         raise ValueError("Standalone complex multiplier failed the three-DSP, zero-LUT requirement")
     if digest(work/"product.rpt")!=out["utilization_sha256"]:
         raise ValueError("Standalone multiplier utilization report checksum")
-    evidence=ROOT/"build/wp1-hard-product"
+    evidence=ROOT/"build/wp1-hard-product-local-c"
     evidence.mkdir(parents=True,exist_ok=True)
     logs=("compile.txt","elab.txt","sim.txt","synth.txt","product.rpt")
     for name in logs:
         shutil.copyfile(work/name,evidence/name)
     out["evidence_sha256"]={name:digest(evidence/name) for name in logs}
-    (ROOT/"results/wp1-hard-product.json").write_bytes((json.dumps(out,indent=2)+"\n").encode())
+    (ROOT/"results/wp1-hard-product-local-c.json").write_bytes((json.dumps(out,indent=2)+"\n").encode())
 
 def main():
     files=["rtl/dsp_complex.sv","sim/tb_dsp_cmul.sv","vivado/hard_product.tcl"]
@@ -28,12 +28,12 @@ def main():
     run_tool(DEFAULT_BIN,"vivado",["-mode","batch","-nolog","-nojournal","-source",files[2]],work,"synth.txt")
     log=(work/"synth.txt").read_text(errors="replace")
     counts=re.search(r"^NEON_HARD_PRODUCT (\d+) (\d+) (\d+)",log,re.M)
-    config=re.findall(r"^NEON_DSP_CONFIG (\S+) (\d+) (\d+) (\d+)",log,re.M)
-    if not counts or len(config)!=3 or any(row!=("AD","1","1","1") for row in config):
+    config=re.findall(r"^NEON_DSP_CONFIG (\S+) (\d+) (\d+) (\d+) (\d+)",log,re.M)
+    if not counts or sorted(config)!=[("AD","1","1","0","0")]+[("AD","1","1","1","1")]*2:
         raise ValueError(f"Unexpected DSP mapping {config}")
     values=list(map(int,counts.groups()))
     out={"source":"Vivado 2019.1 XSim UNISIM and OOC synthesis","products_compared":8192,
-         "latency":5,"dsp48e2":values[0],"lut":values[1],"ff":values[2],"amultsel_ad_mreg_preg":config,
+         "latency":5,"dsp48e2":values[0],"lut":values[1],"ff":values[2],"amultsel_ad_mreg_preg_creg":config,
          "inputs_sha256":{name:digest(ROOT/name) for name in files},"utilization_sha256":digest(work/"product.rpt")}
     archive(work,out)
     print(out,flush=True)

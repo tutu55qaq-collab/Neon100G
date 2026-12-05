@@ -13,5 +13,15 @@ foreach {kind name} {max setup min hold} {
     puts $out "${name}_from [get_property STARTPOINT_PIN $path]"
     puts $out "${name}_to [get_property ENDPOINT_PIN $path]"
 }
+foreach region [get_slrs] {
+    set name [get_property NAME $region]
+    set caps {}
+    foreach {pattern multiplier} {SLICE_* 8 DSP48E2_* 1 URAM288_* 1 RAMB36_* 1} {
+        set count [llength [get_sites -of_objects $region -filter "NAME =~ $pattern"]]
+        if {$count == 0} {error "No sites of type $pattern in $name"}
+        lappend caps [expr {$count*$multiplier}]
+    }
+    puts $out "capacity_${name}_lut_dsp_uram_bram [join $caps { }]"
+}
 close $out
 report_utilization -hierarchical -hierarchical_depth 2 -file hierarchy.rpt

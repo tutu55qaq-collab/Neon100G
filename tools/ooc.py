@@ -33,12 +33,14 @@ def read_metrics(work):
             raise ValueError(f"Missing {label} in route report")
         metrics[key] = int(match[1].replace(",",""))
     regions = {}
-    for label,key in (("CLB LUTs","lut"),("CLB Registers","ff"),("DSPs","dsp")):
+    for label,key in (("CLB LUTs","lut"),("CLB Registers","ff"),("DSPs","dsp"),
+                      ("Block RAM Tile","bram36_equivalent"),("URAM","uram")):
         rows = [[c.strip() for c in line.split("|")[1:-1]] for line in util.splitlines() if line.startswith("|")]
         counts = next((row[1:5] for row in rows if len(row)==9 and row[0]==label),None)
         if counts is None:
             raise ValueError(f"Missing per-SLR counts for {label}")
-        values = [int(x.replace(",","")) for x in counts]
+        number = float if key=="bram36_equivalent" else int
+        values = [number(x.replace(",","")) for x in counts]
         if values != [0,0,0,metrics[key]]:
             raise ValueError(f"{label} distribution differs from the SLR3 constraint: {values}")
         regions[key] = values

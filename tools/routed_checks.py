@@ -14,10 +14,16 @@ def dsp_breakdown(path, top, expected):
     column = [item.strip() for item in header].index("DSP48 Blocks")
     root = next(row for row in rows if row[0].strip()==top)
     root_indent = len(root[0])-len(root[0].lstrip())
+    level = root_indent + 2
+    # Rebuilt hierarchy can retain or flatten the public ABI wrapper.
+    wrapper = next((row for row in rows if row[0].strip()=="core" and
+                    len(row[0])-len(row[0].lstrip())==level),None)
+    if wrapper is not None and int(wrapper[column])==expected:
+        level += 2
     totals = {}
     for row in rows:
         field = row[0]
-        if len(field)-len(field.lstrip()) != root_indent+2 or not row[column].strip().isdigit():
+        if len(field)-len(field.lstrip()) != level or not row[column].strip().isdigit():
             continue
         name = field.strip()
         count = int(row[column])
@@ -27,7 +33,7 @@ def dsp_breakdown(path, top, expected):
             part = "forward_ffts"
         elif name.endswith(".inverse_fft"):
             part = "inverse_ffts"
-        elif name.endswith(".multiply") and ".frequency_bin[" in name:
+        elif name.endswith(".multiply") and (".frequency_bin[" in name or ".folded_bin[" in name):
             part = "frequency_bin_matrix"
         elif name.endswith(".multiply") and ".coefficient[" in name:
             part = "time_domain_tap_products"

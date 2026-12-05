@@ -1,0 +1,119 @@
+{
+  "source": "Vivado 2019.1 out-of-context placement and routing",
+  "part": "xcvu13p-flga2577-2-i",
+  "top": "neon_fde12_group",
+  "clock_ns": 3.2,
+  "new_dp_symbols_per_accepted_beat": 8,
+  "active_clock_region": "SLR3",
+  "metrics": {
+    "wns_ns": 0.52,
+    "tns_ns": 0.0,
+    "setup_fail": 0,
+    "setup_endpoints": 165653,
+    "whs_ns": -0.08,
+    "ths_ns": -367.146,
+    "hold_fail": 5377,
+    "hold_endpoints": 165653,
+    "wpws_ns": 1.068,
+    "tpws_ns": 0.0,
+    "pulse_fail": 0,
+    "pulse_endpoints": 43915,
+    "lut": 31893,
+    "ff": 40783,
+    "dsp": 504,
+    "bram36_equivalent": 0.0,
+    "uram": 0,
+    "routable_nets": 64383,
+    "routed_nets": 64383,
+    "route_errors": 0,
+    "physical_counts_slr0_to_slr3": {
+      "lut": [
+        0,
+        0,
+        0,
+        31893
+      ],
+      "ff": [
+        0,
+        0,
+        0,
+        40783
+      ],
+      "dsp": [
+        0,
+        0,
+        0,
+        504
+      ],
+      "bram36_equivalent": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "uram": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "dsp_slr": "SLR3",
+    "drc_violations": 841,
+    "drc_by_rule": {
+      "DPIP-2": {
+        "severity": "Warning",
+        "count": 336
+      },
+      "RTSTAT-10": {
+        "severity": "Warning",
+        "count": 1
+      },
+      "REQP-1678": {
+        "severity": "Advisory",
+        "count": 504
+      }
+    }
+  },
+  "inputs_sha256": {
+    "rtl/block_window.sv": "48c2e601bdcb8999a649ac61e84c9cae58712eb596825a25073305dcb3f95519",
+    "rtl/complex_mul.sv": "be430e0c3b5d929a96d0a510d1fcc8c0b2c61f50852a36e1c60f7bcad6133b68",
+    "rtl/dsp_complex.sv": "98ae804ce0d1bc9fd28475f3a01777cf09cf035229aa6f77f6303eeddd8b625d",
+    "rtl/mixed_fft.sv": "355d807e9f9bdfaa00fe68dada84ad51eddef6abc62f80ac63b7c89b198bd419",
+    "rtl/mixed_group.sv": "ea463a68595f0b5cb337f22ce650c475fd2a2be85c118a40584d347977640438",
+    "rtl/output_quantizer.sv": "b8e8f5618507478014557cec2b88b6d72ab7a4026b5e5ca1a431a1568dd32f82",
+    "rtl/td7_group.sv": "e216d2c870e2640b259c59e21277dd862bd8b412d29e169418323e73b2e394b1",
+    "vivado/group.xdc": "df8cad0fb6e62fa196aa4d45305f7dd91bb1a168f73d0f5fe20f74e008a89d47",
+    "vivado/group.tcl": "81b18ce52b59f22309ebbb8ae31cf5c1f92e530edb952be9258a773ea465b95a"
+  },
+  "report_sha256": {
+    "timing.rpt": "3c0d1ba7cb10ddb5100dac69635dc146560899b7f24603a0a0da1fbfc82be23a",
+    "utilization.rpt": "c7a74d0c5b38f8bff692d81fe6a1a092c88c517d3c7e34d7a2c49ef4d1ae7657",
+    "route.rpt": "08371adc3d654ad10b2c6341a2292befb31b17a6d4717e85e6aba696a830db50",
+    "drc.rpt": "9a17b1662b83960c2f80f0dd95da60303a66a1b07d8eaa45e4f1b0ab2bcddca5"
+  },
+  "routed_checkpoint_sha256": "0969dccc3efcf613851e64ccd97e4f3ef69905e44c0bddb1a92e13762efb4325",
+  "register_paths": {
+    "setup_slack_ns": 0.647,
+    "setup_from": "core/forward_polarization[0].forward_fft/subtransform[2].fft/four_point[0].fft/output_bin[2].sr_reg[3]/C",
+    "setup_to": "core/forward_polarization[0].forward_fft/subtransform[2].fft/combine[2].delay/q_reg[3][23]_srl5/D",
+    "hold_slack_ns": 0.039,
+    "hold_from": "core/forward_polarization[0].forward_fft/frequency[1].rotated_column[1].rot/nontrivial.rot/imag_term/mac/DSP_PREADD_DATA_INST/CLK",
+    "hold_to": "core/forward_polarization[0].forward_fft/frequency[1].rotated_column[1].rot/nontrivial.rot/imag_term/mac/DSP_PREADD_DATA_INST/AD[0]",
+    "capacity_SLR0_lut_dsp_uram_bram": "432000 3072 320 672",
+    "capacity_SLR1_lut_dsp_uram_bram": "432000 3072 320 672",
+    "capacity_SLR2_lut_dsp_uram_bram": "432000 3072 320 672",
+    "capacity_SLR3_lut_dsp_uram_bram": "432000 3072 320 672",
+    "opened_design_name": "checkpoint_group_routed",
+    "ooc_port_location_warning": true
+  },
+  "audit_script_sha256": "f5c7b3f2cce6748ddae6a8584227ac68f77919b8067dae0bbb49c17088f18dcb",
+  "audit_report_sha256": "a81c70ad633cc63ab1305d9290a10747134bd2d654bea7bf5413892532c6787e",
+  "hierarchical_utilization_sha256": "8374d708b2973280e785172d2af677dff9805f80a36f2341f8bc82bd66f61eaa",
+  "dsp_by_function": {
+    "forward_ffts": 96,
+    "frequency_bin_matrix": 384,
+    "inverse_ffts": 24
+  },
+  "source_commit": "9717dda76a16c08d12afa67210fc624bb8df9759"
+}

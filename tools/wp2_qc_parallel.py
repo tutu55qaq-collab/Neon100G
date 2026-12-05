@@ -14,8 +14,8 @@ RTL=["rtl/qc_outer_bch.sv","rtl/qc_outer_masks.svh","rtl/qc_outer_log.mem","rtl/
      "rtl/fec_paired_payload.sv","rtl/qc_parallel_payload.sv",*PAYLOAD_RTL]
 
 
-def run(mode):
-    name="wp2-qc-parallel-payload-"+mode
+def run(mode,local=False):
+    name="wp2-qc-parallel-payload-"+("local-" if local else "")+mode
     if mode=="legacy":
         name="wp2-shared-fragment-regression"
         tb="sim/tb_fec_payload.sv";files=PAYLOAD_RTL+["rtl/fec_paired_payload.sv",tb,"tools/wp2_qc_parallel.py"]
@@ -39,7 +39,7 @@ def run(mode):
         return
     if mode=="ooc":
         files=RTL+[TCL,XDC]
-        route_payload(name,"neon_qc_parallel_payload",stage(name,files),files)
+        route_payload(name,"neon_qc_parallel_payload",stage(name,files),files,["1"] if local else [])
         return
     driver="tools/wp2_qc_outer_frames.cpp"
     sources,model,env,exe=build([driver],driver=driver)
@@ -77,7 +77,7 @@ def run(mode):
             cases.append({"expected_accepts":accepted,"uncorrectable_words":ok.count(0),"pre_crc_wrong_bits":wrong,
                           "damaged_frames":damaged,"crc_misses":missed})
     run_tool(DEFAULT_BIN,"xvlog",["--sv",*[f for f in RTL if f.endswith(".sv")],tb],work,"compile.txt")
-    run_tool(DEFAULT_BIN,"xelab",["--mt","2","--timescale","1ns/1ps","tb_qc_parallel_payload","-s","parallel_outer"],work,"elab.txt")
+    run_tool(DEFAULT_BIN,"xelab",["--mt","2","--timescale","1ns/1ps","tb_qc_parallel_local" if local else "tb_qc_parallel_payload","-s","parallel_outer"],work,"elab.txt")
     run_tool(DEFAULT_BIN,"xsim",["parallel_outer","-R"],work,"sim.txt")
     log=(work/"sim.txt").read_text(errors="replace")
     rows=re.findall(r"NEON_QC_PARALLEL (case=\d+ .*?output_stalls=\d+)",log)
@@ -88,10 +88,11 @@ def run(mode):
         entry["native_counters"]=counts;entry["nominal_application_gbps"]=counts["bytes"]*8*.3125/counts["ticks"]
     publish(name,work,files,[p.name for p in paths]+["compile.txt","elab.txt","sim.txt"],
             {"source":"Vivado 2019.1 native XSim from deinterleaved inner hard decisions through parallel 57-block outer BCH, CRC and actual bus handshakes",
-             "includes_inner_qc_decode":False,"clock_mhz":312.5,
+             "includes_inner_qc_decode":False,"localized_short_syndrome":local,"clock_mhz":312.5,
              "applied_one_or_two_errors_to_each_positive_constituent":True,"cases":cases,"accepted_payload_bit_mismatches":0})
 
 
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__);p.add_argument("mode",choices=("xsim","ooc","legacy"))
-    run(p.parse_args().mode)
+    p.add_argument("--local-short",action="store_true")
+    args=p.parse_args();run(args.mode,args.local_short)

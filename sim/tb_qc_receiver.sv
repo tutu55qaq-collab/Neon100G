@@ -1,16 +1,16 @@
 `timescale 1ns/1ps
-module tb_qc_receiver;
-    localparam WORDS=3,N=65536,K=56972,FRAMES=6,APP=3524;
+module tb_qc_receiver #(parameter WORDS=3,SCENARIOS=2,SEVEN_PASSES=0);
+    localparam N=65536,K=56972,FRAMES=WORDS*K/(3536*8),APP=3524;
     reg clk=0,rst=1;always #1.6 clk=~clk;
-    reg [3:0] samples[0:2*WORDS*N-1];reg expected_info[0:2*WORDS*K-1];
-    reg [3:0] word_status[0:2*WORDS-1];reg [2:0] flags[0:2*FRAMES-1];
-    reg [7:0] application[0:2*FRAMES*APP-1];
+    reg [3:0] samples[0:SCENARIOS*WORDS*N-1];reg expected_info[0:SCENARIOS*WORDS*K-1];
+    reg [3:0] word_status[0:SCENARIOS*WORDS-1];reg [2:0] flags[0:SCENARIOS*FRAMES-1];
+    reg [7:0] application[0:SCENARIOS*FRAMES*APP-1];
     integer scenario,sent,received_info,inner_done,outer_done,frames,bytes,lasts,accepts,ticks,stalls,blocked;
     wire iv=sent<WORDS*N;
     wire ir,ov,last,decision,crc,seq,fec;
     wire ready=scenario==0 || ticks%19>3;
     wire [511:0] payload;wire [63:0] keep;
-    neon_qc_payload_receiver dut(clk,rst,64'h0000000100000000,iv,
+    neon_qc_payload_receiver #(.SEVEN_PASSES(SEVEN_PASSES)) dut(clk,rst,64'h0000000100000000,iv,
         samples[scenario*WORDS*N+sent],ir,ov,ready,payload,keep,last,decision,crc,seq,fec);
     task automatic exercise;
         integer lane;
@@ -52,7 +52,7 @@ module tb_qc_receiver;
                 // Change driver indices after DUT state is sampled on the active edge.
                 if(iv && ir) begin #0.1;sent+=1;end else #0.1;
                 ticks+=1;
-                if(ticks>1500000) $fatal(1,"QC receiver timeout case %d %d %d %d",scenario,sent,received_info,frames);
+                if(ticks>WORDS*350000) $fatal(1,"QC receiver timeout case %d %d %d %d",scenario,sent,received_info,frames);
                 @(negedge clk);
             end
             if(sent!=WORDS*N || bytes!=APP*accepts || inner_done!=WORDS || outer_done!=WORDS)
@@ -64,7 +64,15 @@ module tb_qc_receiver;
     initial begin
         $readmemh("llr.mem",samples);$readmemh("info.mem",expected_info);
         $readmemh("status.mem",word_status);$readmemh("flags.mem",flags);$readmemh("app.mem",application);
-        for(scenario=0;scenario<2;scenario+=1) exercise();
+        for(scenario=0;scenario<SCENARIOS;scenario+=1) exercise();
         $display("NEON_QC_RECEIVER_PASS");$finish;
     end
+endmodule
+
+module tb_qc_observed_reject;
+    tb_qc_receiver #(.WORDS(7),.SCENARIOS(1)) window();
+endmodule
+
+module tb_qc_seven_pass;
+    tb_qc_receiver #(.WORDS(7),.SCENARIOS(1),.SEVEN_PASSES(1)) window();
 endmodule

@@ -29,18 +29,19 @@ def publish(name,work,files,logs,result):
     tmp.replace(out)
     print(result,flush=True)
 
-def simulate():
+def simulate(banked=False):
+    name="wp2-fifo-banked-xsim" if banked else "wp2-fifo-xsim"
     files=[RTL,TB]
-    work=stage("wp2-fifo-xsim",files)
+    work=stage(name,files)
     run_tool(DEFAULT_BIN,"xvlog",["--sv",*files],work,"compile.txt")
-    run_tool(DEFAULT_BIN,"xelab",["--mt","2","--timescale","1ns/1ps","tb_llr_rate_fifo","-s","buffer"],work,"elab.txt")
+    run_tool(DEFAULT_BIN,"xelab",["--mt","2","--timescale","1ns/1ps","tb_llr_banked_fifo" if banked else "tb_llr_rate_fifo","-s","buffer"],work,"elab.txt")
     run_tool(DEFAULT_BIN,"xsim",["buffer","-R"],work,"sim.txt")
     log=(work/"sim.txt").read_text(errors="replace")
     row=re.search(r"NEON_LLR_FIFO_PASS (ticks=\d+ .*?write112=\d+)",log)
     if row is None:
         raise ValueError(log[-1800:])
     counters={k:int(v) for k,v in re.findall(r"(\w+)=(\d+)",row[1])}
-    publish("wp2-fifo-xsim",work,files,["compile.txt","elab.txt","sim.txt"],
+    publish(name,work,files,["compile.txt","elab.txt","sim.txt"],
             {"source":"Vivado 2019.1 behavioral XSim, ordered four-LLR symbols",
              "counters":counters,"symbol_mismatches":0,"same_address_collisions":0,
              "input_chunks_max":28,"output_chunks_max":26,"chunk_bits":64,"dp_symbols_per_chunk":4,
@@ -67,9 +68,9 @@ def route(unit):
 
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument("mode",choices=("fifo-xsim","fifo-route","locator-route"))
+    p.add_argument("mode",choices=("fifo-xsim","fifo-banked-xsim","fifo-route","locator-route"))
     mode=p.parse_args().mode
-    if mode=="fifo-xsim":
-        simulate()
+    if mode in ("fifo-xsim","fifo-banked-xsim"):
+        simulate(mode=="fifo-banked-xsim")
     else:
         route(mode.split("-")[0])

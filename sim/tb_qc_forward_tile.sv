@@ -2,13 +2,13 @@
 module tb_qc_forward_tile;
     `include "forward-shifts.svh"
     reg clk=0,rst=1;always #1.6 clk=~clk;
-    reg write_valid=0,write_page=0,issue=0,page=0,clean,full;reg [4:0] wa,ra;
-    reg [5:0] context_id;reg [1623:0] data,want_p;reg [319:0] want_s;
-    wire valid;wire [10:0] addr;wire [1623:0] posterior;wire [319:0] state;
-    neon_qc_forward_tile #(.SHIFTS(OFFSETS),.EXPLICIT_CARRY(CARRY),.THRESHOLD_MIN(THRESHOLD),.POST_WIDTHS(PW),.CAVITY_WIDTHS(CW))
+    reg write_valid=0,write_page=0,issue=0,page=0,clean,full;reg [$clog2(256/L)-1:0] wa,ra;
+    reg [5:0] context_id;reg [L*203-1:0] data,want_p;reg [L*40-1:0] want_s;
+    wire valid;wire [$clog2(256/L)+5:0] addr;wire [L*203-1:0] posterior;wire [L*40-1:0] state;
+    neon_qc_forward_tile #(.LANES(L),.PACK_POST(PACK),.SHIFTS(OFFSETS),.EXPLICIT_CARRY(CARRY),.THRESHOLD_MIN(THRESHOLD),.POST_WIDTHS(PW),.CAVITY_WIDTHS(CW))
         dut(clk,rst,write_valid,write_page,wa,data,
         issue,page,ra,context_id,clean,full,valid,addr,posterior,state);
-    reg [1623:0] pg[0:15];reg [319:0] sg[0:15];reg [10:0] ag[0:15];
+    reg [L*203-1:0] pg[0:15];reg [L*40-1:0] sg[0:15];reg [$clog2(256/L)+5:0] ag[0:15];
     integer f,sent=0,got=0,simultaneous=0;
     task automatic tick;
         begin
@@ -31,7 +31,7 @@ module tb_qc_forward_tile;
             tick();
         end
         write_valid=0;issue=0;repeat(10) tick();
-        if(got!=sent || got!=2048 || simultaneous!=2016) $fatal(1,"Incomplete forward tile trace");
+        if(got!=sent || got!=16384/L || simultaneous!=16128/L) $fatal(1,"Incomplete forward tile trace");
         $display("NEON_QC_FORWARD_PASS groups=%0d simultaneous=%0d",got,simultaneous);$finish;
     end
 endmodule

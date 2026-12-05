@@ -43,7 +43,7 @@ module neon_qc_bit_records(
     end
 endmodule
 
-module neon_qc_payload_receiver(
+module neon_qc_payload_receiver #(parameter REGISTER_CHECK=0,SEVEN_PASSES=0)(
     input wire clk,rst,input wire [63:0] sequence_base,input wire in_valid,
     input wire signed [3:0] llr,output wire in_ready,
     output wire out_valid,input wire out_ready,output wire [511:0] payload,output wire [63:0] keep,
@@ -52,7 +52,7 @@ module neon_qc_payload_receiver(
     wire hv,hr,hb,hl,iv,ir,ib,il,word_ok,rv,rr,rf;
     wire [2:0] iterations;
     wire [511:0] data;
-    neon_qc_layered_word inner_word(clk,rst,in_valid,llr,in_ready,hv,hr,hb,hl,iterations);
+    neon_qc_layered_word #(.REGISTER_CHECK(REGISTER_CHECK),.SEVEN_PASSES(SEVEN_PASSES)) inner_word(clk,rst,in_valid,llr,in_ready,hv,hr,hb,hl,iterations);
     neon_qc_outer_word outer_word(clk,rst,hv,hb,hr,iv,ir,ib,il,word_ok);
     neon_qc_bit_records records(clk,rst,iv,ib,word_ok,il,ir,rv,rr,data,rf);
     neon_checked_payload application(clk,rst,sequence_base,rv,data,rf,rr,out_valid,out_ready,

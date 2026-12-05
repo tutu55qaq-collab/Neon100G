@@ -1,7 +1,7 @@
 // One complete (deinterleaved) outer constituent per input transfer.
 // Two independent QC word buffers keep a word provisional until all 57
 // constituent verdicts have arrived. All corrections are applied at readout.
-module neon_qc_parallel_payload(
+module neon_qc_parallel_payload #(parameter LOCAL_SHORT=0)(
     input wire clk,rst,input wire [63:0] sequence_base,
     input wire in_valid,input wire [1022:0] hard,output wire in_ready,
     output wire out_valid,input wire out_ready,output wire [511:0] payload,output wire [63:0] keep,
@@ -15,15 +15,35 @@ module neon_qc_parallel_payload(
     assign in_ready=!rst && (write_group!=0 || !busy[write_bank]);
     wire push=in_valid && in_ready;
     wire [1023:0] data={1'b0,write_group==56?{199'd0,hard[823:0]}:hard};
+    reg [1:0] pv,shortened;
     wire [19:0] syndrome;
     for(genvar s=0;s<20;s=s+1) begin : parity_bit
         localparam [1023:0] MASK={1'b0,qc_bch_mask(s)};
-        reg [31:0] a;reg [3:0] b;
-        for(genvar p=0;p<32;p=p+1) always @(posedge clk) a[p]<=^(data[32*p+:32]&MASK[32*p+:32]);
-        for(genvar p=0;p<4;p=p+1) always @(posedge clk) b[p]<=^a[8*p+:8];
-        assign syndrome[s]=^b;
+        if(LOCAL_SHORT) begin : split
+            // Bits 824..1022 only contribute to full-length constituents.
+            // Combine their parity after the two local XOR stages.
+            wire [1023:0] raw={1'b0,hard};
+            reg [25:0] low;reg [6:0] high;
+            for(genvar p=0;p<26;p=p+1) begin
+                localparam [31:0] M=MASK[32*p+:32]&(p==25?32'h00ffffff:32'hffffffff);
+                always @(posedge clk) low[p]<=^(raw[32*p+:32]&M);
+            end
+            for(genvar p=25;p<32;p=p+1) begin
+                localparam [31:0] M=MASK[32*p+:32]&(p==25?32'hff000000:32'hffffffff);
+                always @(posedge clk) high[p-25]<=^(raw[32*p+:32]&M);
+            end
+            wire [31:0] padded={6'd0,low};
+            reg [3:0] low_group;reg upper;
+            for(genvar p=0;p<4;p=p+1) always @(posedge clk) low_group[p]<=^padded[8*p+:8];
+            always @(posedge clk) upper<=^high;
+            assign syndrome[s]=(^low_group)^(upper && !shortened[1]);
+        end else begin : mask_input
+            reg [31:0] a;reg [3:0] b;
+            for(genvar p=0;p<32;p=p+1) always @(posedge clk) a[p]<=^(data[32*p+:32]&MASK[32*p+:32]);
+            for(genvar p=0;p<4;p=p+1) always @(posedge clk) b[p]<=^a[8*p+:8];
+            assign syndrome[s]=^b;
+        end
     end
-    reg [1:0] pv,shortened;
     always @(posedge clk) begin
         if(rst) pv<=0;else pv<={pv[0],push};
         shortened<={shortened[0],write_group==56};

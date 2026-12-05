@@ -1,0 +1,111 @@
+{
+  "source": "Native Vivado 2019.1 XSim, folded full QC/BCH decoder from sequential 4-bit channel LLR to actual 512-bit application handshakes",
+  "clock_mhz": 312.5,
+  "independent_awgn_capture": "6374b93196c408f9a840bb5ca535b69af9554ea874ae807c1eb4edb55f583f5f",
+  "max_passes": 7,
+  "noise_seed": 28570723,
+  "frozen_base_edges": 830,
+  "disjoint_variable_banks": 36,
+  "cases": [
+    {
+      "name": "window",
+      "word_status_iterations": [
+        [
+          1,
+          5
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          1,
+          7
+        ],
+        [
+          1,
+          7
+        ]
+      ],
+      "frame_crc_seq_fec": [
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7
+      ],
+      "pre_crc_wrong_bits": 0,
+      "damaged_frames": 0,
+      "crc_misses": 0,
+      "xsim": {
+        "case": 0,
+        "ticks": 1306764,
+        "coded": 458752,
+        "info": 398804,
+        "frames": 14,
+        "accepted": 14,
+        "bytes": 49336,
+        "input_stalls": 674907,
+        "output_stalls": 0
+      },
+      "nominal_application_gbps": 0.09438582636191385
+    }
+  ],
+  "delivered_bit_mismatches": 0,
+  "inputs_sha256": {
+    "rtl/qc_min_sum_lane.sv": "43e2752a171b0bfb2b1112d0939c9f4ad388d9c0a9eaf9d283b22abc2e82acab",
+    "rtl/qc_layered_word.sv": "16ff4e3abb4d166601014c70f84b29c092ea6b71ac0606ccc88c9c57eb7389a9",
+    "rtl/qc_outer_bch.sv": "cf1c3eb50ec79d18c93a9dc379114de99449ede268dc5cbf74b9bd011a4ba4e1",
+    "rtl/qc_payload_receiver.sv": "3efef3f6fd72eaef3fb52ce94a6eed16a072e6206c5c8d2c8d2fc28ed67f29c5",
+    "rtl/fec_crc_masks.svh": "0b0ccf177cd209f64012169700d30f8962e571fa8748697b75e23b14bd97f5d6",
+    "rtl/fec_frame_check.sv": "d526dcf1c1b4e395d1857e3e8a5cc9b26fb6d974b235ef945750dcf32d745e40",
+    "rtl/fec_payload.sv": "5bd0fca7880b30ff7df96e5dbe0b47f7d6855a15a82693a88450fb7e2a55a813",
+    "rtl/qc_column_bank.mem": "9ef797c5692886a413a5ca6c0bd656f5fbb9ab1221a449cb6e4d19b4edf37897",
+    "rtl/qc_layer_banks.mem": "95bbf7f4c3a4e486c73cbdaa76e2fb50e4713bf97a13c4c92b0bfeca98e8fb5e",
+    "rtl/qc_edge_banks.mem": "04886bd9885924545a63145f114b778bfcd92b562834ae1c99399e3df2d9e99f",
+    "rtl/qc_degrees.mem": "98c35911c7f6530ea787324140fac0744d84f5a72e9d5dd029316c1361c9f1e9",
+    "rtl/qc_outer_log.mem": "ae53e7790d5245889f389b1d846f5d366f3374beb3752020ac9978eb9b4b945e",
+    "rtl/qc_outer_roots.mem": "0e5ad9f3b2ef18f33c888e2c04804ce4a59880c951cc3f479004156bec22a5d1",
+    "tools/wp2_qc_tables.py": "1cb2e7d02c8bb1bc033cd052ec6b89b4f2d09502e6ebb6b8846178435c33bd7b",
+    "results/wp2-qc-base.txt": "727cc50cef95733e434111894f64acb3ea6708b21bb4e900da9a9a72de627a82",
+    "sim/tb_qc_receiver.sv": "bb56ee91f982e43fa541a25b344da185a80a6a04ac65b42c22d21a70cdadaa1a",
+    "tools/wp2_qc_receiver.py": "241e0962d420739c27f4fee813a2bde0f2b7113fbebcf610e8754c512f81ddfa",
+    "tools/wp2_fec.cpp": "62d59a880af329ce15de1a2965dd38747737014858d3b8a5b9aac36151d8d299",
+    "neon100g/fec/bch.hpp": "08894c54fb1055384f450163c9c9f9627a63b3ccf39201c333a6b188d4fa0a60",
+    "neon100g/fec/product.hpp": "85a938eb2be7ffe2a5676097e84e98be5570fad713f26f30b5a2e653e0414d49",
+    "neon100g/fec/qc_ldpc.hpp": "369462caa25b6eb21af0600630a84bb9ee843b60c078740be56171699a4850ee",
+    "neon100g/fec/syndrome_span.hpp": "5b12a76112d3ccf26b5a893575f6b7a3d56d6753ca845039a3382b26b53e7fb5",
+    "tools/wp2_qc_main.cpp": "51e807395a6575fafd70901e971a61aaef5ec48842012c82e9c423790a50bbd9"
+  },
+  "evidence_sha256": {
+    "llr.mem": "ecd66fa8465b25a407b9b9f42be867fc3e50950b84e12eb8236d9f550196be8e",
+    "info.mem": "fbb125f8026103ae10990fb8e0d8a0397f92423d7f7bfffbb979bf5bc40f4e69",
+    "status.mem": "524f84400b4f74494157b1503f815703b576fb2d819e395893be7fd15d271b22",
+    "flags.mem": "d0a923fc98d5ec5d595ba37ece337e03f97ff56313be8c7dd1a60f24cb784bf8",
+    "app.mem": "3b8cb55d24d47a18d51a3b642ebe665bb0ca6751c940e56e7d1ae5d33e2e4239",
+    "compile.txt": "96b5b87c1af040f1f022741be6b8c74cf8e7b31c525bae6cc77999bb732cf0a1",
+    "elab.txt": "3854dfc2e006ffa51c24b7049a1b9a2641380af21b54f31667869ee02219aba0",
+    "sim.txt": "3b5fa4ee24cd48ccd9cc21fdd8ed019502b5d58bfff3c2e5a71f794c71190b6b"
+  }
+}

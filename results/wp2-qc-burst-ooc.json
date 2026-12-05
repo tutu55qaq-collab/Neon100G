@@ -1,0 +1,114 @@
+{
+  "source": "Vivado 2019.1 SLR3 placement and routing",
+  "top": "neon_qc_burst_receiver",
+  "metrics": {
+    "wns_ns": -0.372,
+    "tns_ns": -117.209,
+    "setup_fail": 785,
+    "setup_endpoints": 11194,
+    "whs_ns": -0.042,
+    "ths_ns": -0.847,
+    "hold_fail": 73,
+    "hold_endpoints": 11194,
+    "wpws_ns": 0.9,
+    "tpws_ns": 0.0,
+    "pulse_fail": 0,
+    "pulse_endpoints": 3539,
+    "lut": 20294,
+    "ff": 3348,
+    "dsp": 0,
+    "bram36_equivalent": 70.0,
+    "uram": 16,
+    "routable_nets": 23393,
+    "routed_nets": 23393,
+    "route_errors": 0,
+    "physical_counts_slr0_to_slr3": {
+      "lut": [
+        0,
+        0,
+        0,
+        20294
+      ],
+      "ff": [
+        0,
+        0,
+        0,
+        3348
+      ],
+      "dsp": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "bram36_equivalent": [
+        0.0,
+        0.0,
+        0.0,
+        70.0
+      ],
+      "uram": [
+        0,
+        0,
+        0,
+        16
+      ]
+    },
+    "dsp_slr": "SLR3",
+    "drc_violations": 1,
+    "drc_by_rule": {
+      "RTSTAT-10": {
+        "severity": "Warning",
+        "count": 1
+      }
+    }
+  },
+  "register_paths": {
+    "setup_slack_ns": "-0.372",
+    "setup_from": "receiver/inner_word/posterior_bank[32].mem_reg_bram_0/CLKBWRCLK",
+    "setup_to": "receiver/inner_word/outer_index_reg[7]/CE",
+    "hold_slack_ns": "0.061",
+    "hold_from": "receiver/application/checker_unit/expected_seq_reg[18]/C",
+    "hold_to": "receiver/application/checker_unit/expected_seq_reg[18]/D"
+  },
+  "critical_internal_setup": {
+    "data_ns": 3.421,
+    "logic_ns": 1.559,
+    "routing_ns": 1.862,
+    "routing_percent": 54.429,
+    "logic_levels": 7
+  },
+  "inputs_sha256": {
+    "rtl/llr_rate_fifo.sv": "48ac069d31730d1b5aa3f5c602d0d38342cd42c87695966e682f198fa85c486e",
+    "rtl/qc_min_sum_lane.sv": "8855dd80efd3a47214408f110032a07263e9cdadfcbcfbf7e3d584af19ce9b0f",
+    "rtl/qc_layered_word.sv": "16611ae9bfbc1cd4b0d438b9386ce04c19698d9a17bd719c313d9e6840264d9d",
+    "rtl/qc_outer_bch.sv": "cf1c3eb50ec79d18c93a9dc379114de99449ede268dc5cbf74b9bd011a4ba4e1",
+    "rtl/qc_payload_receiver.sv": "1400db4a5a2f3a5468a5081ab047f0aa3b29fce61340c326558a84852292fb0e",
+    "rtl/fec_crc_masks.svh": "0b0ccf177cd209f64012169700d30f8962e571fa8748697b75e23b14bd97f5d6",
+    "rtl/fec_frame_check.sv": "d526dcf1c1b4e395d1857e3e8a5cc9b26fb6d974b235ef945750dcf32d745e40",
+    "rtl/fec_payload.sv": "5bd0fca7880b30ff7df96e5dbe0b47f7d6855a15a82693a88450fb7e2a55a813",
+    "rtl/qc_burst_receiver.sv": "3507836302c398a5d1c9dc79deb02e924a134701ff7eb50ab8731cdeca94a88b",
+    "rtl/qc_column_bank.mem": "9ef797c5692886a413a5ca6c0bd656f5fbb9ab1221a449cb6e4d19b4edf37897",
+    "rtl/qc_layer_banks.mem": "95bbf7f4c3a4e486c73cbdaa76e2fb50e4713bf97a13c4c92b0bfeca98e8fb5e",
+    "rtl/qc_edge_banks.mem": "04886bd9885924545a63145f114b778bfcd92b562834ae1c99399e3df2d9e99f",
+    "rtl/qc_degrees.mem": "98c35911c7f6530ea787324140fac0744d84f5a72e9d5dd029316c1361c9f1e9",
+    "rtl/qc_outer_log.mem": "ae53e7790d5245889f389b1d846f5d366f3374beb3752020ac9978eb9b4b945e",
+    "rtl/qc_outer_roots.mem": "0e5ad9f3b2ef18f33c888e2c04804ce4a59880c951cc3f479004156bec22a5d1",
+    "results/wp2-qc-base.txt": "727cc50cef95733e434111894f64acb3ea6708b21bb4e900da9a9a72de627a82",
+    "tools/wp2_qc_tables.py": "b1ed37bef1664aac0eedd410371e3012ed5c9d487d4185f64114ebdc2a56b710",
+    "vivado/wp2_unit.tcl": "34d2863cbbb23ad32d72f2d289e8bd7b4ada48f4c2396f67c74c4ecbdc0146c8",
+    "vivado/group.xdc": "df8cad0fb6e62fa196aa4d45305f7dd91bb1a168f73d0f5fe20f74e008a89d47"
+  },
+  "evidence_sha256": {
+    "native.txt": "56644e13024e9da81ee4b0222295e8232bd3781200cd4d213e34f4c79fd33baa",
+    "route.rpt": "d3ab27e416020e4c9944f085efeff4624b359c83ed962c02ba60830347855468",
+    "timing.rpt": "27a7b2d154e3d361fc5b8dd34e757467f903e77cf925fd64dc8a70c3baf1aa33",
+    "utilization.rpt": "06ba391af81d1f4668a085a9771a875420f7453aeb9787f07f9c79abebc1c286",
+    "drc.rpt": "09d2c79cc4ae6973da45eaf4e81b46da0f4ea48506c159cdf94e80cb1371577f",
+    "internal-paths.txt": "1f104eee1c0b2ac1fbb8dfe25ca6308c4808891b04fa11f206f57855d5c886b8",
+    "unit.dcp": "2edf246bdc2c5aaf1ffb99328e0e24e9ccb70d68e5918c50f8897743e3855e09",
+    "hierarchy.rpt": "89b9ae8325e737c30c18deb0311596ec9f48be94c543cbc474c0eb42c8c506da",
+    "internal-setup.rpt": "b2c5946d7677dbce4e8cd18b9e6e954d29e40a1572e4473bebb98464cc07f6b1",
+    "internal-hold.rpt": "739345ac8046af7ee09c8a654ef6497668335b4e4f0ae2241c433891d329067b"
+  }
+}

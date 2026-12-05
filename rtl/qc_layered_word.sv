@@ -1,7 +1,7 @@
 // One complete 28/29-edge lifted check per update clock. Every layer has at most
 // one live column in each physical bank. A layer drains before its successor
 // reads any posterior; first-iteration messages are zero without clearing RAM.
-module neon_qc_layered_word(
+module neon_qc_layered_word #(parameter REGISTER_CHECK=0,SEVEN_PASSES=0)(
     input wire clk,rst,input wire in_valid,input wire signed [3:0] llr,output wire in_ready,
     output reg hard_valid,input wire hard_ready,output wire hard_bit,output reg hard_last,
     output reg [2:0] iterations
@@ -41,7 +41,25 @@ module neon_qc_layered_word(
         assign operands[7*e+:7]=bank_outputs[7*bank+:7];
         assign decisions[e]=(e<28 || is_29) && operands[7*e+6];
     end
-    wire check_failed=|{parity_bad,^decisions};
+    wire verify_valid,verify_last,syndrome_bit;
+    if(REGISTER_CHECK) begin : local_parity
+        reg [4:0] partial;
+        reg [1:0] v,last;
+        reg bit_q;
+        for(genvar k=0;k<5;k=k+1) begin
+            localparam integer WIDTH=k==4?5:6;
+            always @(posedge clk) partial[k]<=^decisions[6*k+:WIDTH];
+        end
+        always @(posedge clk) begin
+            bit_q<=^partial;
+            if(rst) begin v<=0;last<=0;end
+            else begin v<={v[0],read_valid && !read_update};last<={last[0],read_last};end
+        end
+        assign verify_valid=v[1];assign verify_last=last[1];assign syndrome_bit=bit_q;
+    end else begin
+        assign verify_valid=read_valid && !read_update;assign verify_last=read_last;assign syndrome_bit=^decisions;
+    end
+    wire check_failed=parity_bad || syndrome_bit;
     (* ram_style="block" *) reg [39:0] messages[0:7423];
     reg [39:0] previous;
     wire result_valid;
@@ -90,9 +108,9 @@ module neon_qc_layered_word(
                 z<=z+1;
                 if(z==255) phase<=update?UPDATE_DRAIN:VERIFY_DRAIN;
             end
-            if(read_valid && !read_update) begin
+            if(verify_valid) begin
                 parity_bad<=check_failed;
-                if(read_last) begin
+                if(verify_last) begin
                     parity_bad<=0;
                     if(check_failed) begin phase<=UPDATE;layer<=0;write_z<=0;end
                     else if(layer==28) begin phase<=SERIALIZE;outer_index<=0;inner_index<=0;end
@@ -105,7 +123,7 @@ module neon_qc_layered_word(
                     if(layer<28) begin layer<=layer+1;phase<=UPDATE;end
                     else begin
                         iterations<=iterations+1;layer<=0;
-                        if(iterations==5) begin phase<=SERIALIZE;outer_index<=0;inner_index<=0;end
+                        if(iterations==(SEVEN_PASSES?3'd6:3'd5)) begin phase<=SERIALIZE;outer_index<=0;inner_index<=0;end
                         else begin phase<=VERIFY;parity_bad<=0;end
                     end
                 end

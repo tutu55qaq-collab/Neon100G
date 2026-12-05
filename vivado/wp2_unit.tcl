@@ -14,6 +14,14 @@ if {$top eq "neon_product_decoder"} {
     set local_verify [lindex $argv 1]
     if {$local_verify ni {0 1}} {error "Expected local column verification selection"}
     synth_design -top $top -part $part -mode out_of_context -generic LOCAL_VERIFY=$local_verify
+} elseif {$top eq "neon_qc_parallel_payload" && [llength $argv]>1} {
+    if {[lindex $argv 1] ne "1"} {error "Expected localized outer BCH parity"}
+    synth_design -top $top -part $part -mode out_of_context -generic LOCAL_SHORT=1
+} elseif {$top eq "neon_qc_burst_receiver" && [llength $argv]>1} {
+    set revision [lindex $argv 1]
+    if {$revision ni {1 2}} {error "Unknown QC input pipeline"}
+    set banked [expr {$revision==2}]
+    synth_design -top $top -part $part -mode out_of_context -generic REGISTER_CHECK=1 -generic PIPE_BANKS=$banked
 } else {
     synth_design -top $top -part $part -mode out_of_context
 }

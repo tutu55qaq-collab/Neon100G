@@ -1,5 +1,5 @@
 `timescale 1ns/1ps
-module tb_qc_parallel_payload;
+module tb_qc_parallel_payload #(parameter LOCAL_SHORT=0);
     localparam GROUPS=255*57,FRAMES=512,APP=3524;
     reg clk=0,rst=1,iv=0;always #1.6 clk=~clk;
     reg [1022:0] input_words[0:2*GROUPS-1],data;reg [2:0] flags[0:2*FRAMES-1];
@@ -7,7 +7,7 @@ module tb_qc_parallel_payload;
     integer c,sent,ticks,stalls,blocked,decisions,accepted,bytes,lasts,lane;
     wire ir,ov,last,decision,crc,seq,fec;wire [511:0] payload;wire [63:0] keep;
     wire ready=c==0 || ticks%23>=3;
-    neon_qc_parallel_payload dut(clk,rst,64'h100000000,iv,data,ir,ov,ready,payload,keep,last,decision,crc,seq,fec);
+    neon_qc_parallel_payload #(.LOCAL_SHORT(LOCAL_SHORT)) dut(clk,rst,64'h100000000,iv,data,ir,ov,ready,payload,keep,last,decision,crc,seq,fec);
     initial begin
         $readmemh("parallel-constituents.mem",input_words);$readmemh("parallel-flags.mem",flags);
         $readmemh("parallel-app.mem",reference_bytes);
@@ -42,4 +42,8 @@ module tb_qc_parallel_payload;
         end
         $display("NEON_QC_PARALLEL_PASS");$finish;
     end
+endmodule
+
+module tb_qc_parallel_local;
+    tb_qc_parallel_payload #(.LOCAL_SHORT(1)) test();
 endmodule

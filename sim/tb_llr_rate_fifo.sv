@@ -1,5 +1,5 @@
 `timescale 1ns/1ps
-module tb_llr_rate_fifo;
+module tb_llr_rate_fifo #(parameter PIPE_BANKS=0);
     reg clk=0,rst=1,valid=0,ready=0;
     always #1.6 clk=~clk;
     reg [4:0] count=0;
@@ -7,7 +7,7 @@ module tb_llr_rate_fifo;
     wire accept,ov;
     wire [4:0] oc;
     wire [1663:0] dout;
-    neon_llr_rate_fifo dut(clk,rst,valid,count,din,accept,ready,ov,oc,dout);
+    neon_llr_rate_fifo #(.PIPE_BANKS(PIPE_BANKS)) dut(clk,rst,valid,count,din,accept,ready,ov,oc,dout);
     integer sent=0,received=0,rejections=0,peak=0,full_reads=0,full_writes=0;
     integer simultaneous=0,after_stall=0,ticks=0;
     reg held=0;
@@ -74,4 +74,8 @@ module tb_llr_rate_fifo;
                  ticks,received,after_stall,peak,rejections,simultaneous,full_reads,full_writes);
         $finish;
     end
+endmodule
+
+module tb_llr_banked_fifo;
+    tb_llr_rate_fifo #(.PIPE_BANKS(1)) test();
 endmodule

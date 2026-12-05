@@ -11,6 +11,7 @@ class QcBch {
     std::array<std::vector<Edge>,R> layers;
     Bch2 outer{10,0x409,false}; // shortened BCH(1023,1003), not an extra full-rate inner code
     int max_iterations;
+    int gain_eighths;
     bool interleave_outer;
     int inner_position(int outer_position) const {
         return interleave_outer?(outer_position*257)%INNER_K:outer_position;
@@ -58,8 +59,11 @@ class QcBch {
     }
 public:
     static constexpr int N=C*Z, INNER_K=D*Z, OUTER_WORDS=(INNER_K+1022)/1023, K=INNER_K-20*OUTER_WORDS;
-    explicit QcBch(int iterations=6,bool interleave=false):
-        max_iterations(iterations),interleave_outer(interleave) {make_graph();}
+    explicit QcBch(int iterations=6,bool interleave=false,int gain=6):
+        max_iterations(iterations),gain_eighths(gain),interleave_outer(interleave) {
+        if(gain<1 || gain>8) throw std::invalid_argument("QC normalization must be between 1/8 and 1");
+        make_graph();
+    }
     void save_graph(const char* path) const {
         std::ofstream file(path);
         file<<"# QC lift 256. Each row lists variable-column:cyclic-shift pairs.\n";
@@ -115,7 +119,7 @@ public:
                     for(int j=0;j<int(row.size());++j) {
                         auto e=row[j];int v=e.column*Z+((z+e.shift)&255);
                         int q=posterior[v]-messages[r][j*Z+z];
-                        int mag=std::min(7,(3*(j==arg?second:first)+2)/4);
+                        int mag=std::min(7,(gain_eighths*(j==arg?second:first)+4)/8);
                         int msg=(sign^(q<0))?-mag:mag;
                         messages[r][j*Z+z]=int8_t(msg);posterior[v]=int16_t(q+msg);
                     }

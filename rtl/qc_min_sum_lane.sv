@@ -29,6 +29,13 @@ module neon_qc_min_sum_lane #(parameter EXPLICIT_CARRY=0,THRESHOLD_MIN=0,POSTERI
             end
         end
     endfunction
+    function automatic [63:0] six_bit_rank(input integer bit_number);
+        reg [2:0] entry;
+        for(integer k=0;k<64;k=k+1) begin
+            entry=normalized({k[5],k[5:0]});
+            six_bit_rank[k]=entry[bit_number];
+        end
+    endfunction
     wire [202:0] cavities;
     wire [28:0] negative;
     wire [10:0] tree[1:63];
@@ -58,6 +65,11 @@ module neon_qc_min_sum_lane #(parameter EXPLICIT_CARRY=0,THRESHOLD_MIN=0,POSTERI
             wire [1:0] pick={old_state[10:6]==e,!old_state[11+e]};
             wire signed [3:0] adjustment=old_choices[4*pick+:4];
             always @(posedge clk) narrow_cavity<=old_post+(active?adjustment:4'sd0);
+        end else if(EXPLICIT_CARRY==3) begin
+            wire [W-1:0] difference;
+            neon_qc_selected_add #(.W(W)) subtract(old_post[W-1:0],old_state[2:0],old_state[5:3],
+                old_state[10:6]==e,!old_state[11+e],active,difference);
+            always @(posedge clk) narrow_cavity<=difference;
         end else if(EXPLICIT_CARRY) begin
             wire [W-1:0] difference;
             neon_qc_mag_add #(.WIDTH(W)) subtract(old_post[W-1:0],active?old_m:3'd0,!old_state[11+e],difference);
@@ -65,7 +77,17 @@ module neon_qc_min_sum_lane #(parameter EXPLICIT_CARRY=0,THRESHOLD_MIN=0,POSTERI
         end else begin
             always @(posedge clk) narrow_cavity<=old_post+(active?(old_state[11+e]?m:-m):7'sd0);
         end
-        if(EXPLICIT_CARRY==2) begin : local_magnitude
+        if(EXPLICIT_CARRY==3) begin : six_input_magnitude
+            // A six-bit posterior minus a signed magnitude is in [-38,38].
+            // Values outside the six-bit signed interval wrap into the
+            // saturated magnitude bin at the opposite end.
+            wire [2:0] rank;
+            for(genvar k=0;k<3;k=k+1) begin : rank_bit
+                LUT6 #(.INIT(six_bit_rank(k))) lookup(.I0(cavity[0]),.I1(cavity[1]),.I2(cavity[2]),
+                    .I3(cavity[3]),.I4(cavity[4]),.I5(cavity[5]),.O(rank[k]));
+            end
+            always @(posedge clk) magnitude<=e<28 || use_q?rank:3'd7;
+        end else if(EXPLICIT_CARRY==2) begin : local_magnitude
             // Outside the sign-extended five-bit interval the normalized
             // magnitude is always seven. Each output then fits one LUT6.
             wire outside=(cavity[6]!=cavity[4]) || (cavity[5]!=cavity[4]) || (e==28 && !use_q);
@@ -119,7 +141,10 @@ module neon_qc_min_sum_lane #(parameter EXPLICIT_CARRY=0,THRESHOLD_MIN=0,POSTERI
             // The true sum is in [-45,+45]. Its top two bits distinguish
             // positive and negative overflow. Handle -32 symmetrically.
             wire signed [6:0] sum;
-            if(EXPLICIT_CARRY) begin : clamped_carry
+            if(EXPLICIT_CARRY==3) begin : selected_carry
+                neon_qc_selected_add #(.W(7)) add_message(final_q[7*e+:7],tree[1][10:8],tree[1][7:5],
+                    tree[1][4:0]==e,out_signs[e],active,sum);
+            end else if(EXPLICIT_CARRY) begin : clamped_carry
                 neon_qc_mag_add #(.WIDTH(7)) add_message(final_q[7*e+:7],active?magnitude:3'd0,out_signs[e],sum);
             end else assign sum=$signed(final_q[7*e+:7])+(active?correction:7'sd0);
             wire hi=!sum[6] && sum[5],lo=sum[6] && !sum[5];
@@ -132,6 +157,11 @@ module neon_qc_min_sum_lane #(parameter EXPLICIT_CARRY=0,THRESHOLD_MIN=0,POSTERI
                 else if(sum< -POSTERIOR_CAP) next_value<= -POSTERIOR_CAP;
                 else next_value<=sum;
             end
+        end else if(EXPLICIT_CARRY==3) begin
+            wire [W-1:0] sum;
+            neon_qc_selected_add #(.W(W)) add_message(final_q[7*e+:W],tree[1][10:8],tree[1][7:5],
+                tree[1][4:0]==e,out_signs[e],active,sum);
+            always @(posedge clk) next_value<=sum;
         end else if(EXPLICIT_CARRY) begin
             wire [W-1:0] sum;
             neon_qc_mag_add #(.WIDTH(W)) add_message(final_q[7*e+:W],active?magnitude:3'd0,out_signs[e],sum);
@@ -204,6 +234,26 @@ module neon_qc_mag_add #(parameter WIDTH=7)(input wire [WIDTH-1:0] value,input w
     wire [7:0] sum;
     CARRY8 carry(.CI(subtract),.CI_TOP(1'b0),.DI({{(8-WIDTH){1'b0}},value}),.S({{(8-WIDTH){1'b0}},propagate}),.O(sum),.CO());
     assign result=sum[WIDTH-1:0];
+endmodule
+
+// Each low carry-propagate LUT incorporates the minimum selector, sign,
+// enabled magnitude and data bit. Two upper sign XORs share a LUT6_2.
+module neon_qc_selected_add #(parameter W=7)(input wire [W-1:0] value,
+    input wire [2:0] first,second,input wire use_second,subtract,active,output wire [W-1:0] result);
+    wire [W-1:0] select_bits;
+    for(genvar k=0;k<3;k=k+1) begin : low
+        LUT6 #(.INIT(64'h9996696666666666)) propagate(.I0(value[k]),.I1(subtract),.I2(use_second),
+            .I3(first[k]),.I4(second[k]),.I5(active),.O(select_bits[k]));
+    end
+    for(genvar k=3;k<W;k=k+2) begin : high
+        if(k+1<W) begin
+            LUT6_2 #(.INIT(64'h3c3c3c3c5a5a5a5a)) propagate(.I0(value[k]),.I1(value[k+1]),
+                .I2(subtract),.I3(1'b0),.I4(1'b0),.I5(1'b1),.O5(select_bits[k]),.O6(select_bits[k+1]));
+        end else assign select_bits[k]=value[k]^subtract;
+    end
+    wire [7:0] sum;
+    CARRY8 carry(.CI(subtract),.CI_TOP(1'b0),.DI({{(8-W){1'b0}},value}),.S({{(8-W){1'b0}},select_bits}),.O(sum),.CO());
+    assign result=sum[W-1:0];
 endmodule
 
 module neon_qc_delay #(parameter WIDTH=1,DEPTH=1)(input wire clk,input wire [WIDTH-1:0] d,output wire [WIDTH-1:0] q);

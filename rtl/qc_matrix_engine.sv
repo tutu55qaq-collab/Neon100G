@@ -1,6 +1,6 @@
 // A context issues one complete layer in 256/L consecutive beats. A context
 // becomes eligible for its next layer only after the previous write retires.
-module neon_qc_matrix_engine #(parameter L=256,C=32,OUTER_EARLY=0,LINK_BANKS=0,POSTERIOR_CAP=0,COMPACT=0,OLDEST_READY=0,SCATTER_CHANNEL=0,FOLD_HARD=0)(
+module neon_qc_matrix_engine #(parameter L=256,C=32,OUTER_EARLY=0,LINK_BANKS=0,POSTERIOR_CAP=0,COMPACT=0,OLDEST_READY=0,SCATTER_CHANNEL=0,FOLD_HARD=0,PREFETCH_FIRST=0,SELECTED_CARRY=0)(
     input wire clk,rst,adaptive,input wire load,input wire [$clog2(C)-1:0] load_ctx,
     input wire [6:0] pair_index,input wire [2047:0] channel_pair,output wire vacant,
     input wire [$clog2(C)-1:0] emit_ctx,input wire [5:0] constituent,
@@ -19,18 +19,55 @@ module neon_qc_matrix_engine #(parameter L=256,C=32,OUTER_EARLY=0,LINK_BANKS=0,P
     reg [CW-1:0] candidate,verify_ctx,probe_candidate;
     reg available,verify,probe_pending;
     wire [CW-1:0] priority_base=OLDEST_READY?emit_ctx:cursor;
+    wire buffered_layer,raw_loaded;
+    wire [CW-1:0] buffered_ctx,raw_loaded_ctx;
+    wire [4:0] buffered_row;
+    wire [29695:0] prefetched_channel;
+    wire [C-1:0] can_issue;
+    for(genvar k=0;k<C;k=k+1) begin : issue_status
+        assign can_issue[k]=state[k]==READY && (!PREFETCH_FIRST || passes[k]!=0 ||
+            (buffered_layer && buffered_ctx==k && buffered_row==next_layer[k]));
+    end
     always @* begin
         candidate=cursor;available=0;verify_ctx=0;verify=0;probe_candidate=0;probe_pending=0;
         for(integer i=C-1;i>=0;i=i-1) begin
-            if(state[(priority_base+i)%C]==READY) begin candidate=(priority_base+i)%C;available=1;end
+            if(can_issue[(priority_base+i)%C]) begin candidate=(priority_base+i)%C;available=1;end
             if(state[i]==TEST) begin verify_ctx=i;verify=1;end
             if(OUTER_EARLY && state[i]==OUTER_TEST) begin probe_candidate=i;probe_pending=1;end
+        end
+        if(PREFETCH_FIRST==2 && buffered_layer && can_issue[buffered_ctx]) begin
+            candidate=buffered_ctx;available=1;
         end
     end
     assign chosen=grp!=0?burst_ctx:candidate;
     wire issue=!rst && (grp!=0 || available);
     wire [4:0] layer=next_layer[chosen];
     wire first=passes[chosen]==0;
+    if(PREFETCH_FIRST && L==256) begin : first_pass_input
+        reg request;
+        reg [CW-1:0] request_ctx;
+        reg [4:0] request_layer;
+        wire consume=issue && first;
+        always @* begin
+            request=0;request_ctx=0;request_layer=0;
+            // Start the next layer's RAM reads during check arithmetic.
+            // A waiting ready context takes precedence over speculation.
+            for(integer i=C-1;i>=0;i=i-1) begin
+                if(passes[(cursor+i)%C]==0 && next_layer[(cursor+i)%C]<28 &&
+                      (state[(cursor+i)%C]==ISSUED || (consume && chosen==(cursor+i)%C))) begin
+                    request=1;request_ctx=(cursor+i)%C;request_layer=next_layer[(cursor+i)%C]+1'b1;
+                end
+            end
+            for(integer i=C-1;i>=0;i=i-1) begin
+                if(passes[(cursor+i)%C]==0 && state[(cursor+i)%C]==READY &&
+                      !(buffered_layer && buffered_ctx==(cursor+i)%C && buffered_row==next_layer[(cursor+i)%C])) begin
+                    request=1;request_ctx=(cursor+i)%C;request_layer=next_layer[(cursor+i)%C];
+                end
+            end
+        end
+        neon_qc_channel_prefetch #(.C(C),.EARLY_ISSUE(PREFETCH_FIRST==2)) channel(clk,rst,load,load_ctx,pair_index,channel_pair,raw_loaded,raw_loaded_ctx,
+            request,request_ctx,request_layer,,,buffered_ctx,buffered_row,consume,prefetched_channel,buffered_layer);
+    end else assign {buffered_layer,buffered_ctx,buffered_row,raw_loaded,raw_loaded_ctx,prefetched_channel}=0;
     wire channel_occupied,channel_done;wire [CW-1:0] channel_ctx;
     assign vacant=state[load_ctx]==FREE && !channel_occupied;
     wire snapshot_valid;wire [CW-1:0] snapshot_ctx;wire [2:0] snapshot_pass;
@@ -79,13 +116,14 @@ module neon_qc_matrix_engine #(parameter L=256,C=32,OUTER_EARLY=0,LINK_BANKS=0,P
       wire [GB-1:0] returned_group;
       assign wr_group=returned_group;
       localparam [86:0] WIDTHS=POSTERIOR_CAP==31?{29{3'd6}}:QC_LINK_WIDTHS;
-      neon_qc_link_update #(.L(L),.C(C),.WIDTHS(WIDTHS),.STREAM_INPUT(1),.POSTERIOR_CAP(POSTERIOR_CAP),.COMPACT(COMPACT),.SCATTER_CHANNEL(SCATTER_CHANNEL)) updates(
+      neon_qc_link_update #(.L(L),.C(C),.WIDTHS(WIDTHS),.STREAM_INPUT(1),.POSTERIOR_CAP(POSTERIOR_CAP),.COMPACT(COMPACT),.SCATTER_CHANNEL(SCATTER_CHANNEL),.PREFETCH_FIRST(PREFETCH_FIRST),.SELECTED_CARRY(SELECTED_CARRY)) updates(
         .clk(clk),.rst(rst),.seed(1'b0),.seed_ctx({CW{1'b0}}),.seed_bank(5'd0),.seed_row(5'd0),
         .seed_group({GB{1'b0}}),.seed_data({(7*L){1'b0}}),.seed_ready(),
         .issue(issue),.ctx(chosen),.layer(layer),.grp(grp[GB-1:0]),.first(first),.retire(retire),
         .wr_ctx(wr_ctx),.wr_layer(wr_layer),.wr_group(returned_group),.updated(results),.new_state(new_messages),
         .load(load),.load_ctx(load_ctx),.pair_index(pair_index),.channel_pair(channel_pair),
-        .channel_occupied(channel_occupied),.channel_done(channel_done),.channel_ctx(channel_ctx));
+        .channel_occupied(channel_occupied),.channel_done(channel_done),.channel_ctx(channel_ctx),
+        .prefetched_channel(prefetched_channel[116*L-1:0]));
     end else begin : column_storage
     assign {channel_occupied,channel_done,channel_ctx}=0;
     wire [L-1:0] valids;
@@ -207,10 +245,11 @@ module neon_qc_matrix_engine #(parameter L=256,C=32,OUTER_EARLY=0,LINK_BANKS=0,P
             cursor<=0;grp<=0;burst_ctx<=0;probe_busy<=0;probe_draining<=0;probe_bad<=0;probe_group<=0;probe_ctx<=0;
         end else begin
             if(load) begin
-                state[load_ctx]<=pair_index==127 && !SCATTER_CHANNEL?READY:INPUT_WORD;
+                state[load_ctx]<=pair_index==127 && !SCATTER_CHANNEL && !PREFETCH_FIRST?READY:INPUT_WORD;
                 passes[load_ctx]<=0;next_layer[load_ctx]<=0;
             end
             if(channel_done) state[channel_ctx]<=READY;
+            if(raw_loaded) state[raw_loaded_ctx]<=READY;
             if(issue) begin
                 if(grp==0) begin state[chosen]<=ISSUED;burst_ctx<=chosen;cursor<=chosen+1'b1;end
                 grp<=grp==G-1?4'd0:grp+1'b1;

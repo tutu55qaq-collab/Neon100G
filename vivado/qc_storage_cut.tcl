@@ -11,7 +11,9 @@ if {$mode eq "scan-syndrome16"} {set top neon_qc_scan_syndrome16}
 if {$mode eq "final-hard256"} {set top neon_qc_hard_snapshot256}
 if {$mode eq "phase-fabric"} {set top neon_qc_phase_fabric}
 if {$mode eq "phase-endpoints"} {set top neon_qc_phase_endpoints}
+if {$mode in {wide-prefetch wide-prefetch-ahead}} {set top neon_qc_channel_prefetch}
 set options {}
+if {$mode eq "wide-prefetch-ahead"} {set options [list -generic EARLY_ISSUE=1]}
 if {$mode in {scatter16-helper scatter16-helper-folded scatter16-helper-scanned}} {
     set top neon_qc_matrix_engine
     set config {L=16 C=4 LINK_BANKS=1 OUTER_EARLY=1 POSTERIOR_CAP=31 COMPACT=1 SCATTER_CHANNEL=1}

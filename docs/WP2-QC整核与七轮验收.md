@@ -192,6 +192,20 @@ CRC-32 对错误记录的漏检概率等于其错误多项式落入 CRC 核的�
 
 含线性扫描综合征的完整 16 路辅助译码单元完成原生综合，实占 **91,587 LUT、97,801 FF、308 BRAM36、0 LUTRAM、0 DSP**。保留整字并行校验的折叠版本用了 126,519 LUT 和 1 个 DSP。六枚真实码字上的迭代轮数和全部 348,672 个外码输入位已逐位复核。这项综合覆盖辅助单元，主单元及应用接口另行计费。[扫描版辅助单元综合](../results/wp2-qc-scatter16-helper-scanned-synth.json) · [六码字 XSim](../results/wp2-qc-scatter16-helper-scanned-6words-xsim.json)
 
+在 144 个 URAM 的两端各增加 10,336 个本地数据寄存器后，原生 XSim 的 16,000,128 位比较仍然一致。SLR3 实际布线为 **15 LUT、20,690 FF、144 URAM、0 DSP**。20,714 条可路由网络全部布通。内部建立 / 保持为 **+0.288 / +0.068 ns**，保持关键路径经过实际的寄存器到 URAM 数据脚。含外部端口的 WHS 为 −0.080 ns。[带边界寄存器的 SLR3 布线](../results/wp2-qc-fixed-state-registered-ooc.json) · [带停顿的 XSim](../results/wp2-qc-fixed-state-registered-xsim.json)
+
+主单元的首轮软值改用 8 个各含 32 列的物理银行，16 个码字槽共用两套入口旋转器。每个操作数寄存器只接一个银行。29 层共用 60 个 RAM 读拍，各层需要 1 至 5 拍。输入连续送入两整枚码字时，每个银行最多暂存一个延迟写入的列。原生综合为 **23,200 LUT、40,244 FF、116 BRAM36、0 LUTRAM、0 DSP**。XSim 同时进行写入、读出与延迟消费，跨 16 个上下文核对 20 枚码字、1,310,720 个软值，逐位正确。[逐列分配与冲突检查](../results/wp2-qc-channel-prefetch.json) · [原生技术综合](../results/wp2-qc-channel-prefetch-synth.json) · [XSim](../results/wp2-qc-channel-prefetch-xsim.json)
+
+第一版预取调度的 255 码字重放中，强制六轮和自适应七轮的第 32 至 480 帧速率分别为 **87.058 / 101.327 Gb/s**，输入反压 8,070 / 142 拍。重放使用接收侧已有判决，验证对象是调度与业务握手。首轮读口的资源节省已得到综合证实，整链吞吐另以真实内码核取证。[六轮调度重放](../results/wp2-qc-dispatch-replay-link-sixbit-forced-period25-oldest-adaptive-balance-scatter-scan-mainhold-queue-prefetch-255-xsim.json) · [七轮调度重放](../results/wp2-qc-dispatch-replay-link-sixbit-period25-oldest-adaptive-balance-scatter-scan-mainhold-queue-prefetch-255-xsim.json)
+
+算术单元把两个最小值的选择、符号与加法器进位输入合入同一个 LUT。六位后验减去旧消息的真实范围是 [−38,38]，折回至六位补码的两端仍落在同一个饱和幅度档，因此归一化的每一输出位可以单用一个 LUT6。单路原生综合为 **726 LUT、1,397 FF、0 DSP**。与普通六位单元的 886 LUT 相比节省 160。8,192 组原生 XSim 按排除本边后重新计算最小值的独立模型验证了 233,472 条活跃边。[校验算术综合](../results/wp2-qc-1-check-sixbit-local-selected-synth.json) · [逐边 XSim](../results/wp2-qc-1-check-sixbit-local-selected-xsim.json)
+
+八银行预取缓存独立放入 SLR3 后实占 **23,212 LUT、40,294 FF、116 BRAM36、0 DSP**，33,710 条网络全部布通。内部建立 / 保持为 **+0.114 / +0.074 ns**。计入端口假定延时后的全路径 WNS / WHS 为 −0.004 / −0.080 ns。最终选用的调度在末个 RAM 读返回拍同时申请下一层，避免读写握手空拍。固定业务窗口的重放结果为六轮 **104.225 Gb/s**、自适应 **109.904 Gb/s**，均零输入反压。高于线速的输出窗口包含积压排空。连续无反压的整个输入期为 43,254 拍，对应 104.284 Gb/s 的帧载荷。第一版串行预取的整核 OOC 在保存三个分区检查点后由提前预取版接替。[物理缓存布线](../results/wp2-qc-channel-prefetch-ooc.json) · [六轮重放](../results/wp2-qc-dispatch-replay-link-sixbit-forced-period25-oldest-adaptive-balance-scatter-scan-mainhold-queue-prefetch-ahead-255-xsim.json) · [七轮重放](../results/wp2-qc-dispatch-replay-link-sixbit-period25-oldest-adaptive-balance-scatter-scan-mainhold-queue-prefetch-ahead-255-xsim.json)
+
+将 272 个校验计算单元和上述 144 个 URAM 连成真实校验消息反馈环。在种子 28,570,723 的第一、第六枚码字上分别运行五轮和七轮，核对 89,088 个校验、2,549,760 次边更新和 116,224 个外码输入位，全部一致。此试验由独立标量译码器逐校验提供后验操作数。每八路连同本地寄存器、压缩和还原逻辑，原生综合为 **6,182 LUT、14,190 FF、0 DSP**。[算术与状态反馈 XSim](../results/wp2-qc-fixed-compute-xsim.json) · [八路计算组综合](../results/wp2-qc-fixed-compute-cluster.json)
+
+另外验证了后验原址复用。冻结校验图中，两条来自不同层的 18 位流共用一个 RAMB18E2 的两个端口，各占互不相交的地址区。每拍先读旧值再写新值。原生 XSim 连续 4,096 拍完成 8,192 次写入，比对 129,024 个到期读取的数据位，零差异。完整端口分配、地址发生器面积和 267 路计算组的物理资源另需核验。[完整调度及局部地址证明](../results/wp2-qc-recycling-ports.json) · [厂商 RAM 原语 XSim](../results/wp2-qc-recycling-ports-xsim.json)
+
 ## 复核入口
 
 在仓库根目录运行以下命令。`link-sixbit` 的仿真、强制六轮重放和实现可以使用同一快照内的 RTL 与 ROM。原生运行目录由命令在启动时打印。`--snapshot` 接受该目录的实际路径。所有试验的数值结果与输入 SHA-256 在 `results/`，原生报告、记分器输出和检查点在对应的 `build/` 子目录。
@@ -212,6 +226,14 @@ python tools/wp2_qc_segmented_ports.py xsim
 python tools/wp2_qc_segmented_ports.py synth
 python tools/wp2_qc_fixed_state.py xsim
 python tools/wp2_qc_fixed_state.py ooc
+python tools/wp2_qc_fixed_state.py ooc --registered
+python tools/wp2_qc_channel_prefetch.py xsim
+python tools/wp2_qc_channel_prefetch.py synth
+python tools/wp2_qc_channel_prefetch.py ooc
+python tools/wp2_qc_fixed_compute.py xsim
+python tools/wp2_qc_fixed_compute.py ooc
+python tools/wp2_qc_recycling_ports.py xsim
+python tools/wp2_qc_lane.py xsim --six-bit --selected-carry
 python tools/wp2_qc_local_endpoints.py synth --sweeps 4
 python tools/wp2_qc_release.py --archive
 ```

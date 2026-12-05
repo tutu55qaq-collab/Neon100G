@@ -1,0 +1,26 @@
+{
+  "source": "Native XSim, natural-column/lift scoreboard, simultaneous input, prefetch and delayed consumption",
+  "words": 20,
+  "contexts": 16,
+  "checked_llrs": 1310720,
+  "mismatches": 0,
+  "application_port_measured": false,
+  "inputs_sha256": {
+    "rtl/qc_channel_prefetch.sv": "46040b10be1305b34b5076924ad075a6fabb77e8da00cc7b0dbab5d0a227fb7c",
+    "rtl/qc_prefetch_map.svh": "f48d5ddf2e05fed27233cb77792b060d6eca14278326717a5cd7e4c6a2196321",
+    "rtl/qc_prefetch_columns.mem": "19b971de62e875767a13104a27a14799c46d7523ef190654ed72d352e2420888",
+    "rtl/qc_prefetch_reads.mem": "42610650c5e2584d479a47451a88453a5e48e75e22a0383646525edf6c95be33",
+    "results/wp2-qc-channel-prefetch.json": "8a335fa9bcdbaa73337a49754a3b6f8116ba770f2270b7042dc7eaa3f371c811",
+    "results/wp2-qc-base.txt": "727cc50cef95733e434111894f64acb3ea6708b21bb4e900da9a9a72de627a82",
+    "tools/wp2_qc_channel_prefetch.py": "ba61f17d0fa82685280467dce52fc835bb7c0990548e92cfd70e96e1553369a9",
+    "tools/wp2_qc_link_banks.py": "808f4e09176b86d31bc61294c3daa44cc5b87f1fc925545a4b5cce1d8dea1919",
+    "sim/tb_qc_channel_prefetch.sv": "1cdd6936a5521d48dab60683221acc8c08a640a920e1f845f059159b666a43ec"
+  },
+  "evidence_sha256": {
+    "compile.txt": "754902ce8dab4167f3be0d72d275efe1f7beed0631ecf6df2a0d3f163072d365",
+    "elab.txt": "a8bc1840ea4e13f8ffde4b84ae38c60bf143b20e6ba6689a204ea8dac16d729f",
+    "sim.txt": "92f777fb67733784cb3b0e8ae552b914b26a34e3e7262438dc93ecd0fbd346bc",
+    "input.hex": "743c922f9dfea8542957171f28819562754df602a925e46e6c2082fe57560463",
+    "expected.hex": "aef5e93a9efe3a825eb59f1f6b62d4c8ffc93b4de2bb5531b3f781aa230dbb3a"
+  }
+}

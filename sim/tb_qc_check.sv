@@ -45,3 +45,7 @@ endmodule
 module tb_qc_check_local_magnitude;
     tb_qc_check #(.SIX_BIT(1),.EXPLICIT_CARRY(2)) test();
 endmodule
+
+module tb_qc_check_selected;
+    tb_qc_check #(.SIX_BIT(1),.EXPLICIT_CARRY(3)) test();
+endmodule

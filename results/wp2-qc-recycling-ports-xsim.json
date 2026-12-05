@@ -1,0 +1,23 @@
+{
+  "source": "Native XSim of one RAMB18E2 in true dual-port READ_FIRST mode, two actual frozen graph paths",
+  "checked_bits": 129024,
+  "clocks": 4096,
+  "logical_addresses": 1024,
+  "written_18bit_words": 8192,
+  "mismatches": 0,
+  "application_port_measured": false,
+  "inputs_sha256": {
+    "rtl/qc_recycling_ram.sv": "f3e802c0340d03ff3dec4c698ba3fa12cef860b882714107d09991c1e51e84e7",
+    "sim/tb_qc_recycling_ram.sv": "afb1ab185a7ac93392d9ee56f3180ee4ebbd873dedecb5a994ba2c7a43ddf25b",
+    "results/wp2-qc-recycling-ports.json": "bb93d11d10213e1c71ffe2996c28819154b22754885b00ac2c04fe37b41205de",
+    "tools/wp2_qc_recycling_ports.py": "066c9898459d0ca17d174c8e50875a8ecdca1cef4c5f7375b6f4c15af50ec55b",
+    "results/wp2-qc-base.txt": "727cc50cef95733e434111894f64acb3ea6708b21bb4e900da9a9a72de627a82",
+    "tools/wp2_qc_link_banks.py": "808f4e09176b86d31bc61294c3daa44cc5b87f1fc925545a4b5cce1d8dea1919"
+  },
+  "evidence_sha256": {
+    "transfers.hex": "9a6b4812f4748cfae2bba8c29f68e5c79197ba96a8dbe2c92dc5c4ff625b4192",
+    "compile.txt": "2cde1a02e79965ee39c54e3292c98242e2cb7360c9adc96cb60f4b14bcd715ce",
+    "elab.txt": "9b670ad11fdb0e6b46ef2fc97003e68cdb890f6d6b53c4d1327a7b33cfd73f9c",
+    "sim.txt": "eaf69137986e85bebc45ec6d7fec15ac73e94a537bcd9d3d798de52350d3f31c"
+  }
+}

@@ -35,6 +35,10 @@ def simulation(name, adaptive):
     words = [list(map(int, line.split())) for line in (directory / "word-times.txt").read_text().splitlines()]
     wanted = [int(line) for line in (directory / "passes.txt").read_text().splitlines()]
     c = record["counters"]
+    if "received-app.bin" in record["evidence_sha256"]:
+        capture=directory/"received-app.bin"
+        if (digest(capture)!=record["evidence_sha256"]["received-app.bin"] or digest(capture)!=record["evidence_sha256"]["app.bin"]
+                or capture.stat().st_size!=c["bytes"]): raise ValueError("Different actual application bytes")
     if (len(words) != 255 or len(frames) != 512 or [row[0] for row in words] != list(range(255))
             or [row[2] for row in words] != wanted or c["llrs"] != 255 * 65536 or c["groups"] != 255 * 57
             or c["frames"] != 512 or c["bytes"] != 512 * 3524 or record["payload_bit_mismatches"] != 0):
@@ -45,6 +49,16 @@ def simulation(name, adaptive):
     if (record["adaptive"] != adaptive or (adaptive and (wanted[5] != 7 or record["noise_seed"] != 28570723))
             or (not adaptive and set(wanted) != {6})):
         raise ValueError("Wrong iteration configuration or noise fixture")
+    # The testbench holds each nonempty ingress beat until ready. Count
+    # offered pilot/training gaps as clocks and add every actual stall.
+    source_clocks=source_chunks=0
+    with (directory/"ingress.txt").open(encoding="ascii") as beats:
+        for row in beats:
+            source_clocks+=1
+            source_chunks+=int(row.partition(" ")[0])
+    if 16*source_chunks!=c["llrs"]: raise ValueError("Received LLR count and ingress record disagree")
+    input_clocks=source_clocks+c["stalls"]
+    if input_clocks>c["ticks"]: raise ValueError("Ingress ends after the measured final output")
     def rate(first, last):
         return (frames[last-1][2] - frames[first-1][2]) * 2.5 / (frames[last-1][1] - frames[first-1][1])
     steady, witness, whole = rate(32, 480), rate(2, 18), rate(1, 512)
@@ -54,6 +68,9 @@ def simulation(name, adaptive):
     return dict(evidence=name, complete=True, words=len(words), frames=len(frames), bytes=c["bytes"],
                 stalls=c["stalls"], sixth_word_iterations=wanted[5], steady_gbps=steady,
                 witness_gbps=witness, first_to_last_gbps=whole,
+                ingress_schedule_clocks=source_clocks,ingress_handshake_clocks=input_clocks,
+                application_bits_per_ingress_duration_gbps=c["bytes"]*2.5/input_clocks,
+                clocks_after_last_input=c["ticks"]-input_clocks,
                 cold_gbps=c["bytes"]*2.5/c["ticks"],max_word_interval_clocks=longest[0],max_interval_ending_word=longest[1],
                 intervals_over_200_clocks=len([1 for t,_,_ in gaps if t>200]),
                 intervals_over_200_ending_on_main=len([1 for t,_,side in gaps if t>200 and not side]),
@@ -190,7 +207,7 @@ def candidate(force_name, adaptive_name, physical_name):
         return (rtl_identity(record),record.get("helper_period",17),record.get("oldest_ready_helper",False),
                 record.get("work_balanced","off"),record.get("scattered_helper_input",False),
                 record.get("folded_helper_decisions",False),record.get("streamed_helper_syndrome",False),
-                record.get("folded_main_decisions",False),record.get("buffered_main_output",False),record.get("main_commit_queue",False),
+                record.get("folded_main_decisions",False),record.get("buffered_main_output",False),record.get("main_commit_queue",False),record.get("prefetched_main_channel",False),
                 record.get("posterior_banks"),record.get("posterior_magnitude_limit"))
     same = bool(a and b and c and design(a) == design(b) == design(c))
     same_sim = bool(a and b and design(a) == design(b))
@@ -210,13 +227,16 @@ def main(pack):
     compact_schedule=schedule+"-scatter-scan-mainhold-queue"
     buffered=candidate("link-sixbit-forced-"+compact_schedule,"link-sixbit-"+compact_schedule,
                        "link-sixbit-"+compact_schedule+"-hier-ooc")
+    prefetched=compact_schedule+"-prefetch-ahead"
+    early=candidate("link-sixbit-forced-"+prefetched,"link-sixbit-"+prefetched,"link-sixbit-"+prefetched+"-hier-ooc")
     output = dict(production_fec="QC-LDPC + 56 BCH(1023,1003) + 1 shortened BCH(824,804)",
                   column36=column,link29=forwarded,compact_link29_six_bit=compact,work_balanced_column36=balanced,
-                  buffered_main_compact_link29=buffered,actual_hardware_test=False,optical_test=False,
-                  released=any(x['released'] for x in (column,forwarded,compact,balanced,buffered)))
+                  buffered_main_compact_link29=buffered,prefetched_main_compact_link29=early,actual_hardware_test=False,optical_test=False,
+                  released=any(x['released'] for x in (column,forwarded,compact,balanced,buffered,early)))
     output["replay_against_real_traces"]=[replay_comparison(m) for m in [
         "link-sixbit-"+schedule+"-scatter-scan-9","forced-strict-"+schedule+"-255","strict-"+schedule+"-255",
-        "link-sixbit-forced-"+compact_schedule+"-255","link-sixbit-"+compact_schedule+"-255"]]
+        "link-sixbit-forced-"+compact_schedule+"-255","link-sixbit-"+compact_schedule+"-255",
+        "link-sixbit-forced-"+prefetched+"-255","link-sixbit-"+prefetched+"-255"]]
     name = "wp2-qc-full-release"
     file = ROOT / "results" / (name + ".json")
     tmp = file.with_suffix(".tmp")
@@ -224,8 +244,8 @@ def main(pack):
     if pack:
         families = ("full-272*", "burst-records*", "burst-hard-cut*", "column36-posterior*", "link29-posterior*",
                     "batch*","1-check-sixbit-local-*","local-link-banks","grouped-link-banks","bank-groups","pair-buffer*","banked-input-shell*",
-                    "dispatch-replay*","partition-narrow*","near-*","ordered-*","fixed-layer*","fixed-state*","segmented-ports*","phase-endpoints*","scatter*","scan-syndrome*","main256-hard*",
-                    "link-banks", "link-update*", "outer-zero-probe*", "quantization", "adaptive*", "outer-stop", "sixbit",
+                    "dispatch-replay*","partition-narrow*","near-*","ordered-*","fixed-layer*","fixed-state*","fixed-compute*","segmented-ports*","phase-endpoints*","scatter*","scan-syndrome*","main256-hard*","channel-prefetch*",
+                    "recycling-ports*", "link-banks", "link-update*", "outer-zero-probe*", "quantization", "adaptive*", "outer-stop", "sixbit",
                     "working-points-7pass*")
         names = [p.stem for suffix in families for p in file.parent.glob("wp2-qc-" + suffix + ".json")]
         print(archive(names + [name]))

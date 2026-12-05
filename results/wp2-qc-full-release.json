@@ -12,6 +12,10 @@
       "steady_gbps": 101.52745980707395,
       "witness_gbps": 154.56140350877192,
       "first_to_last_gbps": 106.01210380068761,
+      "ingress_schedule_clocks": 43254,
+      "ingress_handshake_clocks": 43254,
+      "application_bits_per_ingress_duration_gbps": 104.28445924076387,
+      "clocks_after_last_input": 4009,
       "cold_gbps": 95.43871527410448,
       "max_word_interval_clocks": 1719,
       "max_interval_ending_word": 17,
@@ -30,6 +34,10 @@
       "steady_gbps": 99.87297249424327,
       "witness_gbps": 154.56140350877192,
       "first_to_last_gbps": 104.42843887729065,
+      "ingress_schedule_clocks": 43254,
+      "ingress_handshake_clocks": 43254,
+      "application_bits_per_ingress_duration_gbps": 104.28445924076387,
+      "clocks_after_last_input": 3730,
       "cold_gbps": 96.00544866337476,
       "max_word_interval_clocks": 2291,
       "max_interval_ending_word": 17,
@@ -68,6 +76,10 @@
       "steady_gbps": 99.87297249424327,
       "witness_gbps": 154.56140350877192,
       "first_to_last_gbps": 104.42843887729065,
+      "ingress_schedule_clocks": 43254,
+      "ingress_handshake_clocks": 43254,
+      "application_bits_per_ingress_duration_gbps": 104.28445924076387,
+      "clocks_after_last_input": 3730,
       "cold_gbps": 96.00544866337476,
       "max_word_interval_clocks": 2291,
       "max_interval_ending_word": 17,
@@ -98,6 +110,10 @@
       "steady_gbps": 81.18479512917558,
       "witness_gbps": 154.56140350877192,
       "first_to_last_gbps": 86.2319229222135,
+      "ingress_schedule_clocks": 43254,
+      "ingress_handshake_clocks": 53341,
+      "application_bits_per_ingress_duration_gbps": 84.56384394743256,
+      "clocks_after_last_input": 3663,
       "cold_gbps": 79.12988562206161,
       "max_word_interval_clocks": 2562,
       "max_interval_ending_word": 68,
@@ -116,6 +132,10 @@
       "steady_gbps": 82.59317387574026,
       "witness_gbps": 154.56140350877192,
       "first_to_last_gbps": 87.62330180232784,
+      "ingress_schedule_clocks": 43254,
+      "ingress_handshake_clocks": 51554,
+      "application_bits_per_ingress_duration_gbps": 87.49505373006944,
+      "clocks_after_last_input": 3698,
       "cold_gbps": 81.6390356910157,
       "max_word_interval_clocks": 2564,
       "max_interval_ending_word": 136,
@@ -246,6 +266,28 @@
     "same_xsim_and_implementation_rtl": false,
     "released": false
   },
+  "prefetched_main_compact_link29": {
+    "forced_six": {
+      "evidence": "wp2-qc-full-272-leading-link-sixbit-forced-period25-oldest-adaptive-balance-scatter-scan-mainhold-queue-prefetch-ahead-255-xsim",
+      "complete": false,
+      "pass": false
+    },
+    "adaptive_seven": {
+      "evidence": "wp2-qc-full-272-leading-link-sixbit-period25-oldest-adaptive-balance-scatter-scan-mainhold-queue-prefetch-ahead-255-xsim",
+      "complete": false,
+      "pass": false
+    },
+    "slr3_ooc": {
+      "evidence": "wp2-qc-full-272-link-sixbit-period25-oldest-adaptive-balance-scatter-scan-mainhold-queue-prefetch-ahead-hier-ooc",
+      "complete": false,
+      "attempt_receipt_available": false,
+      "routed": false,
+      "pass": false
+    },
+    "same_xsim_rtl": false,
+    "same_xsim_and_implementation_rtl": false,
+    "released": false
+  },
   "actual_hardware_test": false,
   "optical_test": false,
   "released": false,
@@ -285,6 +327,16 @@
     {
       "real": "wp2-qc-full-272-leading-link-sixbit-period25-oldest-adaptive-balance-scatter-scan-mainhold-queue-255-xsim",
       "replay": "wp2-qc-dispatch-replay-link-sixbit-period25-oldest-adaptive-balance-scatter-scan-mainhold-queue-255-xsim",
+      "complete": false
+    },
+    {
+      "real": "wp2-qc-full-272-leading-link-sixbit-forced-period25-oldest-adaptive-balance-scatter-scan-mainhold-queue-prefetch-ahead-255-xsim",
+      "replay": "wp2-qc-dispatch-replay-link-sixbit-forced-period25-oldest-adaptive-balance-scatter-scan-mainhold-queue-prefetch-ahead-255-xsim",
+      "complete": false
+    },
+    {
+      "real": "wp2-qc-full-272-leading-link-sixbit-period25-oldest-adaptive-balance-scatter-scan-mainhold-queue-prefetch-ahead-255-xsim",
+      "replay": "wp2-qc-dispatch-replay-link-sixbit-period25-oldest-adaptive-balance-scatter-scan-mainhold-queue-prefetch-ahead-255-xsim",
       "complete": false
     }
   ]

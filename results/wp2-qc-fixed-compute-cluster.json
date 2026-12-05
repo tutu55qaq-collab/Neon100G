@@ -1,0 +1,37 @@
+{
+  "source": "Vivado 2019.1 native check arithmetic and local compressed state only",
+  "lanes": 8,
+  "linked_without_black_boxes": false,
+  "routed": false,
+  "stages": {
+    "cluster-utilization.rpt": {
+      "lut": 6182.0,
+      "lutram": 0.0,
+      "ff": 14190.0,
+      "uram": 0.0,
+      "bram36": 0.0,
+      "dsp": 0.0
+    }
+  },
+  "tool_error": null,
+  "excludes": "posterior RAM, posterior transport, raw channel, admission, stopping, BCH/CRC and application output",
+  "inputs_sha256": {
+    "rtl/qc_fixed_compute.sv": "5e33a67378aed5766377a76641843061900f299f0fc40cdb28c0d7f1479dcbcc",
+    "rtl/qc_fixed_state.sv": "bb7643005f2704d9d47f2b9cd838bac886d3deafff81d933160484a139f80ab8",
+    "rtl/qc_min_sum_lane.sv": "51737e2b5ab7317318ab11bc9f7e79105902f13125cba947afaae1480783ba52",
+    "rtl/qc_state38.sv": "ea8e0311fb14153e026ace6623399e5d375a920beb821cd7a12c32ee8addf421",
+    "tools/wp2_qc_fixed_compute.py": "2a714ad47f2b8b1db15d72841a8b0754a52607e91516d5dc6e2b0045e225ab8e",
+    "tools/wp2_qc_lane.py": "2ca5a94be4a2b4077384652be34becad47cee4b85478f70ac893be201e68dff0",
+    "tools/wp2_qc_link_banks.py": "808f4e09176b86d31bc61294c3daa44cc5b87f1fc925545a4b5cce1d8dea1919",
+    "results/wp2-qc-base.txt": "727cc50cef95733e434111894f64acb3ea6708b21bb4e900da9a9a72de627a82",
+    "vivado/qc_fixed_compute.tcl": "712d5c47c3e017a2a7c70e84a51b153c4f773c4afd2b33777668bafbfefcdfb0",
+    "vivado/group.xdc": "df8cad0fb6e62fa196aa4d45305f7dd91bb1a168f73d0f5fe20f74e008a89d47",
+    "rtl/qc_fixed_partition.sv": "1907a2d70a7294e49a00c562990808a3ea10d34882b5925162eb3f1c7c36cb45"
+  },
+  "evidence_sha256": {
+    "cluster-utilization.rpt": "d8aa4780581053ee6cf3086b3c082abc5182b3adb3345ff8818f0a824f929029",
+    "cluster.dcp": "0d4360e83770cabeab71b7df63931cf02b0fedbd421bf83a555f5008e92ebcb3",
+    "native.txt": "0658b05aacc131abb1a00d1e280020f11cf229a07b3581d097a3c42b60ed616c",
+    "native-attempt-1.txt": "545c7cd2608f7161fd7c639080a4eb4bf6369a5785f31d9e136c60923a1c503b"
+  }
+}

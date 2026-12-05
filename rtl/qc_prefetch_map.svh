@@ -1,0 +1,2 @@
+localparam [86:0] QC_PREFETCH_PHYSICAL=87'h51a93aa70285ad3dfdb1fe;
+localparam [86:0] QC_PREFETCH_LAST=87'h20000028924a25b4a4;

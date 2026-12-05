@@ -35,7 +35,7 @@ def oracle(posterior,old,n):
 
 def main(mode,lanes,six_bit=False,shared=False,carry=False):
     if (shared or carry) and not six_bit: raise ValueError("The selected check uses six-bit posterior storage")
-    mapping={0:"",1:"carry-",2:"magnitude-"}[carry]
+    mapping={0:"",1:"carry-",2:"magnitude-",3:"selected-"}[carry]
     name=f"wp2-qc-{lanes}-check-"+("sixbit-local-" if six_bit else "")+("shared-" if shared else mapping)+mode
     tb="sim/tb_qc_check.sv";tcl="vivado/qc_check.tcl"
     files=RTL+([tb] if mode=="xsim" else [XDC,tcl])+["tools/wp2_qc_lane.py"]
@@ -60,7 +60,7 @@ def main(mode,lanes,six_bit=False,shared=False,carry=False):
                 if six_bit: new=[max(-31,min(31,v)) for v in new]
                 f.write(f"{n==29:d} {packed(p,7):x} {old:x} {packed(new,7):x} {s:x}\n")
         run_tool(DEFAULT_BIN,"xvlog",["--sv",*RTL,tb],work,"compile.txt")
-        bench=("tb_qc_check_local_magnitude" if carry==2 else "tb_qc_check_clamped_carry" if carry else
+        bench=("tb_qc_check_selected" if carry==3 else "tb_qc_check_local_magnitude" if carry==2 else "tb_qc_check_clamped_carry" if carry else
                "tb_qc_check_shared" if shared else "tb_qc_check_sixbit" if six_bit else "tb_qc_check")
         run_tool(DEFAULT_BIN,"xelab",["--mt","2","-L","unisims_ver","--timescale","1ns/1ps",bench,"-s","unit"],work,"elab.txt")
         run_tool(DEFAULT_BIN,"xsim",["unit","-R"],work,"sim.txt")
@@ -88,6 +88,7 @@ def main(mode,lanes,six_bit=False,shared=False,carry=False):
                   "lanes":lanes,"lut":used("CLB LUTs"),"ff":used("CLB Registers"),"dsp":used("DSPs")}
     if six_bit: data.update(posterior_magnitude_limit=31,high_degree_operand_banks=12,shared_signed_messages=shared,
                             explicit_clamped_carry=bool(carry),saturating_input_lut=carry==2)
+    if carry==3: data['selected_carry_and_six_bit_rank']=True
     publish(name,work,files,logs,data)
 
 
@@ -98,5 +99,6 @@ if __name__=="__main__":
     mapping.add_argument("--shared-signed",action="store_true")
     mapping.add_argument("--clamped-carry",dest="carry",action="store_const",const=1)
     mapping.add_argument("--local-magnitude",dest="carry",action="store_const",const=2)
+    mapping.add_argument("--selected-carry",dest="carry",action="store_const",const=3)
     p.set_defaults(carry=0)
     a=p.parse_args();main(a.mode,a.lanes,a.six_bit,a.shared_signed,a.carry)

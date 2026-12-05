@@ -3,7 +3,7 @@ set lanes [lindex $argv 0]
 set physical [lindex $argv 1]
 set six_bit [expr {[lindex $argv 2] eq "sixbit"}]
 set shared [expr {[lindex $argv 3] eq "shared"}]
-set carry [expr {[lindex $argv 3] eq "magnitude" ? 2 : [lindex $argv 3] eq "carry"}]
+set carry [expr {[lindex $argv 3] eq "selected" ? 3 : [lindex $argv 3] eq "magnitude" ? 2 : [lindex $argv 3] eq "carry"}]
 if {$lanes ni {1 8} || $physical ni {synth ooc}} {error "Unknown check array target"}
 set_param general.maxThreads 2
 set device xcvu13p-flga2577-2-i

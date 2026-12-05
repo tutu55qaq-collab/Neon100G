@@ -1,7 +1,7 @@
 // The 256-check engine and the 16-check engine decode independent whole
 // words. A fixed 16:1 issue order is also the commit order at the BCH port.
 module neon_qc_full_receiver #(parameter OUTER_EARLY=0,HELPER_PHASE=0,LINK_BANKS=0,POSTERIOR_CAP=0,COMPACT=0,
-    HELPER_PERIOD=17,OLDEST_HELPER=0,BALANCE_WORK=0,SCATTER_HELPER=0,FOLD_HELPER=0,FOLD_MAIN=0,MAIN_QUEUE=0)(
+    HELPER_PERIOD=17,OLDEST_HELPER=0,BALANCE_WORK=0,SCATTER_HELPER=0,FOLD_HELPER=0,FOLD_MAIN=0,MAIN_QUEUE=0,PREFETCH_MAIN=0)(
     input wire clk,rst,adaptive,input wire [63:0] sequence_base,
     input wire in_valid,input wire [4:0] in_chunks,input wire [1791:0] llrs,output wire in_ready,
     output wire out_valid,input wire out_ready,output wire [511:0] payload,output wire [63:0] keep,
@@ -78,9 +78,9 @@ module neon_qc_full_receiver #(parameter OUTER_EARLY=0,HELPER_PHASE=0,LINK_BANKS
         assign main_selected=!emit_aux;
         assign {main_done,main_passes,main_hard}={raw_done,raw_passes,raw_hard};
     end
-    neon_qc_matrix_engine #(.L(256),.C(MAIN_C),.OUTER_EARLY(OUTER_EARLY),.LINK_BANKS(LINK_BANKS),.POSTERIOR_CAP(POSTERIOR_CAP),.COMPACT(COMPACT),.FOLD_HARD(FOLD_MAIN)) wide(clk,rst,adaptive,put && !load_aux,main_load,
+    neon_qc_matrix_engine #(.L(256),.C(MAIN_C),.OUTER_EARLY(OUTER_EARLY),.LINK_BANKS(LINK_BANKS),.POSTERIOR_CAP(POSTERIOR_CAP),.COMPACT(COMPACT),.FOLD_HARD(FOLD_MAIN),.PREFETCH_FIRST(PREFETCH_MAIN),.SELECTED_CARRY(PREFETCH_MAIN==2)) wide(clk,rst,adaptive,put && !load_aux,main_load,
         pair_index,channel_pair,main_free,main_emit,main_constituent,main_release,raw_done,raw_passes,raw_hard,main_selected,main_work);
-    neon_qc_matrix_engine #(.L(16),.C(4),.OUTER_EARLY(OUTER_EARLY),.LINK_BANKS(LINK_BANKS),.POSTERIOR_CAP(POSTERIOR_CAP),.COMPACT(COMPACT),.OLDEST_READY(OLDEST_HELPER),.SCATTER_CHANNEL(SCATTER_HELPER),.FOLD_HARD(FOLD_HELPER)) narrow(clk,rst,adaptive,put && load_aux,aux_load,
+    neon_qc_matrix_engine #(.L(16),.C(4),.OUTER_EARLY(OUTER_EARLY),.LINK_BANKS(LINK_BANKS),.POSTERIOR_CAP(POSTERIOR_CAP),.COMPACT(COMPACT),.OLDEST_READY(OLDEST_HELPER),.SCATTER_CHANNEL(SCATTER_HELPER),.FOLD_HARD(FOLD_HELPER),.SELECTED_CARRY(PREFETCH_MAIN==2)) narrow(clk,rst,adaptive,put && load_aux,aux_load,
         pair_index,channel_pair,aux_free,aux_emit,constituent,released && emit_aux,aux_done,aux_passes,aux_hard,emit_aux,aux_work);
     neon_qc_parallel_payload #(.LOCAL_SHORT(1)) back(clk,rst,sequence_base,word_done,emit_aux?aux_hard:main_hard,
         outer_ready,out_valid,out_ready,payload,keep,out_last,decision,crc_ok,seq_ok,fec_ok);

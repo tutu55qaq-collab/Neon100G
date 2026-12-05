@@ -1,0 +1,41 @@
+{
+  "source": "Native XSim of all 272 arithmetic lanes with 144 Xilinx URAMs feeding their own state on every subsequent visit",
+  "noise_seed": 28570723,
+  "natural_words_zero_based": [
+    0,
+    5
+  ],
+  "iterations": [
+    5,
+    7
+  ],
+  "edges": 2549760,
+  "completed_checks": 89088,
+  "checked_terminal_outer_bits": 116224,
+  "receiver_fixture_sha256": {
+    "channel.bin": "8b753424ca5e28cc3f8efe9063b4010ffc2610c1a6c8b8c2737ccb7b9af13169",
+    "outer.bin": "054530d8f89ede2367a5c17a13b2bd55f8bf3665067994e43d16248b3302f592",
+    "ordered.bin": "5099a0d5cc67a8ed95986af991cb6365a69f1004949d85e3abd929bf9056a568"
+  },
+  "vendor_glbl_sha256": "c48753ff3481f46872a09160eee14b5596b37444c1bf2b84bf2acd922e7c982d",
+  "posterior_operands_supplied_by": "Independent scalar six-bit decoder using the received LLRs",
+  "errors": 0,
+  "application_port_measured": false,
+  "inputs_sha256": {
+    "rtl/qc_fixed_compute.sv": "5e33a67378aed5766377a76641843061900f299f0fc40cdb28c0d7f1479dcbcc",
+    "rtl/qc_fixed_state.sv": "bb7643005f2704d9d47f2b9cd838bac886d3deafff81d933160484a139f80ab8",
+    "rtl/qc_min_sum_lane.sv": "51737e2b5ab7317318ab11bc9f7e79105902f13125cba947afaae1480783ba52",
+    "rtl/qc_state38.sv": "ea8e0311fb14153e026ace6623399e5d375a920beb821cd7a12c32ee8addf421",
+    "tools/wp2_qc_fixed_compute.py": "2a714ad47f2b8b1db15d72841a8b0754a52607e91516d5dc6e2b0045e225ab8e",
+    "tools/wp2_qc_lane.py": "2ca5a94be4a2b4077384652be34becad47cee4b85478f70ac893be201e68dff0",
+    "tools/wp2_qc_link_banks.py": "808f4e09176b86d31bc61294c3daa44cc5b87f1fc925545a4b5cce1d8dea1919",
+    "results/wp2-qc-base.txt": "727cc50cef95733e434111894f64acb3ea6708b21bb4e900da9a9a72de627a82",
+    "sim/tb_qc_fixed_compute.sv": "5b382d659fe42e73f843a4da50bd5dce2bb128a5f90503a294e5f83c9b560f8b"
+  },
+  "evidence_sha256": {
+    "checks.hex": "32bd48e9ed7f00d0766984a2802280625c6fcf3f5078f143abb9d53c50013d7f",
+    "compile.txt": "1fabe112f522dc3c83d2eb465a9d2b42b7e594162308d1143c38e17971e59a4c",
+    "elab.txt": "d3bfc957e8f172743c0de3cdfd2045ba5b31fdfdbd2033c7c7a96a6d086c65d9",
+    "sim.txt": "1846de9405f4f47577566311d824f2ab75155264618b02fa66fe092dc9640fba"
+  }
+}

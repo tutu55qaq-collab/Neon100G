@@ -118,25 +118,29 @@ def place_partition(snapshot):
     if error: raise RuntimeError(error)
 
 
-def go(mode,words,snapshot=None,helper_period=17,oldest=False,replay=False,balance=False,scatter=False,fold=False,fold_main=False,queue=False):
+def go(mode,words,snapshot=None,helper_period=17,oldest=False,replay=False,balance=False,scatter=False,fold=False,fold_main=False,queue=False,prefetch=False):
     link=mode.startswith("link-")
     six_bit="sixbit" in mode
-    varied=helper_period!=17 or oldest or balance or scatter or fold or fold_main or queue
+    varied=helper_period!=17 or oldest or balance or scatter or fold or fold_main or queue or prefetch
     if not 2<=helper_period<=32: raise ValueError("Helper period exceeds the dispatch counter")
     if (scatter or fold or fold_main) and not link: raise ValueError("The compact memories require the forwarding-bank topology")
+    if prefetch and not six_bit: raise ValueError("The imported eight-bank first-use layout has 16 main contexts")
     tag=(f"-period{helper_period}"+("-oldest" if oldest else "")) if varied or replay else ""
     if balance: tag+=("-adaptive-balance" if balance==2 else "-balance")
     if scatter: tag+="-scatter"
     if fold: tag+="-scan" if fold==2 else "-fold"
     if fold_main: tag+="-mainhold" if fold_main==3 else "-mainfold"
     if queue: tag+="-queue"
+    if prefetch: tag+="-prefetch-ahead" if prefetch==2 else "-prefetch"
     scatter_files=["rtl/qc_channel_scatter.sv","rtl/qc_scatter_layout.svh"] if scatter else []
     if fold: scatter_files.append("rtl/qc_hard_snapshot16.sv")
     if fold==2: scatter_files.append("rtl/qc_scan_syndrome16.sv")
     if fold_main: scatter_files.append("rtl/qc_hard_snapshot256.sv")
+    if prefetch:
+        scatter_files+=["rtl/qc_channel_prefetch.sv","rtl/qc_prefetch_map.svh","rtl/qc_prefetch_columns.mem","rtl/qc_prefetch_reads.mem"]
     control=dict(helper_period=None if balance==1 else helper_period,oldest_ready_helper=oldest,scattered_helper_input=scatter,
                  folded_helper_decisions=bool(fold),streamed_helper_syndrome=fold==2,folded_main_decisions=bool(fold_main),
-                 buffered_main_output=fold_main==3,main_commit_queue=queue,
+                 buffered_main_output=fold_main==3,main_commit_queue=queue,prefetched_main_channel=int(prefetch),
                  work_balanced={0:"off",1:"both modes",2:"adaptive only"}[balance])
     if mode in ("ooc","strict-ooc","link-ooc","link-sixbit-ooc"):
         if replay: raise ValueError("Scheduling replay cannot be implemented as a decoder")
@@ -146,7 +150,7 @@ def go(mode,words,snapshot=None,helper_period=17,oldest=False,replay=False,balan
         if varied: name=name.replace("-hier-ooc",tag+"-hier-ooc")
         files=SOURCES+scatter_files+[XDC,"vivado/qc_full.tcl"]
         if varied and not link: files.append("vivado/qc_column_channel_cut.sv")
-        if six_bit and scatter: files.append("vivado/qc_wide_channel_cut.sv")
+        if six_bit and scatter and not prefetch: files.append("vivado/qc_wide_channel_cut.sv")
         work=stage(name,files)
         if snapshot:
             cache=Path(snapshot)
@@ -173,7 +177,7 @@ def go(mode,words,snapshot=None,helper_period=17,oldest=False,replay=False,balan
         failure=None;prior_logs=[]
         args=["-mode","batch","-nolog","-nojournal","-source","vivado/qc_full.tcl"]
         if hierarchical: args+=["-tclargs","link-sixbit" if six_bit else "link-hierarchical" if link else "strict-hierarchical"]
-        if varied: args += [str(helper_period),str(int(oldest)),str(int(balance)),str(int(scatter)),str(int(fold)),str(int(fold_main)),str(int(queue))]
+        if varied: args += [str(helper_period),str(int(oldest)),str(int(balance)),str(int(scatter)),str(int(fold)),str(int(fold_main)),str(int(queue)),str(int(prefetch))]
         for attempt in range(1,4):
             try:
                 run_tool(DEFAULT_BIN,"vivado",args,work,"native.txt")
@@ -234,6 +238,7 @@ def go(mode,words,snapshot=None,helper_period=17,oldest=False,replay=False,balan
         wrapper="sim/tb_qc_dispatch.sv"
         settings=dict(OUTER_EARLY=int(strict),LINK_BANKS=int(link),POSTERIOR_CAP=31 if six_bit else 0,
                       HELPER_PERIOD=helper_period,OLDEST_HELPER=int(oldest),BALANCE_WORK=int(balance),SCATTER_HELPER=int(scatter),FOLD_HELPER=int(fold),FOLD_MAIN=int(fold_main),MAIN_QUEUE=int(queue))
+        if prefetch: settings["PREFETCH_MAIN"]=int(prefetch)
         if snapshot:
             original=(cache/wrapper).read_bytes()
             actual={n:int(v) for n,v in re.findall(r'\.(\w+)\((\d+)\)',original.decode())}
@@ -297,6 +302,10 @@ def go(mode,words,snapshot=None,helper_period=17,oldest=False,replay=False,balan
                 interval_frame_boundaries=[32,480] if words==255 else [2,c["frames"]])
     result.update(control)
     logs=["case.txt","ingress.txt","outer.txt","passes.txt","app.bin","frame-times.txt","word-times.txt","compile.txt","elab.txt","sim.txt"]
+    if "received-app.bin" in (work/"sim/tb_qc_full.sv").read_text():
+        if digest(work/"received-app.bin")!=digest(work/"app.bin"): raise ValueError("Handshaken byte capture differs from the transmitter payload")
+        logs.append("received-app.bin")
+        result["captured_application_bytes"]=(work/"received-app.bin").stat().st_size
     if replay:
         result.update(source="Vivado 2019.1 XSim scheduling replay from recorded receive-side decisions and iteration counts",
                       real_inner_decoder=False,passes_full_gate=False)
@@ -325,8 +334,12 @@ if __name__=="__main__":
     wide.add_argument("--buffer-main-output",dest="fold_main",action="store_const",const=3,help="release the main verification scanner during the 57-group output or probe")
     p.set_defaults(fold_main=0)
     p.add_argument("--main-queue",action="store_true",help="buffer completed main BCH groups while the oldest helper is still running")
+    fetch=p.add_mutually_exclusive_group()
+    fetch.add_argument("--prefetch-main",dest="prefetch",action="store_const",const=1,help="stage the first-pass operands from eight synchronous main-channel banks")
+    fetch.add_argument("--prefetch-ahead",dest="prefetch",action="store_const",const=2,help="issue the buffered layer on its final synchronous RAM response")
+    p.set_defaults(prefetch=0)
     args=p.parse_args()
     if args.mode=="partition-narrow-ooc":
         if not args.snapshot: p.error("partition-narrow-ooc requires the parent --snapshot")
         place_partition(args.snapshot)
-    else: go(args.mode,args.words,args.snapshot,args.helper_period,args.oldest_helper,args.control_replay,args.balance,args.scatter_helper,args.fold_helper,args.fold_main,args.main_queue)
+    else: go(args.mode,args.words,args.snapshot,args.helper_period,args.oldest_helper,args.control_replay,args.balance,args.scatter_helper,args.fold_helper,args.fold_main,args.main_queue,args.prefetch)

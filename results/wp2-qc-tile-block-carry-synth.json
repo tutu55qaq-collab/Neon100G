@@ -1,0 +1,26 @@
+{
+  "source": "Native Vivado 2019.1 OOC synthesis of eight local prealigned checks including feedback SRAM",
+  "mapping": "block",
+  "explicit_carry": true,
+  "lanes": 8,
+  "bits_read_and_bits_written_per_clock": 1944,
+  "lut": 8063,
+  "ff": 12048,
+  "dsp": 0,
+  "uram": 0,
+  "bram36": 27.0,
+  "lutram": 0,
+  "inputs_sha256": {
+    "rtl/qc_min_sum_lane.sv": "0a43c91c4210a87127717fbfbd86b8daab8bd0a8db2f634836bebff7cb021de6",
+    "rtl/qc_local_tile.sv": "189d9b8d6a1294cb9f65e4096d07312471f5e8eb41507c5a040ed357a3c5617d",
+    "vivado/qc_tile.tcl": "a04b73d48486bb614b4e424092d2ad693dafe3b2120f1a25425ff62687765ec4",
+    "vivado/group.xdc": "df8cad0fb6e62fa196aa4d45305f7dd91bb1a168f73d0f5fe20f74e008a89d47",
+    "tools/wp2_qc_tile.py": "a29ae9b2dc46a616023acce96cc0d5003bb214f316b6aa0ac929d1feed9cbf9c"
+  },
+  "evidence_sha256": {
+    "native.txt": "74a066a2daa833fb5078b745bfbd3212b3745e7906ffb71d43bb832e215018a9",
+    "utilization.rpt": "d63e4ccc11767f56a9fd2ef65811be9e996410db293fee6bb384351d983e0354",
+    "hierarchy.rpt": "a03c2bc3a16be35e37f776b42985f266e0446a494bdf8024cd6a06dc9b2718b6",
+    "unit.dcp": "54ca43f65785504b210a88a4e930ac26df59fdebabb858dae4a9ad82ad840b3e"
+  }
+}

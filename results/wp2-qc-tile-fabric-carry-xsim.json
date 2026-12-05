@@ -1,0 +1,19 @@
+{
+  "source": "Native XSim, eight lifted checks, new and existing contexts, sequential local RAM feedback",
+  "groups_checked": 512,
+  "checks_checked": 4096,
+  "active_edge_updates": 116736,
+  "inputs_sha256": {
+    "rtl/qc_min_sum_lane.sv": "0a43c91c4210a87127717fbfbd86b8daab8bd0a8db2f634836bebff7cb021de6",
+    "rtl/qc_local_tile.sv": "189d9b8d6a1294cb9f65e4096d07312471f5e8eb41507c5a040ed357a3c5617d",
+    "sim/tb_qc_local_tile.sv": "88c101dd4f940a81ea25dba390850e5e4b8d7e130f61193bbb1864d583daf8f0",
+    "tools/wp2_qc_lane.py": "3f8c9a49b9701e02b159c3309e604e9ccbdb3a46dc5f91cf8d5baedee3629137",
+    "tools/wp2_qc_tile.py": "a29ae9b2dc46a616023acce96cc0d5003bb214f316b6aa0ac929d1feed9cbf9c"
+  },
+  "evidence_sha256": {
+    "tile.txt": "0ad7fe75a73ba0af68985585f7684faf152b0bea26fd3349a03aa4674e7da415",
+    "sim.txt": "c12675cfac6157f01511925931028597f4d5f1b5422ef8ef0af6547fbcd6168f",
+    "elab.txt": "99a568209eb296e96d0c8a57f76c707d930264214a3856f2e424b62304a606d4",
+    "compile.txt": "95d9eb0010b94ccefb76917b0c9ce09984b9007542e1705d9540f68f5ee9be47"
+  }
+}

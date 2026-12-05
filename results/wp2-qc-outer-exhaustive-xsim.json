@@ -1,0 +1,26 @@
+{
+  "source": "Vivado 2019.1 XSim, all syndromes, independent enumeration of physical error coordinates",
+  "syndromes_per_length": 1048576,
+  "lengths": [
+    1023,
+    824
+  ],
+  "bounded_decodable": [
+    523777,
+    339901
+  ],
+  "mismatches": 0,
+  "inputs_sha256": {
+    "rtl/qc_outer_bch.sv": "cf1c3eb50ec79d18c93a9dc379114de99449ede268dc5cbf74b9bd011a4ba4e1",
+    "sim/tb_qc_outer_locator.sv": "c7e38360c51e0e1d87eeea5abfa9b3a163e976860d48398142ccccb768f1864d",
+    "rtl/qc_outer_log.mem": "ae53e7790d5245889f389b1d846f5d366f3374beb3752020ac9978eb9b4b945e",
+    "rtl/qc_outer_roots.mem": "0e5ad9f3b2ef18f33c888e2c04804ce4a59880c951cc3f479004156bec22a5d1",
+    "tools/wp2_qc_outer_verify.py": "96bc69f536c2c0ae213a0938e9c2904c7a3691ad871b417fe130189095fe1799"
+  },
+  "evidence_sha256": {
+    "outer-oracle.mem": "fa51898592653fae9f44212c3876df243ac7404edd4770a6258794bcd84729f6",
+    "sim.txt": "4259233a4a639a5ef3ca2b3ef1fed888a5b73ad787b8cd4e528ab7099e1c5781",
+    "compile.txt": "ec760d8b227f55e80065c22d008bc5678e7cdfdab673bff21ba430915db9d02c",
+    "elab.txt": "08ae037492436fb10847d33f05b628d0a591873d5d839053ae823cc136b0ce2b"
+  }
+}

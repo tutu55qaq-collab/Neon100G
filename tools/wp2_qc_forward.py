@@ -1,0 +1,97 @@
+"""Measure fixed QC lift routing, streaming posterior storage and persistent message SRAM together."""
+import argparse
+import random
+import re
+from common import DEFAULT_BIN,ROOT,run_tool,stage
+from wp2_hardware import XDC,publish
+from wp2_qc_lane import oracle,packed
+from wp2_qc_tile import MAPPING
+
+RTL=["rtl/qc_min_sum_lane.sv","rtl/qc_forward_tile.sv"]
+GRAPH="results/wp2-qc-base.txt"
+
+
+def shifts(layer):
+    rows=[dict(tuple(map(int,v.split(":"))) for v in line.split())
+          for line in (ROOT/GRAPH).read_text().splitlines() if line and not line.startswith("#")]
+    offsets=[]
+    for col,current in rows[layer].items():
+        previous=next(rows[(layer-i)%29][col] for i in range(1,30) if col in rows[(layer-i)%29])
+        offsets.append((current-previous)%256)
+    return offsets+[0]*(29-len(offsets))
+
+
+def stimulus(work,offsets):
+    rng=random.Random(0x51a9f)
+    old={}
+    pages=[None,None]
+    with (work/"forward.txt").open("w",encoding="ascii",newline="\n") as stream:
+        for epoch in range(65):
+            page=epoch%2
+            pages[page]=[[rng.randint(-42,42) for z in range(256)] for e in range(29)]
+            for group in range(32):
+                current=pages[page]
+                incoming=packed([current[e][8*group+z] for e in range(29) for z in range(8)],7)
+                epoch_read=epoch-1
+                context=epoch_read%13
+                clean=epoch_read<13
+                full=bool(context%2)
+                post=state=0
+                if epoch:
+                    source=pages[1-page]
+                    for z in range(8):
+                        p=[source[e][(8*group+z+offsets[e])%256] for e in range(29)]
+                        state_key=(context,group,z)
+                        p,s=oracle(p,0 if clean else old[state_key],28+full)
+                        old[state_key]=s
+                        post|=packed(p,7)<<(203*z)
+                        state|=s<<(40*z)
+                stream.write(f"{int(epoch<64)} {page} {group} {incoming:x} {int(epoch>0)} {1-page} {group} "
+                             f"{context} {int(clean)} {int(full)} {post:x} {state:x}\n")
+
+
+def run(mode,post,messages,layer):
+    name=f"wp2-qc-forward-{layer}-{MAPPING[post]}-{MAPPING[messages]}-{mode}"
+    tb="sim/tb_qc_forward_tile.sv";tcl="vivado/qc_forward.tcl"
+    files=RTL+[GRAPH,"tools/wp2_qc_forward.py","tools/wp2_qc_tile.py","tools/wp2_qc_lane.py"]
+    files+= [tb] if mode=="xsim" else [tcl,XDC]
+    work=stage(name,files)
+    offsets=shifts(layer)
+    word=packed(offsets,8)
+    if mode=="xsim":
+        if (post,messages)!=(0,2): raise ValueError("Simulation uses fabric posterior and UltraRAM messages")
+        (work/"forward-shifts.svh").write_text(f"localparam [231:0] OFFSETS=232'h{word:058x};\n",encoding="ascii")
+        stimulus(work,offsets)
+        run_tool(DEFAULT_BIN,"xvlog",["--sv",*RTL,tb],work,"compile.txt")
+        run_tool(DEFAULT_BIN,"xelab",["--mt","2","-L","unisims_ver","--timescale","1ns/1ps","tb_qc_forward_tile","-s","forward_tile"],work,"elab.txt")
+        run_tool(DEFAULT_BIN,"xsim",["forward_tile","-R"],work,"sim.txt")
+        if "NEON_QC_FORWARD_PASS groups=2048 simultaneous=2016" not in (work/"sim.txt").read_text(errors="replace"):
+            raise ValueError((work/"sim.txt").read_text(errors="replace")[-1400:])
+        data={"source":"Native XSim, actual relative QC lift rotations against independent direct-index updates",
+              "checks":2048*8,"simultaneous_write_and_read_groups":2016,"max_consecutive_issued_groups":2048}
+        logs=["forward-shifts.svh","forward.txt","sim.txt","compile.txt","elab.txt"]
+    else:
+        source=(work/RTL[1]).read_text()
+        header=source[source.index("module neon_qc_forward_tile"):source.index(");")+2]
+        header=header.replace("module neon_qc_forward_tile","module neon_qc_forward_fixed").replace("SHIFTS=0",f"SHIFTS=232'h{word:058x}")
+        wrapper="rtl/qc_forward_fixed.sv"
+        (work/wrapper).write_bytes((header+"\n    neon_qc_forward_tile #(.POST_MEM(POST_MEM),.MSG_MEM(MSG_MEM),.SHIFTS(SHIFTS)) unit(.*);\nendmodule\n").encode())
+        run_tool(DEFAULT_BIN,"vivado",["-mode","batch","-nolog","-nojournal","-source",tcl,"-tclargs",str(post),str(messages)],work,"native.txt")
+        rpt=(work/"utilization.rpt").read_text(errors="replace")
+        labels={"lut":"CLB LUTs","ff":"CLB Registers","dsp":"DSPs","bram36":"Block RAM Tile","uram":"URAM","lutram":"LUT as Distributed RAM"}
+        data={"source":"Vivado 2019.1 OOC synthesis, eight simultaneous lifted checks, real fixed rotations, 64 retained message contexts"}
+        for key,label in labels.items():
+            match=re.search(r"^\|\s*"+label+r"\s*\*?\s*\|\s*([\d,.]+)",rpt,re.M)
+            if not match: raise ValueError("Missing rotated tile utilization "+label)
+            data[key]=float(match[1].replace(",","")) if key=="bram36" else int(match[1].replace(",",""))
+        logs=[wrapper,"native.txt","hierarchy.rpt","utilization.rpt","unit.dcp"]
+    data.update(layer=layer,relative_shifts=offsets,posterior_storage=MAPPING[post],
+                message_storage=MAPPING[messages],lanes=8,excluded="global word scheduler, other layers, outer BCH, CRC and payload ports")
+    publish(name,work,files,logs,data)
+
+
+if __name__=="__main__":
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument("mode",choices=("xsim","synth"))
+    p.add_argument("--post",choices=MAPPING,default="fabric");p.add_argument("--messages",choices=MAPPING[1:],default="ultra")
+    p.add_argument("--layer",type=int,choices=range(29),default=1);a=p.parse_args()
+    run(a.mode,MAPPING.index(a.post),MAPPING.index(a.messages),a.layer)

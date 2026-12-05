@@ -1,6 +1,6 @@
 // One lifted check per clock. A layer has 28 or 29 edges. Store two
 // normalized magnitudes, the first minimum's index and one sign per edge.
-module neon_qc_min_sum_lane(
+module neon_qc_min_sum_lane #(parameter EXPLICIT_CARRY=0)(
     input wire clk,rst,in_valid,use_edge28,input wire [202:0] posterior_in,
     input wire [39:0] old_state,output reg out_valid,output wire [202:0] posterior_out,
     output reg [39:0] new_state
@@ -30,8 +30,14 @@ module neon_qc_min_sum_lane(
         wire signed [6:0] m=$signed({4'd0,old_m});
         reg signed [6:0] cavity;
         reg [2:0] magnitude;reg signbit;
+        if(EXPLICIT_CARRY) begin
+            wire [6:0] difference;
+            neon_qc_mag_add subtract(posterior_in[7*e+:7],active?old_m:3'd0,!old_state[11+e],difference);
+            always @(posedge clk) cavity<=difference;
+        end else begin
+            always @(posedge clk) cavity<=$signed(posterior_in[7*e+:7])+(active?(old_state[11+e]?m:-m):7'sd0);
+        end
         always @(posedge clk) begin
-            cavity<=$signed(posterior_in[7*e+:7])+(active?(old_state[11+e]?m:-m):7'sd0);
             magnitude<=e<28 || use_q?normalized(cavity):3'd7;
             signbit<=(e<28 || use_q) && cavity[6];
         end
@@ -65,8 +71,13 @@ module neon_qc_min_sum_lane(
         wire signed [6:0] m=$signed({4'd0,magnitude});
         assign out_signs[e]=active && (parity^final_negative[e]);
         reg signed [6:0] next_value;
-        always @(posedge clk)
-            next_value<=$signed(final_q[7*e+:7])+(active?(out_signs[e]?-m:m):7'sd0);
+        if(EXPLICIT_CARRY) begin
+            wire [6:0] sum;
+            neon_qc_mag_add add_message(final_q[7*e+:7],active?magnitude:3'd0,out_signs[e],sum);
+            always @(posedge clk) next_value<=sum;
+        end else begin
+            always @(posedge clk) next_value<=$signed(final_q[7*e+:7])+(active?(out_signs[e]?-m:m):7'sd0);
+        end
         assign posterior_out[7*e+:7]=next_value;
     end
     reg [4:0] valid;
@@ -75,6 +86,15 @@ module neon_qc_min_sum_lane(
         if(rst) begin valid<=0;out_valid<=0;end
         else begin valid<={valid[3:0],in_valid};out_valid<=valid[4];end
     end
+endmodule
+
+// Fuse sign, conditional complement and the carry-in of a signed-magnitude update.
+module neon_qc_mag_add(input wire [6:0] value,input wire [2:0] magnitude,input wire subtract,
+                       output wire [6:0] result);
+    wire [6:0] propagate=value^{4'b0,magnitude}^{7{subtract}};
+    wire [7:0] sum;
+    CARRY8 carry(.CI(subtract),.CI_TOP(1'b0),.DI({1'b0,value}),.S({1'b0,propagate}),.O(sum),.CO());
+    assign result=sum[6:0];
 endmodule
 
 module neon_qc_delay #(parameter WIDTH=1,DEPTH=1)(input wire clk,input wire [WIDTH-1:0] d,output wire [WIDTH-1:0] q);

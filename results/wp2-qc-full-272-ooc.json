@@ -1,0 +1,35 @@
+{
+  "source": "Vivado 2019.1 full QC+BCH SLR3 OOC attempt",
+  "part": "xcvu13p-flga2577-2-i",
+  "check_lanes": 272,
+  "clock_ns": 3.2,
+  "routed": false,
+  "tool_error": "vivado exited 4294967295 in C:\\Users\\Admin\\AppData\\Local\\Temp\\neon100g-wp2-qc-full-272-ooc-tuxh1i2k\nFinished RTL Elaboration : Time (s): cpu = 00:30:54 ; elapsed = 00:33:25 . Memory (MB): peak = 41684.266 ; gain = 40201.984\n---------------------------------------------------------------------------------\n\nReport Check Netlist: \n+------+------------------+-------+---------+-------+------------------+\n|      |Item              |Errors |Warnings |Status |Description       |\n+------+------------------+-------+---------+-------+------------------+\n|1     |multi_driven_nets |      0|        0|Passed |Multi driven nets |\n+------+------------------+-------+---------+-------+------------------+\n---------------------------------------------------------------------------------\nStart Handling Custom Attributes\n---------------------------------------------------------------------------------\n---------------------------------------------------------------------------------\nFinished Handling Custom Attributes : Time (s): cpu = 00:36:10 ; elapsed = 00:40:17 . Memory (MB): peak = 41684.266 ; gain = 40201.984\n---------------------------------------------------------------------------------\n---------------------------------------------------------------------------------\nFinished RTL Optimization Phase 1 : Time (s): cpu = 00:36:10 ; elapsed = 00:40:17 . Memory (MB): peak = 41684.266 ; gain = 40201.984\n---------------------------------------------------------------------------------",
+  "inputs_sha256": {
+    "rtl/llr_rate_fifo.sv": "5258a1285ccc4e3630ff39e68bd04e1bcb48c09ced10a281ffcd7b93e13cb3b1",
+    "rtl/qc_min_sum_lane.sv": "43e2752a171b0bfb2b1112d0939c9f4ad388d9c0a9eaf9d283b22abc2e82acab",
+    "rtl/qc_matrix_geometry.svh": "166f496f654f5f39ec952d4d3841e7e2ac8e03bbbc37609dae1023b8caa40a47",
+    "rtl/qc_load_cases.svh": "4ee759debc059693df6f4540cea06ad934333b443878e0cd5ab9e926df5b8ce7",
+    "rtl/qc_matrix_bank.sv": "5ee221a1e824a0045bee3ce62084debc921eaed26600b0bf6b38605f6fd267ac",
+    "rtl/qc_matrix_engine.sv": "16569e21e1e62b3a8e21e0d86dafa3596bfb0b8cbc6c639c43198d47e408f153",
+    "rtl/qc_outer_bch.sv": "cf1c3eb50ec79d18c93a9dc379114de99449ede268dc5cbf74b9bd011a4ba4e1",
+    "rtl/qc_outer_masks.svh": "eafc878ccda30054c614ed3a2f3a6f8e13a3ff4994d29144e24382011c07824f",
+    "rtl/qc_outer_log.mem": "ae53e7790d5245889f389b1d846f5d366f3374beb3752020ac9978eb9b4b945e",
+    "rtl/qc_outer_roots.mem": "0e5ad9f3b2ef18f33c888e2c04804ce4a59880c951cc3f479004156bec22a5d1",
+    "rtl/fec_paired_payload.sv": "48162520789f4cca5e18e27a83f6c5cbf319e47b2b329970a39e3be2102c2f91",
+    "rtl/qc_parallel_payload.sv": "91bc0ec122a2c2c775276de241cfb3c651b405a1487b08668e5d38f4d30e275f",
+    "rtl/fec_crc_masks.svh": "0b0ccf177cd209f64012169700d30f8962e571fa8748697b75e23b14bd97f5d6",
+    "rtl/fec_frame_check.sv": "d526dcf1c1b4e395d1857e3e8a5cc9b26fb6d974b235ef945750dcf32d745e40",
+    "rtl/fec_payload.sv": "5bd0fca7880b30ff7df96e5dbe0b47f7d6855a15a82693a88450fb7e2a55a813",
+    "rtl/qc_full_receiver.sv": "1ebe94465751faac72ac0451f4107e708d507d90f2e558d3f23a64a72dffbdb0",
+    "results/wp2-qc-base.txt": "727cc50cef95733e434111894f64acb3ea6708b21bb4e900da9a9a72de627a82",
+    "rtl/qc_column_bank.mem": "9ef797c5692886a413a5ca6c0bd656f5fbb9ab1221a449cb6e4d19b4edf37897",
+    "tools/wp2_qc_matrix_tables.py": "711a88b3616bc7e7a9f4abf8483bf00bb5606ae33814b6001fb3ae94291e547c",
+    "tools/wp2_qc_full.py": "d76dfc39bab8d38ed984a1e2eb0a09e507944101c8dfa8cfce70c59699128606",
+    "vivado/group.xdc": "df8cad0fb6e62fa196aa4d45305f7dd91bb1a168f73d0f5fe20f74e008a89d47",
+    "vivado/qc_full.tcl": "7fd30f692a1e3594d3f8f8cfeb840d1d926405c66e364e5f60d4c7d1bb19a4aa"
+  },
+  "evidence_sha256": {
+    "native.txt": "2c69dacf5cddf6a285f779997e95370fc7ebc830c1b18a85c24f4754b5ed0ebd"
+  }
+}

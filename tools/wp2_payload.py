@@ -101,7 +101,7 @@ def route_payload(name,top,work,files,options=()):
     paths=dict(line.split(" ",1) for line in (work/"internal-paths.txt").read_text().splitlines())
     out={"source":"Vivado 2019.1 SLR3 placement and routing","top":top,"metrics":read_metrics(work),"register_paths":paths}
     logs=["native.txt","route.rpt","timing.rpt","utilization.rpt","drc.rpt","internal-paths.txt","unit.dcp"]
-    if top in ("neon_fec_paired_payload","neon_fec_paired_receiver","neon_qc_payload_receiver","neon_qc_burst_receiver","neon_qc_parallel_payload"):
+    if top in ("neon_fec_paired_payload","neon_fec_paired_receiver","neon_qc_payload_receiver","neon_qc_burst_receiver","neon_qc_parallel_payload","neon_qc_link_fixed"):
         logs.extend(["hierarchy.rpt","internal-setup.rpt","internal-hold.rpt"])
         trace=(work/"internal-setup.rpt").read_text(errors="replace")
         delay=re.search(r"Data Path Delay:\s+([\d.]+)ns\s+\(logic ([\d.]+)ns\s+\([\d.]+%\)\s+route ([\d.]+)ns\s+\(([\d.]+)%\)",trace)

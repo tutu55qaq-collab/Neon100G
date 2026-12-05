@@ -1,6 +1,6 @@
 // One lifted check per clock. A layer has 28 or 29 edges. Store two
 // normalized magnitudes, the first minimum's index and one sign per edge.
-module neon_qc_min_sum_lane #(parameter EXPLICIT_CARRY=0,THRESHOLD_MIN=0,
+module neon_qc_min_sum_lane #(parameter EXPLICIT_CARRY=0,THRESHOLD_MIN=0,POSTERIOR_CAP=0,parameter [28:0] CAP_EDGES={29{1'b1}},
     parameter [86:0] POST_WIDTHS={29{3'd7}},CAVITY_WIDTHS={29{3'd7}})(
     input wire clk,rst,in_valid,use_edge28,input wire [202:0] posterior_in,
     input wire [39:0] old_state,output reg out_valid,output wire [202:0] posterior_out,
@@ -26,7 +26,8 @@ module neon_qc_min_sum_lane #(parameter EXPLICIT_CARRY=0,THRESHOLD_MIN=0,
     reg use_q,use_normal;
     always @(posedge clk) begin use_q<=use_edge28;use_normal<=use_q;end
     for(genvar e=0;e<29;e=e+1) begin : read_edge
-        localparam integer W=CAVITY_WIDTHS[3*e+:3];
+        localparam integer W=POSTERIOR_CAP==31?(CAP_EDGES[e]?7:6):CAVITY_WIDTHS[3*e+:3];
+        wire signed [6:0] old_post=POSTERIOR_CAP==31?$signed({posterior_in[7*e+5],posterior_in[7*e+:6]}):$signed(posterior_in[7*e+:7]);
         wire active=e<28 || use_edge28;
         wire [2:0] old_m=old_state[10:6]==e?old_state[5:3]:old_state[2:0];
         wire signed [6:0] m=$signed({4'd0,old_m});
@@ -35,10 +36,10 @@ module neon_qc_min_sum_lane #(parameter EXPLICIT_CARRY=0,THRESHOLD_MIN=0,
         reg [2:0] magnitude;reg signbit;
         if(EXPLICIT_CARRY) begin
             wire [W-1:0] difference;
-            neon_qc_mag_add #(.WIDTH(W)) subtract(posterior_in[7*e+:W],active?old_m:3'd0,!old_state[11+e],difference);
+            neon_qc_mag_add #(.WIDTH(W)) subtract(old_post[W-1:0],active?old_m:3'd0,!old_state[11+e],difference);
             always @(posedge clk) narrow_cavity<=difference;
         end else begin
-            always @(posedge clk) narrow_cavity<=$signed(posterior_in[7*e+:W])+(active?(old_state[11+e]?m:-m):7'sd0);
+            always @(posedge clk) narrow_cavity<=old_post+(active?(old_state[11+e]?m:-m):7'sd0);
         end
         always @(posedge clk) begin
             magnitude<=e<28 || use_q?normalized(cavity):3'd7;
@@ -73,13 +74,27 @@ module neon_qc_min_sum_lane #(parameter EXPLICIT_CARRY=0,THRESHOLD_MIN=0,
         clk,{use_normal,^negative,negative},{active28,parity,final_negative});
     wire [28:0] out_signs;
     for(genvar e=0;e<29;e=e+1) begin : write_edge
-        localparam integer W=POST_WIDTHS[3*e+:3];
+        localparam integer W=POSTERIOR_CAP==31?6:POST_WIDTHS[3*e+:3];
         wire active=e<28 || active28;
         wire [2:0] magnitude=tree[1][4:0]==e?tree[1][7:5]:tree[1][10:8];
         wire signed [6:0] m=$signed({4'd0,magnitude});
         assign out_signs[e]=active && (parity^final_negative[e]);
         reg signed [W-1:0] next_value;
-        if(EXPLICIT_CARRY) begin
+        if(POSTERIOR_CAP==31 && CAP_EDGES[e]) begin : six_bit_limit
+            // The true sum is in [-45,+45]. Its top two bits distinguish
+            // positive and negative overflow. Handle -32 symmetrically.
+            wire signed [6:0] sum=$signed(final_q[7*e+:7])+(active?(out_signs[e]?-m:m):7'sd0);
+            wire hi=!sum[6] && sum[5],lo=sum[6] && !sum[5];
+            wire bottom=sum[6] && !(|sum[4:0]);
+            always @(posedge clk) next_value<={sum[6],({4{hi}}|sum[4:1])&{4{!lo}},hi|lo|bottom|sum[0]};
+        end else if(POSTERIOR_CAP!=0 && POSTERIOR_CAP!=31) begin : limited_writeback
+            wire signed [7:0] sum=$signed(final_q[7*e+:7])+(active?(out_signs[e]?-m:m):7'sd0);
+            always @(posedge clk) begin
+                if(sum>POSTERIOR_CAP) next_value<=POSTERIOR_CAP;
+                else if(sum< -POSTERIOR_CAP) next_value<= -POSTERIOR_CAP;
+                else next_value<=sum;
+            end
+        end else if(EXPLICIT_CARRY) begin
             wire [W-1:0] sum;
             neon_qc_mag_add #(.WIDTH(W)) add_message(final_q[7*e+:W],active?magnitude:3'd0,out_signs[e],sum);
             always @(posedge clk) next_value<=sum;

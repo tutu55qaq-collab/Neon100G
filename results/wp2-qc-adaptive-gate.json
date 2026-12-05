@@ -1,0 +1,491 @@
+{
+  "source": "Native C++ AWGN and directed BCH/CRC controls plus analytical cycle and 72-bit memory-port accounting",
+  "limits": {
+    "lut": 265000,
+    "preferred_lut": 245000,
+    "dsp": 0,
+    "uram": 280,
+    "bram36": 560,
+    "internal_setup_ns": 0.1,
+    "internal_hold_ns": 0.02
+  },
+  "unclipped": [
+    {
+      "target": 0.015,
+      "frames": 8192,
+      "rejected": 0,
+      "mean_passes": 4.765196078431373,
+      "traces": [
+        {
+          "words": 4080,
+          "lanes": 264,
+          "checks": 144337408,
+          "mean_passes": 4.765196078431373,
+          "required_checks_per_protocol_clock": 208.56193773674244,
+          "waiting_complete_words_peak": 1,
+          "waiting_coded_dp_symbols_peak": 16384,
+          "peak_wait_clocks": 27.22589661319073,
+          "last_word_wait_clocks": 0.0,
+          "nominal_fifo_dp_symbols": 57344,
+          "ideal_compute_limited_delivered_gbps": 132.0051505982427,
+          "protocol_limited_delivered_gbps": 104.28503787878788,
+          "upper_bound_delivered_gbps": 104.28503787878788
+        },
+        {
+          "words": 4080,
+          "lanes": 272,
+          "checks": 144337408,
+          "mean_passes": 4.765196078431373,
+          "required_checks_per_protocol_clock": 208.56193773674244,
+          "waiting_complete_words_peak": 1,
+          "waiting_coded_dp_symbols_peak": 16384,
+          "peak_wait_clocks": 21.436235294117647,
+          "last_word_wait_clocks": 0.0,
+          "nominal_fifo_dp_symbols": 57344,
+          "ideal_compute_limited_delivered_gbps": 136.0053066769773,
+          "protocol_limited_delivered_gbps": 104.28503787878788,
+          "upper_bound_delivered_gbps": 104.28503787878788
+        }
+      ],
+      "damaged_before_crc": 0,
+      "wrong_bits_before_crc": 0,
+      "crc_misses": 0,
+      "delivered_wrong_bits": 0,
+      "inner_constituents_weight_at_least_three": 0,
+      "inner_residual_triples": 0
+    },
+    {
+      "target": 0.0155,
+      "frames": 8192,
+      "rejected": 0,
+      "mean_passes": 5.069362745098039,
+      "traces": [
+        {
+          "words": 4080,
+          "lanes": 264,
+          "checks": 153550592,
+          "mean_passes": 5.069362745098039,
+          "required_checks_per_protocol_clock": 221.87463008996212,
+          "waiting_complete_words_peak": 1,
+          "waiting_coded_dp_symbols_peak": 16384,
+          "peak_wait_clocks": 27.22589661319073,
+          "last_word_wait_clocks": 0.0,
+          "nominal_fifo_dp_symbols": 57344,
+          "ideal_compute_limited_delivered_gbps": 124.08471391630975,
+          "protocol_limited_delivered_gbps": 104.28503787878788,
+          "upper_bound_delivered_gbps": 104.28503787878788
+        },
+        {
+          "words": 4080,
+          "lanes": 272,
+          "checks": 153550592,
+          "mean_passes": 5.069362745098039,
+          "required_checks_per_protocol_clock": 221.87463008996212,
+          "waiting_complete_words_peak": 1,
+          "waiting_coded_dp_symbols_peak": 16384,
+          "peak_wait_clocks": 21.436235294117647,
+          "last_word_wait_clocks": 0.0,
+          "nominal_fifo_dp_symbols": 57344,
+          "ideal_compute_limited_delivered_gbps": 127.84485676225853,
+          "protocol_limited_delivered_gbps": 104.28503787878788,
+          "upper_bound_delivered_gbps": 104.28503787878788
+        }
+      ],
+      "damaged_before_crc": 0,
+      "wrong_bits_before_crc": 0,
+      "crc_misses": 0,
+      "delivered_wrong_bits": 0,
+      "inner_constituents_weight_at_least_three": 0,
+      "inner_residual_triples": 0
+    },
+    {
+      "target": 0.016,
+      "frames": 32768,
+      "rejected": 0,
+      "mean_passes": 5.407536764705882,
+      "traces": [
+        {
+          "words": 16320,
+          "lanes": 264,
+          "checks": 655175424,
+          "mean_passes": 5.407536764705882,
+          "required_checks_per_protocol_clock": 236.6757479580966,
+          "waiting_complete_words_peak": 1,
+          "waiting_coded_dp_symbols_peak": 16384,
+          "peak_wait_clocks": 79.88705882352942,
+          "last_word_wait_clocks": 0.0,
+          "nominal_fifo_dp_symbols": 57344,
+          "ideal_compute_limited_delivered_gbps": 116.32476177861031,
+          "protocol_limited_delivered_gbps": 104.28503787878788,
+          "upper_bound_delivered_gbps": 104.28503787878788
+        },
+        {
+          "words": 16320,
+          "lanes": 272,
+          "checks": 655175424,
+          "mean_passes": 5.407536764705882,
+          "required_checks_per_protocol_clock": 236.6757479580966,
+          "waiting_complete_words_peak": 1,
+          "waiting_coded_dp_symbols_peak": 16384,
+          "peak_wait_clocks": 52.59294117647059,
+          "last_word_wait_clocks": 0.0,
+          "nominal_fifo_dp_symbols": 57344,
+          "ideal_compute_limited_delivered_gbps": 119.84975455978031,
+          "protocol_limited_delivered_gbps": 104.28503787878788,
+          "upper_bound_delivered_gbps": 104.28503787878788
+        }
+      ],
+      "damaged_before_crc": 0,
+      "wrong_bits_before_crc": 0,
+      "crc_misses": 0,
+      "delivered_wrong_bits": 0,
+      "inner_constituents_weight_at_least_three": 0,
+      "inner_residual_triples": 0
+    },
+    {
+      "target": 0.0165,
+      "frames": 32768,
+      "rejected": 0,
+      "mean_passes": 5.81734068627451,
+      "traces": [
+        {
+          "words": 16320,
+          "lanes": 264,
+          "checks": 704827136,
+          "mean_passes": 5.81734068627451,
+          "required_checks_per_protocol_clock": 254.61194587476325,
+          "waiting_complete_words_peak": 2,
+          "waiting_coded_dp_symbols_peak": 32768,
+          "peak_wait_clocks": 194.5289696969697,
+          "last_word_wait_clocks": 0.0,
+          "nominal_fifo_dp_symbols": 57344,
+          "ideal_compute_limited_delivered_gbps": 108.13023680177943,
+          "protocol_limited_delivered_gbps": 104.28503787878788,
+          "upper_bound_delivered_gbps": 104.28503787878788
+        },
+        {
+          "words": 16320,
+          "lanes": 272,
+          "checks": 704827136,
+          "mean_passes": 5.81734068627451,
+          "required_checks_per_protocol_clock": 254.61194587476325,
+          "waiting_complete_words_peak": 1,
+          "waiting_coded_dp_symbols_peak": 16384,
+          "peak_wait_clocks": 114.90635294117646,
+          "last_word_wait_clocks": 0.0,
+          "nominal_fifo_dp_symbols": 57344,
+          "ideal_compute_limited_delivered_gbps": 111.40691064425761,
+          "protocol_limited_delivered_gbps": 104.28503787878788,
+          "upper_bound_delivered_gbps": 104.28503787878788
+        }
+      ],
+      "damaged_before_crc": 0,
+      "wrong_bits_before_crc": 0,
+      "crc_misses": 0,
+      "delivered_wrong_bits": 0,
+      "inner_constituents_weight_at_least_three": 0,
+      "inner_residual_triples": 0
+    },
+    {
+      "target": 0.01675,
+      "frames": 8192,
+      "rejected": 0,
+      "mean_passes": 6.0549019607843135,
+      "traces": [
+        {
+          "words": 4080,
+          "lanes": 264,
+          "checks": 183402496,
+          "mean_passes": 6.0549019607843135,
+          "required_checks_per_protocol_clock": 265.0094696969697,
+          "waiting_complete_words_peak": 21,
+          "waiting_coded_dp_symbols_peak": 344064,
+          "peak_wait_clocks": 3540.4841069518716,
+          "last_word_wait_clocks": 3285.9689982174687,
+          "nominal_fifo_dp_symbols": 57344,
+          "ideal_compute_limited_delivered_gbps": 103.88779703412543,
+          "protocol_limited_delivered_gbps": 104.28503787878788,
+          "upper_bound_delivered_gbps": 103.88779703412543
+        },
+        {
+          "words": 4080,
+          "lanes": 272,
+          "checks": 183402496,
+          "mean_passes": 6.0549019607843135,
+          "required_checks_per_protocol_clock": 265.0094696969697,
+          "waiting_complete_words_peak": 2,
+          "waiting_coded_dp_symbols_peak": 32768,
+          "peak_wait_clocks": 179.2150588235294,
+          "last_word_wait_clocks": 9.720470588235294,
+          "nominal_fifo_dp_symbols": 57344,
+          "ideal_compute_limited_delivered_gbps": 107.03591209576558,
+          "protocol_limited_delivered_gbps": 104.28503787878788,
+          "upper_bound_delivered_gbps": 104.28503787878788
+        }
+      ],
+      "damaged_before_crc": 0,
+      "wrong_bits_before_crc": 0,
+      "crc_misses": 0,
+      "delivered_wrong_bits": 0,
+      "inner_constituents_weight_at_least_three": 0,
+      "inner_residual_triples": 0
+    },
+    {
+      "target": 0.0168,
+      "frames": 512,
+      "rejected": 0,
+      "mean_passes": 6.129411764705883,
+      "traces": [
+        {
+          "words": 255,
+          "lanes": 264,
+          "checks": 11603712,
+          "mean_passes": 6.129411764705883,
+          "required_checks_per_protocol_clock": 268.27059659090907,
+          "waiting_complete_words_peak": 6,
+          "waiting_coded_dp_symbols_peak": 98304,
+          "peak_wait_clocks": 896.1765989304813,
+          "last_word_wait_clocks": 702.3804919786096,
+          "nominal_fifo_dp_symbols": 57344,
+          "ideal_compute_limited_delivered_gbps": 102.62492554106824,
+          "protocol_limited_delivered_gbps": 104.28503787878788,
+          "upper_bound_delivered_gbps": 102.62492554106824
+        },
+        {
+          "words": 255,
+          "lanes": 272,
+          "checks": 11603712,
+          "mean_passes": 6.129411764705883,
+          "required_checks_per_protocol_clock": 268.27059659090907,
+          "waiting_complete_words_peak": 2,
+          "waiting_coded_dp_symbols_peak": 32768,
+          "peak_wait_clocks": 240.7604705882353,
+          "last_word_wait_clocks": 0.0,
+          "nominal_fifo_dp_symbols": 57344,
+          "ideal_compute_limited_delivered_gbps": 105.73477176958545,
+          "protocol_limited_delivered_gbps": 104.28503787878788,
+          "upper_bound_delivered_gbps": 104.28503787878788
+        }
+      ],
+      "damaged_before_crc": 0,
+      "wrong_bits_before_crc": 0,
+      "crc_misses": 0,
+      "delivered_wrong_bits": 0,
+      "inner_constituents_weight_at_least_three": 0,
+      "inner_residual_triples": 0
+    },
+    {
+      "target": 0.017,
+      "frames": 65536,
+      "rejected": 32,
+      "mean_passes": 6.282261029411765,
+      "traces": [
+        {
+          "words": 32640,
+          "lanes": 264,
+          "checks": 1522313472,
+          "mean_passes": 6.282261029411765,
+          "required_checks_per_protocol_clock": 274.9604658647017,
+          "waiting_complete_words_peak": 1302,
+          "waiting_coded_dp_symbols_peak": 21331968,
+          "peak_wait_clocks": 229860.31503743315,
+          "last_word_wait_clocks": 229859.41972192514,
+          "nominal_fifo_dp_symbols": 57344,
+          "ideal_compute_limited_delivered_gbps": 100.07914017856106,
+          "protocol_limited_delivered_gbps": 104.23411745013613,
+          "upper_bound_delivered_gbps": 100.07914017856106
+        },
+        {
+          "words": 32640,
+          "lanes": 272,
+          "checks": 1522313472,
+          "mean_passes": 6.282261029411765,
+          "required_checks_per_protocol_clock": 274.9604658647017,
+          "waiting_complete_words_peak": 354,
+          "waiting_coded_dp_symbols_peak": 5799936,
+          "peak_wait_clocks": 60418.99670588235,
+          "last_word_wait_clocks": 60271.14164705882,
+          "nominal_fifo_dp_symbols": 57344,
+          "ideal_compute_limited_delivered_gbps": 103.11184139609323,
+          "protocol_limited_delivered_gbps": 104.23411745013613,
+          "upper_bound_delivered_gbps": 103.11184139609323
+        }
+      ],
+      "damaged_before_crc": 19,
+      "wrong_bits_before_crc": 154,
+      "crc_misses": 0,
+      "delivered_wrong_bits": 0,
+      "inner_constituents_weight_at_least_three": 36,
+      "inner_residual_triples": 81
+    },
+    {
+      "target": 0.0172,
+      "frames": 8192,
+      "rejected": 26,
+      "mean_passes": 6.449754901960785,
+      "traces": [
+        {
+          "words": 4080,
+          "lanes": 264,
+          "checks": 195362560,
+          "mean_passes": 6.449754901960785,
+          "required_checks_per_protocol_clock": 282.2912967566288,
+          "waiting_complete_words_peak": 263,
+          "waiting_coded_dp_symbols_peak": 4308992,
+          "peak_wait_clocks": 47956.69949376114,
+          "last_word_wait_clocks": 47952.222916221035,
+          "nominal_fifo_dp_symbols": 57344,
+          "ideal_compute_limited_delivered_gbps": 97.21826659110118,
+          "protocol_limited_delivered_gbps": 103.95405509255149,
+          "upper_bound_delivered_gbps": 97.21826659110118
+        },
+        {
+          "words": 4080,
+          "lanes": 272,
+          "checks": 195362560,
+          "mean_passes": 6.449754901960785,
+          "required_checks_per_protocol_clock": 282.2912967566288,
+          "waiting_complete_words_peak": 149,
+          "waiting_coded_dp_symbols_peak": 2441216,
+          "peak_wait_clocks": 26231.40894117647,
+          "last_word_wait_clocks": 26202.119529411764,
+          "nominal_fifo_dp_symbols": 57344,
+          "ideal_compute_limited_delivered_gbps": 100.1642746696194,
+          "protocol_limited_delivered_gbps": 103.95405509255149,
+          "upper_bound_delivered_gbps": 100.1642746696194
+        }
+      ],
+      "damaged_before_crc": 13,
+      "wrong_bits_before_crc": 78,
+      "crc_misses": 0,
+      "delivered_wrong_bits": 0,
+      "inner_constituents_weight_at_least_three": 20,
+      "inner_residual_triples": 32
+    }
+  ],
+  "clipped": [
+    {
+      "target": 0.016,
+      "totals": {
+        "frames": 32768,
+        "words": 16320,
+        "coded_bits": 1069547520,
+        "application_bits": 923795456,
+        "hard_errors_before_quantization": 17111040,
+        "hard_errors_after_quantization": 19611331,
+        "known_application_errors": 116591,
+        "invalid_words": 52,
+        "undetected_wrong_words": 1,
+        "delivered_frames": 32611,
+        "delivered_application_errors": 0,
+        "crc_failed_frames": 146,
+        "corrupt_payload_frames_before_crc": 146,
+        "crc_missed_corrupt_payload_frames": 0,
+        "sequence_failed_frames": 58,
+        "frames_rejected_by_fec": 156,
+        "rejected_frames": 157
+      }
+    },
+    {
+      "target": 0.0165,
+      "totals": {
+        "frames": 32768,
+        "words": 16320,
+        "coded_bits": 1069547520,
+        "application_bits": 923795456,
+        "hard_errors_before_quantization": 17645957,
+        "hard_errors_after_quantization": 20227305,
+        "known_application_errors": 10199,
+        "invalid_words": 11,
+        "undetected_wrong_words": 2,
+        "delivered_frames": 32733,
+        "delivered_application_errors": 0,
+        "crc_failed_frames": 32,
+        "corrupt_payload_frames_before_crc": 32,
+        "crc_missed_corrupt_payload_frames": 0,
+        "sequence_failed_frames": 7,
+        "frames_rejected_by_fec": 33,
+        "rejected_frames": 35
+      }
+    }
+  ],
+  "queue_model": "No overhead, one pool, whole-word admissions, exact protocol mean cadence, independent seeds concatenated in numeric order; hardware may also store in-flight words outside front FIFO.",
+  "forced_six_service": {
+    "words": 4080,
+    "lanes": 264,
+    "checks": 181739520,
+    "mean_passes": 6.0,
+    "required_checks_per_protocol_clock": 262.60653409090907,
+    "waiting_complete_words_peak": 0,
+    "waiting_coded_dp_symbols_peak": 0,
+    "peak_wait_clocks": 0.0,
+    "last_word_wait_clocks": 0.0,
+    "nominal_fifo_dp_symbols": 57344
+  },
+  "peripherals": {
+    "lut": 20868,
+    "bram36": 36.0,
+    "uram": 16
+  },
+  "available_combined_72bit_macros_for_core": 788.0,
+  "port_bits_each_direction": 56736.0,
+  "previous_direct_6pass_bits_each_direction": 57516.19069239501,
+  "best_frozen_tile_hard_macros_per_check": 3.171875,
+  "best_frozen_tile": "wp2-qc-forward-1-block-block-bounded-inferred-32lane-synth",
+  "relaxed_minimum_macros_under_frozen_tiles": {
+    "264": 837.375,
+    "272": 862.75
+  },
+  "directed": {
+    "scattered_corrected": 114,
+    "cluster_weight": 3,
+    "cluster_corrected_to_transmitted": false,
+    "cluster_reported_valid": false,
+    "qc_alternate_coded_distance": 1192,
+    "delivered_alternate_payload_bit_errors": 15,
+    "alternate_word_fec_valid": true,
+    "equal_crc32": 1121164069
+  },
+  "fixed_point_examples": [
+    {
+      "target": 0.016,
+      "clip": false,
+      "word": 5,
+      "passes": 7
+    },
+    {
+      "target": 0.016,
+      "clip": true,
+      "word": 58,
+      "passes": 7
+    },
+    {
+      "target": 0.0165,
+      "clip": false,
+      "word": 5,
+      "passes": 7
+    }
+  ],
+  "log10_frame_reject_slope_per_percentage_point": 40.64566783214303,
+  "per_low_point_bits": 7390363648,
+  "each_low_point_zero_bit_95_upper_if_iid": 4.0535654476996324e-10,
+  "independent_zero_superframe_95_upper": 0.005833955600556273,
+  "required_independent_zero_bits_at_95_for_1e_minus15": 2995732273553989,
+  "crc_uniform_conditional_miss_probability": 2.3283064365386963e-10,
+  "unconditional_ber_floor_established": false,
+  "inputs_sha256": {
+    "tools/wp2_fec.cpp": "789438a35ab600ce0713a181786f1b601c78a5dd1871d956d2c284d3a600232d",
+    "neon100g/fec/bch.hpp": "08894c54fb1055384f450163c9c9f9627a63b3ccf39201c333a6b188d4fa0a60",
+    "neon100g/fec/product.hpp": "85a938eb2be7ffe2a5676097e84e98be5570fad713f26f30b5a2e653e0414d49",
+    "neon100g/fec/qc_ldpc.hpp": "ea60b05976747f76c0c922d4ed4654d355edbc85e16ed232ca3b8ada83ae0789",
+    "neon100g/fec/syndrome_span.hpp": "5b12a76112d3ccf26b5a893575f6b7a3d56d6753ca845039a3382b26b53e7fb5",
+    "tools/wp2_qc_floor.cpp": "52fbae838226787b8d99ae03bca1faba76811f4e4819e195226d134a0e8b3d98"
+  },
+  "reference_sha256": {
+    "wp2-qc-adaptive.json": "0110929985db609dae580927cba6c9f131c11425d6a286e9aa2786c1837d0258",
+    "wp2-qc-quantization.json": "d4c0444176981d1dc8fca3581e380476b6fb77a0727e0379c5f4c9822b942936",
+    "wp2-qc-gate.json": "bc3654985dbbcdcdff05b65bbc049744a2aa9078208256af872078c5873b2b18",
+    "wp2-qc-working-points.json": "fc5bc8d50899fcd3728716d31016e0eecae8c31e7d750c6f66cd79b787110ad1",
+    "wp2-qc-outer-exhaustive-xsim.json": "7f93bafbde7cae985280f97b53c165ce70a41dd3aa5874fcb14c8ca221ae2193"
+  }
+}

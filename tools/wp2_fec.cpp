@@ -35,8 +35,8 @@ static Bits make_records(unsigned payload_seed=0x71000321) {
     }
     return bytes;
 }
-template<class Codec>
-static void measure(Codec& codec,const Bits& bytes,double sigma,const std::string& label,unsigned noise_seed) {
+template<class Codec,class Observer>
+static void measure_observed(Codec& codec,const Bits& bytes,double sigma,const std::string& label,unsigned noise_seed,Observer observe) {
     const int total_info=WORDS*Codec::K, frame_bits=bytes.size()*8;
     if(total_info<frame_bits || WORDS*Codec::N!=FRAMES*4080*8) throw std::logic_error("Frame budget");
     std::mt19937 fill(0x60652), rng(noise_seed);
@@ -62,6 +62,7 @@ static void measure(Codec& codec,const Bits& bytes,double sigma,const std::strin
             pre+=signed_distance<0;post+=(llr[j]<0)!=bool(word[j]);zeros+=llr[j]==0;
         }
         auto d=codec.decode(llr);
+        observe(w,word,llr,d);
         if(int(d.info.size())!=Codec::K) throw std::logic_error("Information length");
         if(window_setting && std::abs(w-center)<=1) {
             const std::string stem="window-"+std::to_string(w);
@@ -138,6 +139,11 @@ static void measure(Codec& codec,const Bits& bytes,double sigma,const std::strin
     for(auto kv:histogram) {if(comma) out<<',';comma=true;out<<'"'<<kv.first<<"\":"<<kv.second;}
     out<<"}}\n";
 }
+template<class Codec>
+static void measure(Codec& codec,const Bits& bytes,double sigma,const std::string& label,unsigned noise_seed) {
+    measure_observed(codec,bytes,sigma,label,noise_seed,[](int,const Bits&,const Soft&,const DecodeResult&){});
+}
+
 static void component_tests() {
     Bch2 bch(8,0x11d,true);
     Bits msg(256);

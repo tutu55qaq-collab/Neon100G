@@ -1,0 +1,20 @@
+{
+  "source": "XSim ready/valid FIFO-to-column-pair boundary",
+  "chunk_mismatches": 0,
+  "counters": {
+    "chunks": 131072,
+    "pairs": 4096,
+    "simultaneous": 4013,
+    "stalled": 4059
+  },
+  "inputs_sha256": {
+    "rtl/qc_pair_buffer.sv": "237c76991fc3a3219e0d2cf98536c8e4cf800b64be176cad3bb0ffbd6b0ab911",
+    "sim/tb_qc_pair_buffer.sv": "4ca162e257699ffdd26e2b5948dc8834f1d6b50d48b010cca929fd9a1ea471de",
+    "tools/wp2_qc_pair_buffer.py": "b1677a696e168101bc14471b7d49830fe0fccdbe3b6db70b29e7655221df6b48"
+  },
+  "evidence_sha256": {
+    "compile.txt": "a2f4e61c3e26a77251a882e1fa315e7310c02c17d0c938d130affabd4e7ba6fb",
+    "elab.txt": "98e01f97f29a9908cba52b1cd083539d8e2d4b00548099285beed5cfc53db42d",
+    "sim.txt": "d4bde30c8768b25a116cbf7827f13cfa1e283d2b7b0fba07a2f4542c426c21c5"
+  }
+}

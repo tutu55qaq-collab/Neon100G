@@ -11,13 +11,13 @@ from wp2_qc_awgn import qc_model
 from wp2_qc_receiver import K,LOGIC,TABLES
 
 
-def run(mode,registered,banked=False):
-    name="wp2-qc-burst-"+("banked-" if banked else "registered-" if registered else "")+mode
+def run(mode,registered,banked=False,records=False,hard=False):
+    name="wp2-qc-burst-"+("hard-cut-" if hard else "records-" if records else "banked-" if banked else "registered-" if registered else "")+mode
     logic=["rtl/llr_rate_fifo.sv",*LOGIC,"rtl/qc_burst_receiver.sv"]
     base=logic+TABLES+["results/wp2-qc-base.txt","tools/wp2_qc_tables.py"]
     if mode=="ooc":
         files=base+[TCL,XDC]
-        route_payload(name,"neon_qc_burst_receiver",stage(name,files),files,["2"] if banked else ["1"] if registered else [])
+        route_payload(name,"neon_qc_burst_receiver",stage(name,files),files,["4"] if hard else ["3"] if records else ["2"] if banked else ["1"] if registered else [])
         return
     sources,model,env,exe=qc_model()
     tb="sim/tb_qc_burst.sv"
@@ -50,7 +50,7 @@ def run(mode,registered,banked=False):
                         ("info",(x for _,_,bits in noisy for x in bits),"x"),("app",app,"02x")):
         (work/f"burst-{key}.mem").write_bytes("".join(format(x,fmt)+"\n" for x in seq).encode("ascii"))
     run_tool(DEFAULT_BIN,"xvlog",["--sv",*[f for f in logic if f.endswith(".sv")],tb],work,"compile.txt")
-    bench="tb_qc_burst_banked" if banked else "tb_qc_burst_registered" if registered else "tb_qc_burst"
+    bench="tb_qc_burst_hard_register" if hard else "tb_qc_burst_record_register" if records else "tb_qc_burst_banked" if banked else "tb_qc_burst_registered" if registered else "tb_qc_burst"
     run_tool(DEFAULT_BIN,"xelab",["--mt","2","-L","unisims_ver","--timescale","1ns/1ps",bench,"-s","burst"],work,"elab.txt")
     run_tool(DEFAULT_BIN,"xsim",["burst","-R"],work,"sim.txt")
     log=(work/"sim.txt").read_text(errors="replace")
@@ -61,7 +61,7 @@ def run(mode,registered,banked=False):
         raise ValueError("Incomplete burst test")
     publish(name,work,files,["burst-llr.mem","burst-info.mem","burst-app.mem","compile.txt","elab.txt","sim.txt"],
             {"source":"Vivado 2019.1 full native XSim, real 100/112-DP ingress rate FIFO, six QC passes, 57 BCH constituents, CRC and actual application handshakes",
-             "clock_mhz":312.5,"registered_check":registered or banked,"elastic_bank_pipeline":banked,"word_noise_seeds":[seed for seed,_,_ in noisy],"outer_geometry":[1023,824],
+             "clock_mhz":312.5,"registered_check":registered or banked or records or hard,"elastic_bank_pipeline":banked or records or hard,"registered_records":records or hard,"registered_hard_bits":hard,"word_noise_seeds":[seed for seed,_,_ in noisy],"outer_geometry":[1023,824],
              "all_words_used_six_iterations":True,"native_counters":counters,"application_bit_mismatches":0,
              "application_gbps_at_nominal_clock":counters["bytes"]*8*.3125/counters["ticks"],
              "real_ingress_zero_backpressure":counters["input_stalls"]==0,"transmitted_payload_reference":"terminal scoreboard only"})
@@ -70,4 +70,6 @@ def run(mode,registered,banked=False):
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__);p.add_argument("mode",choices=("xsim","ooc"))
     p.add_argument("--registered-check",action="store_true");p.add_argument("--banked",action="store_true")
-    a=p.parse_args();run(a.mode,a.registered_check,a.banked)
+    p.add_argument("--record-register",action="store_true")
+    p.add_argument("--hard-register",action="store_true")
+    a=p.parse_args();run(a.mode,a.registered_check,a.banked,a.record_register,a.hard_register)

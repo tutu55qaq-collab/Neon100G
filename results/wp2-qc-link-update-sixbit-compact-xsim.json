@@ -1,0 +1,37 @@
+{
+  "source": "Native XSim, 29 coloured hardware posterior banks with no input crossbar, real check updates across all layers",
+  "lanes": 8,
+  "words": 2,
+  "forced_passes": 6,
+  "active_edges": 2549760,
+  "lifted_checks": 89088,
+  "groups": 11136,
+  "posterior_magnitude_limit": 31,
+  "compressed_address_lifetimes": true,
+  "clamped_writes": 8963,
+  "posterior_and_message_mismatches": 0,
+  "terminal_outer_hard_bit_mismatches": 0,
+  "channel_sha256": "365acb161599694fa05a5db3678304008565ed15dd058d5e7214f4e365b4c30e",
+  "inputs_sha256": {
+    "rtl/qc_min_sum_lane.sv": "b762078300e9e0dd0ec676d1de8cfff36543c43921d64b9cfe6c442d1c7941fb",
+    "rtl/qc_wide_post.sv": "9957edea024452948e2efd86bdd5ec7b9a0e28383c57fd297410a93e4a84e971",
+    "rtl/qc_link_update.sv": "2968db843ef8975447693a870a43198df9d4b8ca150d821624fb63a5e93808b3",
+    "rtl/qc_link_banks.mem": "e811c52824ea6341a0abbfdc4153b8c99ba18a70ef587615647eef578f24ad1f",
+    "rtl/qc_link_slots.mem": "41d55a7decf2120ed9ebd2d429219297d4774270c75b75305b29f9a47d976b15",
+    "rtl/qc_link_layout.svh": "2dcc796e48a9a382296578a434b03383351705a496f12ef3241da0b51a895812",
+    "results/wp2-qc-base.txt": "727cc50cef95733e434111894f64acb3ea6708b21bb4e900da9a9a72de627a82",
+    "tools/wp2_qc_lane.py": "3f8c9a49b9701e02b159c3309e604e9ccbdb3a46dc5f91cf8d5baedee3629137",
+    "tools/wp2_qc_link_banks.py": "901f8375a566d58000bf4b72a7efccc5d030c8622b57fa59738cbec2d2594024",
+    "tools/wp2_qc_link_update.py": "57fe849cb3d8350961ad4ce989beff05a73222b370f03b0e1e06eba117bb4d1b",
+    "sim/tb_qc_link_update.sv": "68e3f32f07275ee5999b0fad286f9af17f1317b83d0ecd4ae3b924977f3d1517"
+  },
+  "evidence_sha256": {
+    "link-width.svh": "fca18e9f28cdb580bece9af2fac58d508784959f0396ebe18f2877a6d2a9c442",
+    "seed.txt": "cfda837caecefd9680e90e33e9b0372589f4e703d9abc61aacc4bcaaa3afbee4",
+    "requests.txt": "23cea8629896a504633d8e2035de569a88b0d59e7b0c142dc592054692ac6ad0",
+    "responses.txt": "0334b7059a6a4e354c9e60f12cefc0ece747dc8290f2e206df7550a1be33beda",
+    "compile.txt": "3fc3dcf5275f1856c20f04ee523d6632968736725968193bff4d978e0ce37059",
+    "elab.txt": "65f1e7bd2c2f4ebcba6cd378fc83d7e676c1f44840f3c87a83ceff826b3d0936",
+    "sim.txt": "2ced0a3327c2ed189373fff76d85bd2875427fe8b0084fea61a81c56ee0541a8"
+  }
+}

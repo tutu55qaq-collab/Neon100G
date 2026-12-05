@@ -43,7 +43,27 @@ module neon_qc_bit_records(
     end
 endmodule
 
-module neon_qc_payload_receiver #(parameter REGISTER_CHECK=0,SEVEN_PASSES=0)(
+module neon_qc_elastic_boundary #(parameter W=1)(input wire clk,rst,iv,input wire [W-1:0] id,
+    output wire ir,output wire ov,output wire [W-1:0] od,input wire outr);
+    reg [1:0] used;reg [W-1:0] head,tail;
+    assign ir=!used[1];assign ov=|used;assign od=head;
+    wire put=iv && ir,take=ov && outr;
+    always @(posedge clk) begin
+        if(rst) used<=0;
+        else begin
+            case({put,take})
+                2'b10: used<=used+1'b1;
+                2'b01: used<=used-1'b1;
+                default: used<=used;
+            endcase
+            if(put && (!ov || take)) head<=id;
+            else if(take) head<=tail;
+            if(put && ov && !take) tail<=id;
+        end
+    end
+endmodule
+
+module neon_qc_payload_receiver #(parameter REGISTER_CHECK=0,SEVEN_PASSES=0,REGISTER_RECORDS=0,REGISTER_HARD=0)(
     input wire clk,rst,input wire [63:0] sequence_base,input wire in_valid,
     input wire signed [3:0] llr,output wire in_ready,
     output wire out_valid,input wire out_ready,output wire [511:0] payload,output wire [63:0] keep,
@@ -53,8 +73,20 @@ module neon_qc_payload_receiver #(parameter REGISTER_CHECK=0,SEVEN_PASSES=0)(
     wire [2:0] iterations;
     wire [511:0] data;
     neon_qc_layered_word #(.REGISTER_CHECK(REGISTER_CHECK),.SEVEN_PASSES(SEVEN_PASSES)) inner_word(clk,rst,in_valid,llr,in_ready,hv,hr,hb,hl,iterations);
-    neon_qc_outer_word outer_word(clk,rst,hv,hb,hr,iv,ir,ib,il,word_ok);
+    wire bv,bb,br;
+    if(REGISTER_HARD) begin
+        neon_qc_elastic_boundary hard_boundary(clk,rst,hv,hb,hr,bv,bb,br);
+    end else begin assign {bv,bb}={hv,hb};assign hr=br;end
+    neon_qc_outer_word outer_word(clk,rst,bv,bb,br,iv,ir,ib,il,word_ok);
     neon_qc_bit_records records(clk,rst,iv,ib,word_ok,il,ir,rv,rr,data,rf);
-    neon_checked_payload application(clk,rst,sequence_base,rv,data,rf,rr,out_valid,out_ready,
+    wire av,ar,af;wire [511:0] ad;
+    if(REGISTER_RECORDS) begin : record_boundary
+        // The second slot absorbs the transfer already in flight when the
+        // application stops. Only local occupancy drives the writer's ready.
+        neon_qc_elastic_boundary #(.W(513)) cut(clk,rst,rv,{rf,data},rr,av,{af,ad},ar);
+    end else begin
+        assign av=rv;assign rr=ar;assign {af,ad}={rf,data};
+    end
+    neon_checked_payload application(clk,rst,sequence_base,av,ad,af,ar,out_valid,out_ready,
                                      payload,keep,out_last,decision,crc_ok,seq_ok,fec_ok);
 endmodule

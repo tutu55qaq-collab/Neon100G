@@ -1,0 +1,149 @@
+{
+  "source": "Independent scalar Python min-sum, paired native C++ AWGN and exhaustive signed seven-bit comparator inputs",
+  "examples": [
+    {
+      "target": 0.016,
+      "clip": false,
+      "word": 5,
+      "passes": 7,
+      "inner_hard_bits": 58112,
+      "channel_sha256": "365acb161599694fa05a5db3678304008565ed15dd058d5e7214f4e365b4c30e",
+      "counter_reference": {
+        "name": "qc_bch",
+        "n": 65536,
+        "k": 56972,
+        "frames": 512,
+        "words": 255,
+        "coded_bits": 16711680,
+        "application_bits": 14434304,
+        "payload_bytes_per_frame": 3524,
+        "maximum_integer_payload_bytes_per_frame": 3534,
+        "information_padding_bits": 44404,
+        "hard_errors_before_quantization": 268067,
+        "hard_errors_after_quantization": 306689,
+        "zero_llrs": 322622,
+        "invalid_words": 0,
+        "undetected_wrong_words": 0,
+        "information_bit_errors": 0,
+        "crc_failed_frames": 0,
+        "sequence_failed_frames": 0,
+        "corrupt_payload_frames_before_crc": 0,
+        "crc_missed_corrupt_payload_frames": 0,
+        "wrong_payload_bits_passing_crc_alone": 0,
+        "frames_rejected_by_fec": 0,
+        "delivered_corrupt_frames": 0,
+        "delivered_frames": 512,
+        "known_application_errors": 0,
+        "delivered_application_errors": 0,
+        "iteration_histogram": {
+          "4": 4,
+          "5": 134,
+          "6": 105,
+          "7": 12
+        }
+      }
+    },
+    {
+      "target": 0.016,
+      "clip": true,
+      "word": 58,
+      "passes": 7,
+      "inner_hard_bits": 58112,
+      "channel_sha256": "365acb161599694fa05a5db3678304008565ed15dd058d5e7214f4e365b4c30e",
+      "counter_reference": {
+        "name": "qc_bch",
+        "n": 65536,
+        "k": 56972,
+        "frames": 512,
+        "words": 255,
+        "coded_bits": 16711680,
+        "application_bits": 14434304,
+        "payload_bytes_per_frame": 3524,
+        "maximum_integer_payload_bytes_per_frame": 3534,
+        "information_padding_bits": 44404,
+        "hard_errors_before_quantization": 268067,
+        "hard_errors_after_quantization": 306689,
+        "zero_llrs": 322622,
+        "invalid_words": 2,
+        "undetected_wrong_words": 0,
+        "information_bit_errors": 5162,
+        "crc_failed_frames": 6,
+        "sequence_failed_frames": 5,
+        "corrupt_payload_frames_before_crc": 6,
+        "crc_missed_corrupt_payload_frames": 0,
+        "wrong_payload_bits_passing_crc_alone": 0,
+        "frames_rejected_by_fec": 6,
+        "delivered_corrupt_frames": 0,
+        "delivered_frames": 506,
+        "known_application_errors": 5138,
+        "delivered_application_errors": 0,
+        "iteration_histogram": {
+          "4": 4,
+          "5": 134,
+          "6": 105,
+          "7": 12
+        }
+      }
+    },
+    {
+      "target": 0.0165,
+      "clip": false,
+      "word": 5,
+      "passes": 7,
+      "inner_hard_bits": 58112,
+      "channel_sha256": "8b753424ca5e28cc3f8efe9063b4010ffc2610c1a6c8b8c2737ccb7b9af13169",
+      "counter_reference": {
+        "name": "qc_bch",
+        "n": 65536,
+        "k": 56972,
+        "frames": 512,
+        "words": 255,
+        "coded_bits": 16711680,
+        "application_bits": 14434304,
+        "payload_bytes_per_frame": 3524,
+        "maximum_integer_payload_bytes_per_frame": 3534,
+        "information_padding_bits": 44404,
+        "hard_errors_before_quantization": 276387,
+        "hard_errors_after_quantization": 316336,
+        "zero_llrs": 333283,
+        "invalid_words": 0,
+        "undetected_wrong_words": 0,
+        "information_bit_errors": 0,
+        "crc_failed_frames": 0,
+        "sequence_failed_frames": 0,
+        "corrupt_payload_frames_before_crc": 0,
+        "crc_missed_corrupt_payload_frames": 0,
+        "wrong_payload_bits_passing_crc_alone": 0,
+        "frames_rejected_by_fec": 0,
+        "delivered_corrupt_frames": 0,
+        "delivered_frames": 512,
+        "known_application_errors": 0,
+        "delivered_application_errors": 0,
+        "iteration_histogram": {
+          "5": 77,
+          "6": 147,
+          "7": 31
+        }
+      }
+    }
+  ],
+  "signed_values": 128,
+  "ordered_pairs": 16384,
+  "clamps": [
+    10,
+    15
+  ],
+  "normalized_range": [
+    0,
+    7
+  ],
+  "input_sha256": {
+    "tools/wp2_fec.cpp": "789438a35ab600ce0713a181786f1b601c78a5dd1871d956d2c284d3a600232d",
+    "neon100g/fec/bch.hpp": "08894c54fb1055384f450163c9c9f9627a63b3ccf39201c333a6b188d4fa0a60",
+    "neon100g/fec/product.hpp": "85a938eb2be7ffe2a5676097e84e98be5570fad713f26f30b5a2e653e0414d49",
+    "neon100g/fec/qc_ldpc.hpp": "ea60b05976747f76c0c922d4ed4654d355edbc85e16ed232ca3b8ada83ae0789",
+    "neon100g/fec/syndrome_span.hpp": "5b12a76112d3ccf26b5a893575f6b7a3d56d6753ca845039a3382b26b53e7fb5",
+    "tools/wp2_qc_profile.cpp": "6c0c84fc0caddad9a571da0079866f554430075ae7bb969ba1a3f789c3820351"
+  },
+  "runner_sha256": "809b6367b94feecfddc406993e456e6fa6ad68524398de4e3ba828d252d9590f"
+}

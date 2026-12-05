@@ -1,0 +1,31 @@
+{
+  "source": "Native XSim, 29 coloured hardware posterior banks with no input crossbar, real check updates across all layers",
+  "lanes": 8,
+  "words": 2,
+  "forced_passes": 6,
+  "active_edges": 2549760,
+  "lifted_checks": 89088,
+  "groups": 11136,
+  "posterior_and_message_mismatches": 0,
+  "terminal_outer_hard_bit_mismatches": 0,
+  "channel_sha256": "365acb161599694fa05a5db3678304008565ed15dd058d5e7214f4e365b4c30e",
+  "inputs_sha256": {
+    "rtl/qc_min_sum_lane.sv": "43e2752a171b0bfb2b1112d0939c9f4ad388d9c0a9eaf9d283b22abc2e82acab",
+    "rtl/qc_link_update.sv": "b920b3f006aa81246353742436294842106378b2166097576c057a0d0ceaa6e4",
+    "sim/tb_qc_link_update.sv": "0246badd4a162ce80e3a77e23be2b2596546cfb89d70c441183f81b289d5db66",
+    "rtl/qc_link_banks.mem": "e811c52824ea6341a0abbfdc4153b8c99ba18a70ef587615647eef578f24ad1f",
+    "results/wp2-qc-base.txt": "727cc50cef95733e434111894f64acb3ea6708b21bb4e900da9a9a72de627a82",
+    "tools/wp2_qc_lane.py": "3f8c9a49b9701e02b159c3309e604e9ccbdb3a46dc5f91cf8d5baedee3629137",
+    "tools/wp2_qc_link_banks.py": "69d15434e69323e069b7c03a5849fca8fd44eedeec61a2da1bb664265a9fcf51",
+    "tools/wp2_qc_link_update.py": "6a0ec557d1023de414a68a4b6f7a70c2c2b99cc49e8c48d65d3073334c0ccdfa"
+  },
+  "evidence_sha256": {
+    "link-width.svh": "5df7b8d6f7f85989423f9db8d956fd9f2e7e27c30d5a1d54b567a343db86e2e0",
+    "seed.txt": "cfda837caecefd9680e90e33e9b0372589f4e703d9abc61aacc4bcaaa3afbee4",
+    "requests.txt": "23cea8629896a504633d8e2035de569a88b0d59e7b0c142dc592054692ac6ad0",
+    "responses.txt": "ef2e47c322880d40fb2e825e341c613a2bcb83005c0a4ad7d67babdc11deb43b",
+    "compile.txt": "7288712585bc7702e973d56c980d2eae570c4ef784dbddf27806203ed79c0ce4",
+    "elab.txt": "61666f1354c2971eb796ab8780ab901bf19461b1a3c5589b80c5b9ea13602a70",
+    "sim.txt": "8696097dcd3ba76784e92313f411640bad4709e854111b631a04da61b94bd951"
+  }
+}

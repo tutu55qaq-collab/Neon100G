@@ -1,0 +1,172 @@
+// A context issues one complete layer in 256/L consecutive beats. A context
+// becomes eligible for its next layer only after the previous write retires.
+module neon_qc_matrix_engine #(parameter L=256,C=32,OUTER_EARLY=0,LINK_BANKS=0,POSTERIOR_CAP=0,COMPACT=0)(
+    input wire clk,rst,adaptive,input wire load,input wire [$clog2(C)-1:0] load_ctx,
+    input wire [6:0] pair_index,input wire [2047:0] channel_pair,output wire vacant,
+    input wire [$clog2(C)-1:0] emit_ctx,input wire [5:0] constituent,
+    input wire release_word,output wire done,output wire [2:0] emitted_passes,output wire [1022:0] hard,
+    input wire selected_for_output
+);
+    `include "rtl/qc_matrix_geometry.svh"
+    `include "rtl/qc_link_layout.svh"
+    localparam G=256/L,CW=$clog2(C);
+    localparam FREE=0,INPUT_WORD=1,READY=2,ISSUED=3,TEST=4,OUTPUT_WORD=5,OUTER_TEST=6;
+    reg [2:0] state[0:C-1],passes[0:C-1];
+    reg [4:0] next_layer[0:C-1];
+    reg [CW-1:0] cursor,burst_ctx;
+    reg [3:0] grp;
+    wire [CW-1:0] chosen;
+    reg [CW-1:0] candidate,verify_ctx,probe_candidate;
+    reg available,verify,probe_pending;
+    always @* begin
+        candidate=cursor;available=0;verify_ctx=0;verify=0;probe_candidate=0;probe_pending=0;
+        for(integer i=C-1;i>=0;i=i-1) begin
+            if(state[(cursor+i)%C]==READY) begin candidate=(cursor+i)%C;available=1;end
+            if(state[i]==TEST) begin verify_ctx=i;verify=1;end
+            if(OUTER_EARLY && state[i]==OUTER_TEST) begin probe_candidate=i;probe_pending=1;end
+        end
+    end
+    assign chosen=grp!=0?burst_ctx:candidate;
+    wire issue=!rst && (grp!=0 || available);
+    wire [4:0] layer=next_layer[chosen];
+    wire first=passes[chosen]==0;
+    assign vacant=state[load_ctx]==FREE;
+    assign done=state[emit_ctx]==OUTPUT_WORD;
+    assign emitted_passes=passes[emit_ctx];
+    reg probe_busy,probe_draining,probe_bad;
+    reg [CW-1:0] probe_ctx;reg [5:0] probe_group;
+    wire probe_read=OUTER_EARLY && probe_busy && !probe_draining && !(selected_for_output && done);
+    wire [CW-1:0] hard_read_ctx=probe_read?probe_ctx:emit_ctx;
+    wire [5:0] hard_read_group=probe_read?probe_group:constituent;
+    wire checked,checked_last,nonzero;
+    wire [L*203-1:0] results;
+    wire [L*40-1:0] new_messages;
+    wire retire;
+    wire [CW-1:0] wr_ctx;wire [4:0] wr_layer;wire [3:0] wr_group;
+    if(LINK_BANKS) begin : forwarded
+      localparam GB=G==1?1:$clog2(G);
+      wire [GB-1:0] returned_group;
+      assign wr_group=returned_group;
+      localparam [86:0] WIDTHS=POSTERIOR_CAP==31?{29{3'd6}}:QC_LINK_WIDTHS;
+      neon_qc_link_update #(.L(L),.C(C),.WIDTHS(WIDTHS),.STREAM_INPUT(1),.POSTERIOR_CAP(POSTERIOR_CAP),.COMPACT(COMPACT)) updates(
+        .clk(clk),.rst(rst),.seed(1'b0),.seed_ctx({CW{1'b0}}),.seed_bank(5'd0),.seed_row(5'd0),
+        .seed_group({GB{1'b0}}),.seed_data({(7*L){1'b0}}),.seed_ready(),
+        .issue(issue),.ctx(chosen),.layer(layer),.grp(grp[GB-1:0]),.first(first),.retire(retire),
+        .wr_ctx(wr_ctx),.wr_layer(wr_layer),.wr_group(returned_group),.updated(results),.new_state(new_messages),
+        .load(load),.load_ctx(load_ctx),.pair_index(pair_index),.channel_pair(channel_pair));
+    end else begin : column_storage
+    wire [L-1:0] valids;
+    assign retire=valids[0];
+    neon_qc_delay #(.WIDTH(CW+9),.DEPTH(7)) tags(clk,{chosen,layer,grp},{wr_ctx,wr_layer,wr_group});
+    wire [7*L-1:0] bank_data[0:35];
+    for(genvar b=0;b<36;b=b+1) begin : columns
+        neon_qc_matrix_bank #(.B(b),.L(L),.C(C)) bank(clk,load,load_ctx,pair_index,channel_pair,
+            issue,chosen,layer,grp,first,retire,wr_ctx,wr_layer,wr_group,results,bank_data[b]);
+    end
+    // One 40-bit sign/two-minimum state per lifted check and word context.
+    (* ram_style="block" *) reg [40*L-1:0] messages[0:C*29*G-1];
+    reg [40*L-1:0] old;
+    reg rv,clean,full;
+    reg [4:0] layer_q;
+    always @(posedge clk) begin
+        if(issue) old<=messages[(chosen*29+layer)*G+grp];
+        if(retire) messages[(wr_ctx*29+wr_layer)*G+wr_group]<=new_messages;
+        rv<=issue;clean<=first;layer_q<=layer;full<=qc_check_degree(layer)==29;
+    end
+    wire [L*7-1:0] edge_data[0:28];
+    for(genvar e=0;e<29;e=e+1) begin : gather
+        reg [5:0] bank_num[0:31];
+        initial for(integer r=0;r<32;r=r+1) bank_num[r]=qc_color(qc_check_column(r,e));
+        assign edge_data[e]=bank_data[bank_num[layer_q]];
+    end
+    for(genvar z=0;z<L;z=z+1) begin : lifted
+        wire [202:0] inputs;
+        for(genvar e=0;e<29;e=e+1) assign inputs[7*e+:7]=edge_data[e][7*z+:7];
+        neon_qc_min_sum_lane unit(clk,rst,rv,full,inputs,clean?40'd0:old[40*z+:40],
+                valids[z],results[203*z+:203],new_messages[40*z+:40]);
+    end
+    end
+
+    // Each column's final occurrence latches its natural-order hard
+    // decisions. A later layer cannot change those bits in the same pass.
+    wire [65535:0] verify_bits,emit_bits;
+    for(genvar c=0;c<256;c=c+1) begin : last_decisions
+        localparam R=qc_last_row(c),E=LINK_BANKS?qc_link_last_bank(c):qc_last_edge(c),SHIFT=qc_last_shift(c);
+        wire [255:0] check_verify,check_emit;
+        wire [L-1:0] updated_signs;
+        for(genvar z=0;z<L;z=z+1) assign updated_signs[z]=results[203*z+7*E+6];
+        for(genvar g=0;g<G;g=g+1) begin : sign_group
+            (* ram_style="distributed" *) reg [L-1:0] signs[0:C-1];
+            always @(posedge clk) if(retire && wr_layer==R && wr_group==g)
+                signs[wr_ctx]<=updated_signs;
+            assign check_verify[g*L+:L]=signs[verify_ctx],check_emit[g*L+:L]=signs[hard_read_ctx];
+        end
+        assign verify_bits[256*c+:256]={check_verify,check_verify}>>(256-SHIFT);
+        assign emit_bits[256*c+:256]={check_emit,check_emit}>>(256-SHIFT);
+    end
+    wire [28:0] bad_rows;
+    for(genvar r=0;r<29;r=r+1) begin : parity_row
+        localparam D=qc_check_degree(r);
+        wire [255:0] partial[0:D];
+        assign partial[0]=0;
+        for(genvar e=0;e<D;e=e+1) begin : term
+            localparam COL=qc_check_column(r,e),S=qc_check_shift(r,e);
+            wire [255:0] raw=verify_bits[256*COL+:256];
+            wire [255:0] rotated={raw,raw}>>S;
+            assign partial[e+1]=partial[e]^rotated;
+        end
+        assign bad_rows[r]=|partial[D];
+    end
+    wire [58111:0] outer_bits;
+    for(genvar k=0;k<58112;k=k+1) assign outer_bits[k]=emit_bits[(257*k)%58112];
+    wire [58310:0] padded={199'd0,outer_bits};
+    // Selecting one complete BCH constituent also handles the shortened tail.
+    wire [1022:0] portions[0:56];
+    for(genvar part=0;part<57;part=part+1) assign portions[part]=padded[1023*part+:1023];
+    assign hard=portions[hard_read_group];
+    if(OUTER_EARLY) begin
+        neon_qc_outer_probe probe(clk,rst,probe_read,probe_group==56,hard,checked,checked_last,nonzero);
+    end else begin assign {checked,checked_last,nonzero}=3'b000;end
+
+    always @(posedge clk) begin
+        if(rst) begin
+            for(integer k=0;k<C;k=k+1) begin state[k]<=FREE;passes[k]<=0;next_layer[k]<=0;end
+            cursor<=0;grp<=0;burst_ctx<=0;probe_busy<=0;probe_draining<=0;probe_bad<=0;probe_group<=0;probe_ctx<=0;
+        end else begin
+            if(load) begin
+                state[load_ctx]<=pair_index==127?READY:INPUT_WORD;
+                passes[load_ctx]<=0;next_layer[load_ctx]<=0;
+            end
+            if(issue) begin
+                if(grp==0) begin state[chosen]<=ISSUED;burst_ctx<=chosen;cursor<=chosen+1'b1;end
+                grp<=grp==G-1?4'd0:grp+1'b1;
+            end
+            if(retire && wr_group==G-1) begin
+                if(wr_layer==28) begin
+                    passes[wr_ctx]<=passes[wr_ctx]+1'b1;next_layer[wr_ctx]<=0;
+                    if(passes[wr_ctx]==(adaptive?6:5)) state[wr_ctx]<=OUTPUT_WORD;
+                    else state[wr_ctx]<=adaptive?TEST:READY;
+                end else begin next_layer[wr_ctx]<=wr_layer+1'b1;state[wr_ctx]<=READY;end
+            end
+            if(verify) begin
+                if(!(|bad_rows)) state[verify_ctx]<=OUTPUT_WORD;
+                else state[verify_ctx]<=OUTER_EARLY && passes[verify_ctx]==6?OUTER_TEST:READY;
+            end
+            if(!probe_busy && probe_pending) begin
+                probe_busy<=1;probe_ctx<=probe_candidate;probe_bad<=0;probe_group<=0;probe_draining<=0;
+            end
+            if(probe_read) begin
+                if(probe_group==56) probe_draining<=1;
+                else probe_group<=probe_group+1'b1;
+            end
+            if(checked) begin
+                probe_bad<=probe_bad || nonzero;
+                if(checked_last) begin
+                    state[probe_ctx]<=probe_bad || nonzero?READY:OUTPUT_WORD;
+                    probe_busy<=0;
+                end
+            end
+            if(release_word) state[emit_ctx]<=FREE;
+        end
+    end
+endmodule

@@ -1,0 +1,29 @@
+{
+  "source": "XSim from actual sixth-pass hard constituents, independent GF syndromes and per-word seven-pass software comparison",
+  "noise_seed": 28570723,
+  "words": 255,
+  "constituents": 14535,
+  "nonzero_words": 19,
+  "avoided_seventh_passes": 12,
+  "word_five_requires_seven": true,
+  "verdict_mismatches": 0,
+  "input_llr_sha256": "8b753424ca5e28cc3f8efe9063b4010ffc2610c1a6c8b8c2737ccb7b9af13169",
+  "inputs_sha256": {
+    "rtl/qc_outer_probe.sv": "57f5f67807d0cd716d6d06a1bf8519da9b1daccbd0f8a1fd98cb8ef5eec2112a",
+    "rtl/qc_outer_masks.svh": "eafc878ccda30054c614ed3a2f3a6f8e13a3ff4994d29144e24382011c07824f",
+    "sim/tb_qc_outer_probe.sv": "6997167b9e8f9fd6e1e34bc633c1358db1dd64a53b880da6a3e16714b1d28930",
+    "tools/wp2_qc_probe.py": "2617abc957bd700a2120ef70f1f50758a4dab736c353717c71c799176a1c7af3",
+    "tools/wp2_fec.cpp": "789438a35ab600ce0713a181786f1b601c78a5dd1871d956d2c284d3a600232d",
+    "neon100g/fec/bch.hpp": "08894c54fb1055384f450163c9c9f9627a63b3ccf39201c333a6b188d4fa0a60",
+    "neon100g/fec/product.hpp": "85a938eb2be7ffe2a5676097e84e98be5570fad713f26f30b5a2e653e0414d49",
+    "neon100g/fec/qc_ldpc.hpp": "98fe1c3ea856da1605dc8c17c97dc19edac54d83142df82ead9bbc4d1aeb870d",
+    "neon100g/fec/syndrome_span.hpp": "5b12a76112d3ccf26b5a893575f6b7a3d56d6753ca845039a3382b26b53e7fb5",
+    "tools/wp2_qc_profile.cpp": "7e779740208e2bdb345caa4b23345900129b73e2cb188074bed4c9d6eea30b12"
+  },
+  "evidence_sha256": {
+    "probes.txt": "23ae91fe4c18c5255867fcd6deb89729472b115db25ac5cd8853345cfaa0926c",
+    "compile.txt": "59a3d2240d608db9c495fb83ea496b63b2c5361a0d1b9d76ef0a014e2a4372fc",
+    "elab.txt": "9c28eceb91c30a8fe9974a605b81283ea2993fd2f3b4217462f0d3d81b4062b0",
+    "sim.txt": "7ad1c5176fe05554ac718bf4c244e13d159670961af91e3146da364d04732ae1"
+  }
+}

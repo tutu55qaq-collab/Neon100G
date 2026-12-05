@@ -1,0 +1,35 @@
+{
+  "source": "Native XSim, 29 coloured hardware posterior banks with no input crossbar, real check updates across all layers",
+  "lanes": 8,
+  "words": 2,
+  "forced_passes": 6,
+  "active_edges": 2549760,
+  "lifted_checks": 89088,
+  "groups": 11136,
+  "posterior_magnitude_limit": 31,
+  "clamped_writes": 8963,
+  "posterior_and_message_mismatches": 0,
+  "terminal_outer_hard_bit_mismatches": 0,
+  "channel_sha256": "365acb161599694fa05a5db3678304008565ed15dd058d5e7214f4e365b4c30e",
+  "inputs_sha256": {
+    "rtl/qc_min_sum_lane.sv": "b762078300e9e0dd0ec676d1de8cfff36543c43921d64b9cfe6c442d1c7941fb",
+    "rtl/qc_wide_post.sv": "9957edea024452948e2efd86bdd5ec7b9a0e28383c57fd297410a93e4a84e971",
+    "rtl/qc_link_update.sv": "7c60b69e98113fc46e0d745e02c1fed89d7b9025db0362b934cb3a2580fe7e4e",
+    "rtl/qc_link_banks.mem": "e811c52824ea6341a0abbfdc4153b8c99ba18a70ef587615647eef578f24ad1f",
+    "rtl/qc_link_layout.svh": "4f54fa79e0ea385290b21ea93cf729ee5cc60f49439169d0c6119a87bc791767",
+    "results/wp2-qc-base.txt": "727cc50cef95733e434111894f64acb3ea6708b21bb4e900da9a9a72de627a82",
+    "tools/wp2_qc_lane.py": "3f8c9a49b9701e02b159c3309e604e9ccbdb3a46dc5f91cf8d5baedee3629137",
+    "tools/wp2_qc_link_banks.py": "2a811fba6f9ad1af316f2333e11edef5acbdc00c5e5ef229da480119543dc930",
+    "tools/wp2_qc_link_update.py": "4b3242ed4505fcc7195f3869265ade355e2728181f6c04bd5f5c5eea89d71578",
+    "sim/tb_qc_link_update.sv": "d86051e6a895fd44ba71fc1a9dcd0568a18eaf30a0a870ebd03cabdd1a248a67"
+  },
+  "evidence_sha256": {
+    "link-width.svh": "545a9b484b76ed1bdfcb144f76ad03881642986c50049e6a4ede12b87ebf58b0",
+    "seed.txt": "cfda837caecefd9680e90e33e9b0372589f4e703d9abc61aacc4bcaaa3afbee4",
+    "requests.txt": "23cea8629896a504633d8e2035de569a88b0d59e7b0c142dc592054692ac6ad0",
+    "responses.txt": "0334b7059a6a4e354c9e60f12cefc0ece747dc8290f2e206df7550a1be33beda",
+    "compile.txt": "ca66815b529e16c0779478f8963f0e79acef88d808283342f02d52a171ee04df",
+    "elab.txt": "fb501520ff58776a3cbb04adfa4704fdb38dbc279fbb76ca63e89e1b21a50034",
+    "sim.txt": "4bc305aa8c31a456b03c69776292dd292aafca83862a3bec1939a58db4bb769e"
+  }
+}

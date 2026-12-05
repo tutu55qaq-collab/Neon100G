@@ -1,0 +1,60 @@
+{
+  "source": "Vivado 2019.1 XSim, real FIFO, all 29 QC layers, BCH x57, CRC, ordered 512-bit output",
+  "adaptive": true,
+  "sixth_outer_zero_stop": true,
+  "words": 9,
+  "noise_seed": 28570723,
+  "counters": {
+    "ticks": 6341,
+    "llrs": 589824,
+    "groups": 513,
+    "frames": 18,
+    "bytes": 63432,
+    "stalls": 0,
+    "first_app": 1472,
+    "interval_ticks": 4756,
+    "interval_bytes": 56384
+  },
+  "steady_application_gbps": 29.63835155592935,
+  "cold_start_application_gbps": 25.008673710771173,
+  "payload_bit_mismatches": 0,
+  "passes_full_gate": false,
+  "interval_frame_boundaries": [
+    2,
+    18
+  ],
+  "inputs_sha256": {
+    "rtl/llr_rate_fifo.sv": "5258a1285ccc4e3630ff39e68bd04e1bcb48c09ced10a281ffcd7b93e13cb3b1",
+    "rtl/qc_min_sum_lane.sv": "43e2752a171b0bfb2b1112d0939c9f4ad388d9c0a9eaf9d283b22abc2e82acab",
+    "rtl/qc_matrix_geometry.svh": "166f496f654f5f39ec952d4d3841e7e2ac8e03bbbc37609dae1023b8caa40a47",
+    "rtl/qc_load_cases.svh": "4ee759debc059693df6f4540cea06ad934333b443878e0cd5ab9e926df5b8ce7",
+    "rtl/qc_matrix_bank.sv": "8b8897bced15d2ec190246aa06e65ecabe23d1504f0249679dea1959bbe12fff",
+    "rtl/qc_outer_probe.sv": "57f5f67807d0cd716d6d06a1bf8519da9b1daccbd0f8a1fd98cb8ef5eec2112a",
+    "rtl/qc_matrix_engine.sv": "434f476b60af4495659e4ca2c6cba3bc3d3f62c337d4b36f28e024cdcca598ec",
+    "rtl/qc_outer_bch.sv": "cf1c3eb50ec79d18c93a9dc379114de99449ede268dc5cbf74b9bd011a4ba4e1",
+    "rtl/qc_outer_masks.svh": "eafc878ccda30054c614ed3a2f3a6f8e13a3ff4994d29144e24382011c07824f",
+    "rtl/qc_outer_log.mem": "ae53e7790d5245889f389b1d846f5d366f3374beb3752020ac9978eb9b4b945e",
+    "rtl/qc_outer_roots.mem": "0e5ad9f3b2ef18f33c888e2c04804ce4a59880c951cc3f479004156bec22a5d1",
+    "rtl/fec_paired_payload.sv": "48162520789f4cca5e18e27a83f6c5cbf319e47b2b329970a39e3be2102c2f91",
+    "rtl/qc_parallel_payload.sv": "91bc0ec122a2c2c775276de241cfb3c651b405a1487b08668e5d38f4d30e275f",
+    "rtl/fec_crc_masks.svh": "0b0ccf177cd209f64012169700d30f8962e571fa8748697b75e23b14bd97f5d6",
+    "rtl/fec_frame_check.sv": "d526dcf1c1b4e395d1857e3e8a5cc9b26fb6d974b235ef945750dcf32d745e40",
+    "rtl/fec_payload.sv": "5bd0fca7880b30ff7df96e5dbe0b47f7d6855a15a82693a88450fb7e2a55a813",
+    "rtl/qc_full_receiver.sv": "8c6ced624cf1d40f1eaff9f44c206f33def8432e26b614fcd17284a374e0a47e",
+    "results/wp2-qc-base.txt": "727cc50cef95733e434111894f64acb3ea6708b21bb4e900da9a9a72de627a82",
+    "rtl/qc_column_bank.mem": "9ef797c5692886a413a5ca6c0bd656f5fbb9ab1221a449cb6e4d19b4edf37897",
+    "tools/wp2_qc_matrix_tables.py": "711a88b3616bc7e7a9f4abf8483bf00bb5606ae33814b6001fb3ae94291e547c",
+    "tools/wp2_qc_full.py": "97690d3b9581470d5f6f93a4e499862a398df1a50ad14511d605f43b40d64283",
+    "sim/tb_qc_full.sv": "1dffb1c8ea8880f50c4b6c13d8dcd35aed88bb2765aa743ecdd3fec2f82826bb"
+  },
+  "evidence_sha256": {
+    "case.txt": "7e40adf95bb7f534805e4366042445770c2b6d7973904c7c5f1694461b9aae6f",
+    "ingress.txt": "ec1cf7fd23617f9cada1378e9e34bec2cd2d98b3f90a00fdb7b4d5409af9b419",
+    "outer.txt": "89bd864f62487a681ed5339d3692931d77679d003274a5391f59912df6a34333",
+    "passes.txt": "a8aa7bdbe8fd28dc379035ebd45b6ed17577eab983776f4b569e8b41cc9672da",
+    "app.bin": "18f087bd9d5772f4ea4e35fabe50241f65c8ed6c82b304b501dc692f3b825f00",
+    "compile.txt": "2188eefb1c197241ad50c2ec29af0e045a74d48da0732040c31b20c6cff5314c",
+    "elab.txt": "498947dfef053780339c119cc314fd71495b9b741ae69ed17227d952eb32da4e",
+    "sim.txt": "180978ae1511f0642592299527a8756d103f28ee87f1e86bc1c32da9bf4af5ee"
+  }
+}

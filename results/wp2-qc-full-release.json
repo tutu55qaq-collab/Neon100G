@@ -1,0 +1,72 @@
+{
+  "production_fec": "QC-LDPC + 56 BCH(1023,1003) + 1 shortened BCH(824,804)",
+  "column36": {
+    "forced_six": {
+      "evidence": "wp2-qc-full-272-leading-forced-strict-255-xsim",
+      "complete": false,
+      "pass": false
+    },
+    "adaptive_seven": {
+      "evidence": "wp2-qc-full-272-leading-strict-255-xsim",
+      "complete": false,
+      "pass": false
+    },
+    "slr3_ooc": {
+      "evidence": "wp2-qc-full-272-ooc",
+      "complete": false,
+      "attempt_receipt_available": true,
+      "routed": false,
+      "pass": false
+    },
+    "same_xsim_rtl": false,
+    "same_xsim_and_implementation_rtl": false,
+    "released": false
+  },
+  "link29": {
+    "forced_six": {
+      "evidence": "wp2-qc-full-272-leading-link-forced-255-xsim",
+      "complete": false,
+      "pass": false
+    },
+    "adaptive_seven": {
+      "evidence": "wp2-qc-full-272-leading-link-strict-255-xsim",
+      "complete": false,
+      "pass": false
+    },
+    "slr3_ooc": {
+      "evidence": "wp2-qc-full-272-link-hier-ooc",
+      "complete": false,
+      "attempt_receipt_available": false,
+      "routed": false,
+      "pass": false
+    },
+    "same_xsim_rtl": false,
+    "same_xsim_and_implementation_rtl": false,
+    "released": false
+  },
+  "compact_link29_six_bit": {
+    "forced_six": {
+      "evidence": "wp2-qc-full-272-leading-link-sixbit-forced-255-xsim",
+      "complete": false,
+      "pass": false
+    },
+    "adaptive_seven": {
+      "evidence": "wp2-qc-full-272-leading-link-sixbit-255-xsim",
+      "complete": false,
+      "pass": false
+    },
+    "slr3_ooc": {
+      "evidence": "wp2-qc-full-272-link-sixbit-hier-ooc",
+      "complete": false,
+      "attempt_receipt_available": true,
+      "routed": false,
+      "pass": false
+    },
+    "same_xsim_rtl": false,
+    "same_xsim_and_implementation_rtl": false,
+    "released": false
+  },
+  "actual_hardware_test": false,
+  "optical_test": false,
+  "released": false
+}

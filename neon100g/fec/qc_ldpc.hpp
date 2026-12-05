@@ -12,6 +12,7 @@ class QcBch {
     Bch2 outer{10,0x409,false}; // shortened BCH(1023,1003), not an extra full-rate inner code
     int max_iterations;
     int gain_eighths;
+    int posterior_cap;
     bool interleave_outer;
     int inner_position(int outer_position) const {
         return interleave_outer?(outer_position*257)%INNER_K:outer_position;
@@ -59,9 +60,10 @@ class QcBch {
     }
 public:
     static constexpr int N=C*Z, INNER_K=D*Z, OUTER_WORDS=(INNER_K+1022)/1023, K=INNER_K-20*OUTER_WORDS;
-    explicit QcBch(int iterations=6,bool interleave=false,int gain=6):
-        max_iterations(iterations),gain_eighths(gain),interleave_outer(interleave) {
+    explicit QcBch(int iterations=6,bool interleave=false,int gain=6,bool clip=false,int cap=15):
+        max_iterations(iterations),gain_eighths(gain),posterior_cap(clip?cap:0),interleave_outer(interleave) {
         if(gain<1 || gain>8) throw std::invalid_argument("QC normalization must be between 1/8 and 1");
+        if(clip && cap!=15 && cap!=31) throw std::invalid_argument("Invalid posterior cap");
         make_graph();
     }
     void save_graph(const char* path) const {
@@ -94,7 +96,8 @@ public:
         if(!valid(bits)) throw std::logic_error("QC encoder/syndrome disagreement");
         return bits;
     }
-    DecodeResult decode(const Soft& llr) const {
+    DecodeResult decode(const Soft& llr,Bits* before_outer=nullptr,bool early_stop=true,
+                        int sixth_outer_check=0) const {
         if(llr.size()!=N) throw std::invalid_argument("QC LLR length");
         std::vector<int16_t> posterior(llr.begin(),llr.end());
         std::array<Soft,R> messages;
@@ -103,7 +106,7 @@ public:
         auto decide=[&](){for(int j=0;j<N;++j) hard[j]=posterior[j]<0;};
         decide();
         int iter=0;
-        while(!valid(hard) && iter<max_iterations) {
+        while(iter<max_iterations && (!early_stop || !valid(hard))) {
             for(int r=0;r<R;++r) {
                 const auto& row=layers[r];
                 for(int z=0;z<Z;++z) {
@@ -121,11 +124,27 @@ public:
                         int q=posterior[v]-messages[r][j*Z+z];
                         int mag=std::min(7,(gain_eighths*(j==arg?second:first)+4)/8);
                         int msg=(sign^(q<0))?-mag:mag;
-                        messages[r][j*Z+z]=int8_t(msg);posterior[v]=int16_t(q+msg);
+                        messages[r][j*Z+z]=int8_t(msg);
+                        int sum=q+msg;
+                        posterior[v]=int16_t(posterior_cap?std::max(-posterior_cap,std::min(posterior_cap,sum)):sum);
                     }
                 }
             }
             ++iter;decide();
+            if(iter==6 && max_iterations==7 && early_stop && sixth_outer_check) {
+                // A provisional verdict uses only received hard decisions.
+                // Correct a private copy so a failed trial cannot influence
+                // the seventh inner pass or its persistent extrinsics.
+                Bits provisional(INNER_K);
+                for(int i=0;i<INNER_K;++i) provisional[i]=hard[inner_position(i)];
+                bool pass=true;
+                for(int off=0;off<INNER_K && pass;off+=1023) {
+                    const int len=std::min(1023,INNER_K-off);
+                    pass=sixth_outer_check==1 ? !outer.syndrome(provisional.data()+off,len) :
+                                                outer.correct(provisional.data()+off,len);
+                }
+                if(pass) break;
+            }
         }
         // The outer decoder may recover a word whose inner syndrome still fails.
         // Re-encoding uniquely regenerates the inner parity after outer correction.
@@ -136,6 +155,7 @@ public:
             for(int i=0;i<INNER_K;++i) ordered[i]=hard[inner_position(i)];
             std::copy(ordered.begin(),ordered.end(),hard.begin());
         }
+        if(before_outer) before_outer->assign(hard.begin(),hard.begin()+INNER_K);
         for(int off=0;off<INNER_K;off+=1023) {
             int len=std::min(1023,INNER_K-off);
             ok=outer.correct(hard.data()+off,len) && ok;

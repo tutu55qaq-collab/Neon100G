@@ -1,10 +1,10 @@
 `timescale 1ns/1ps
-module tb_qc_burst #(parameter REGISTER_CHECK=0,PIPE_BANKS=0);
+module tb_qc_burst #(parameter REGISTER_CHECK=0,PIPE_BANKS=0,REGISTER_RECORDS=0,REGISTER_HARD=0);
     localparam WORDS=9,N=65536,K=56972,FRAMES=18,APP=3524;
     reg clk=0,rst=1;always #1.6 clk=~clk;
     reg iv=0;reg [4:0] chunks;reg [1791:0] llrs;
     wire ir,ov,last,decision,crc,seq,fec;wire [511:0] payload;wire [63:0] keep;
-    neon_qc_burst_receiver #(.REGISTER_CHECK(REGISTER_CHECK),.PIPE_BANKS(PIPE_BANKS)) dut(clk,rst,64'h100000000,iv,chunks,llrs,ir,ov,1'b1,
+    neon_qc_burst_receiver #(.REGISTER_CHECK(REGISTER_CHECK),.PIPE_BANKS(PIPE_BANKS),.REGISTER_RECORDS(REGISTER_RECORDS),.REGISTER_HARD(REGISTER_HARD)) dut(clk,rst,64'h100000000,iv,chunks,llrs,ir,ov,1'b1,
                                payload,keep,last,decision,crc,seq,fec);
     reg [3:0] samples[0:WORDS*N-1];reg expected[0:WORDS*K-1];reg [7:0] app[0:FRAMES*APP-1];
     integer sent=0,internal_sent=0,issues=0,ticks=0,stalls=0,bits=0,words=0,frames=0,lasts=0,bytes=0,j;
@@ -65,4 +65,11 @@ endmodule
 
 module tb_qc_burst_banked;
     tb_qc_burst #(.REGISTER_CHECK(1),.PIPE_BANKS(1)) test();
+endmodule
+
+module tb_qc_burst_record_register;
+    tb_qc_burst #(.REGISTER_CHECK(1),.PIPE_BANKS(1),.REGISTER_RECORDS(1)) test();
+endmodule
+module tb_qc_burst_hard_register;
+    tb_qc_burst #(.REGISTER_CHECK(1),.PIPE_BANKS(1),.REGISTER_RECORDS(1),.REGISTER_HARD(1)) test();
 endmodule

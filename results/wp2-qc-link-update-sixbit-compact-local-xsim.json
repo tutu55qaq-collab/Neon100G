@@ -1,0 +1,43 @@
+{
+  "source": "Native XSim, 29 coloured hardware posterior banks with no input crossbar, real check updates across all layers",
+  "lanes": 8,
+  "words": 2,
+  "forced_passes": 6,
+  "active_edges": 2549760,
+  "lifted_checks": 89088,
+  "groups": 11136,
+  "posterior_magnitude_limit": 31,
+  "compressed_address_lifetimes": true,
+  "local_write_mapping": true,
+  "clamped_writes": 8963,
+  "posterior_and_message_mismatches": 0,
+  "terminal_outer_hard_bit_mismatches": 0,
+  "channel_sha256": "365acb161599694fa05a5db3678304008565ed15dd058d5e7214f4e365b4c30e",
+  "inputs_sha256": {
+    "rtl/qc_min_sum_lane.sv": "fecb649b2275b505c1fcd0f4843f6e3acc833aa4b00898d849aa7d30693dbad2",
+    "rtl/qc_wide_post.sv": "9957edea024452948e2efd86bdd5ec7b9a0e28383c57fd297410a93e4a84e971",
+    "rtl/qc_link_update.sv": "f90d7ae1f54b9735099fb660f73cd07bf549a222c6465fdcd5c244d9cfd2c59d",
+    "rtl/qc_link_banks.mem": "9462e6e82add7cc78ba985da2eeaf80ac785ea64fccd1a28c65c73a92c415e4c",
+    "rtl/qc_link_slots.mem": "1087058e06a6036726105978ca8777adba2c822fe1b128ee4f2b8c29314ce8d9",
+    "rtl/qc_link_layout.svh": "ea57f67a74d87deacf10dc19c0b84175ec4172e2eddfbc86b4a286d3f1e8cc60",
+    "results/wp2-qc-base.txt": "727cc50cef95733e434111894f64acb3ea6708b21bb4e900da9a9a72de627a82",
+    "tools/wp2_qc_lane.py": "5f8e774e0be8604358843de816cc858f0b5c6b6c3185077d9653c00c2b3052fd",
+    "tools/wp2_qc_link_banks.py": "9b440479992a4f22593a93f6ed394cb9743cdd961f3f416a99bad5997a5a64f4",
+    "tools/wp2_qc_link_update.py": "dd82bac759364e88fbb0e386fad118468e3cc94f735f4fffdce134ac873c4eeb",
+    "sim/tb_qc_link_update.sv": "82bb5be2093c650bb6eb070c0df73ca29ad569bd6c57cc6015d2979809951f06",
+    "results/wp2-qc-local-link-banks.json": "d91ea9c5339b797a9e7a6e3ea42bd0734a1bf98cc8649275dd9f2f894f3380ed",
+    "rtl/qc_local_link_banks.mem": "9462e6e82add7cc78ba985da2eeaf80ac785ea64fccd1a28c65c73a92c415e4c",
+    "rtl/qc_local_link_slots.mem": "1087058e06a6036726105978ca8777adba2c822fe1b128ee4f2b8c29314ce8d9",
+    "rtl/qc_local_link_layout.svh": "ea57f67a74d87deacf10dc19c0b84175ec4172e2eddfbc86b4a286d3f1e8cc60",
+    "tools/wp2_qc_local_links.py": "e1c7cddbe1fa584f41dec97c3f0a2aa9f5ce4e0b1628114a2e12c5973959bb34"
+  },
+  "evidence_sha256": {
+    "link-width.svh": "9188b6ff4e96ad3706ff50e66b49557c4538c54c49796059318d760dceb1c28e",
+    "seed.txt": "b0b7d11dca04e93592cee604535893342efd0f90deebb84c64237204ba0499c6",
+    "requests.txt": "23cea8629896a504633d8e2035de569a88b0d59e7b0c142dc592054692ac6ad0",
+    "responses.txt": "334cfe632b4dabdb949cf50ab0b03467eee457eac5293b9c8803833dc264c7cc",
+    "compile.txt": "fb52ee94e501bce47e5a368db80f30e5ba5c0a6eb843b09a35204f646b1596ec",
+    "elab.txt": "87d61d714236492d08b91fd7d25e1b8a414dfcbd211ca08df4aaee04a45f6973",
+    "sim.txt": "62f4fa147205a565ced359659d482734ce3913802f8a3e825c7a21314f8b3192"
+  }
+}

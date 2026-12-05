@@ -1,0 +1,26 @@
+{
+  "source": "Vivado 2019.1 XSim, complete received word through parity, locator and bit correction",
+  "error_weights_0_to_4": [
+    1,
+    256,
+    32640,
+    512,
+    512
+  ],
+  "total_words": 33921,
+  "application_words_in_rotation": 32,
+  "mismatches": 0,
+  "pipeline_cycles": 7,
+  "initiation_interval": 1,
+  "vector_sha256": "a84e6a18dcdb87b7530f78f18b80b39b1fc3595f801ad5324ca87c4e0df3ade9",
+  "sim_log_sha256": "29a6a6e073b148d13e3e8ca00c83728051adba64b6605c96eca34ac619a5984a",
+  "inputs_sha256": {
+    "rtl/bch256_component.sv": "14b39ef493556f0a345a6f7d87a3c8e71d8037aa8af42440bb2f6a45231950a6",
+    "rtl/bch256_locator.sv": "fa4802edfa3b058a4b0ebc37449e235dd9c3fa9db0ebc3698d149f2e7f469694",
+    "rtl/bch256_log.mem": "2e1f6f73361fc6bd03a1ba421460157670874194ba5b6db1e08b057d087ae4ac",
+    "rtl/bch256_roots.mem": "cef3a9e2be41b4e4e3dc648664d39bccd19e79fa2e81a86181c5b661d76588b8",
+    "sim/tb_bch256_component.sv": "becd2564d9657de39154d6c7133c0be06b000696671eda521e49e5e2c4a79178",
+    "tools/wp2_component.py": "b35f9ce46fe90674422695801fb5fd8c325a9f67fee349f319cacafbf8b6d28f",
+    "tools/wp2_locator.py": "9d1bc9fffe5bcfe771ca182b858bc4fe4fa6e66f29d3636369b1fa3e87d14807"
+  }
+}

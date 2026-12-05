@@ -32,5 +32,6 @@
     "sim/vectors.py": "919a056200d7dcba04de448c5a17d1b855e64ec1f3edc0c06674198967bbd88b",
     "neon100g/equalizer.py": "c8334bd474b1ae2ec1c366de32cd14ad47a6ac1f441547b80a86988ef79c3567",
     "neon100g/service.py": "a11ea1b0b04498c5d8e78ec25822b03d329a5871551c98a8e50535db9e08f49e"
-  }
+  },
+  "source_commit": "bbca92a11c797c361c62dec31ccf8f28b8f02d4e"
 }

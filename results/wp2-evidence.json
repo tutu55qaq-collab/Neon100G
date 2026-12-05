@@ -96,7 +96,7 @@
   "component_decodes_per_beat_at_104_dp": 13.0,
   "syndrome_locator_queries_per_beat_at_104_dp": 832.0,
   "source_sha256": {
-    "wp2-refined.json": "bdb19d60886a57a9649df5ce5b75232ca3221212910de7b42534a15a70200461",
+    "wp2-refined.json": "0898562a225ba3b0f78f24dc37cce623e2187f6a730591b50baf91f3a6ba92c7",
     "wp2-locator-xsim.json": "11952136365fde740e8ccf41b4f6e9388368780e4b62efc3e4228ed2a45d36b4"
   }
 }

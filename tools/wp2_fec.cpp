@@ -137,16 +137,22 @@ static void product_stress(Product256& product) {
 }
 int main(int argc,char** argv) {
     try {
-        if(argc!=2 && argc!=4) throw std::invalid_argument("Usage: wp2_fec sigma [refined noise_seed]");
+        const bool refined=argc==4 && std::string(argv[2])=="refined";
+        const bool sweep=argc==5 && std::string(argv[2])=="product";
+        if(argc!=2 && !refined && !sweep)
+            throw std::invalid_argument("Usage: wp2_fec sigma [refined seed | product seed weak_bits]");
         double sigma=std::stod(argv[1]);
         if(!(sigma>0 && sigma<2)) throw std::invalid_argument("sigma");
         component_tests();
-        const bool refined=argc==4 && std::string(argv[2])=="refined";
-        const unsigned noise_seed=argc==4?unsigned(std::stoul(argv[3])):0x2bc141;
-        Product256 product(6,4,refined);
+        const unsigned noise_seed=argc>=4?unsigned(std::stoul(argv[3])):0x2bc141;
+        Product256 product(sweep?std::stoi(argv[4]):6,4,refined || sweep);
+        auto frames=make_records();
+        if(sweep) {
+            measure(product,frames,sigma,"product",noise_seed);
+            return 0;
+        }
         QcBch qc(6,refined);
         qc.save_graph("qc-base.txt");
-        auto frames=make_records();
         product_stress(product);
         measure(product,frames,sigma,"product",noise_seed);
         measure(qc,frames,sigma,"qc_bch",noise_seed);

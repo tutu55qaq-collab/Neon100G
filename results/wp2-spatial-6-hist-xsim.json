@@ -1,0 +1,31 @@
+{
+  "source": "Vivado 2019.1 behavioral XSim, consecutive independent soft components",
+  "initiation_interval": 1,
+  "weak": 6,
+  "components": 288,
+  "checked_llrs": 73728,
+  "max_consecutive": 29,
+  "exhaustive_soft_vote_cases": 205320,
+  "bounded_feedback_arithmetic": true,
+  "shared_descriptor_order": true,
+  "weak_position_histogram": true,
+  "inputs_sha256": {
+    "rtl/bch256_locator.sv": "fa4802edfa3b058a4b0ebc37449e235dd9c3fa9db0ebc3698d149f2e7f469694",
+    "rtl/bch256_chase_pair.sv": "91adc79688cc3992282df36c9fa4a064b45f7291d80e38675ea6727d71e41910",
+    "rtl/bch256_log.mem": "2e1f6f73361fc6bd03a1ba421460157670874194ba5b6db1e08b057d087ae4ac",
+    "rtl/bch256_roots.mem": "cef3a9e2be41b4e4e3dc648664d39bccd19e79fa2e81a86181c5b661d76588b8",
+    "rtl/bch256_single.mem": "532737833d9914b096ae877ae1e44861d9c8cb3235128a62b1e66b5861fcc0b4",
+    "rtl/bch256_math.svh": "a2dc9272af7d9b2dbd7be4746497156320562ee34b674ea70d6660c9d3baceb8",
+    "rtl/bch256_softvote.svh": "c0eec7c17ed5e67ae3b36f764e991cfa40515b3d27a32670031084dfb66a3fdd",
+    "rtl/chase_ranked_rivals.sv": "7f733e3ff9b20cda6e4f8bc6dfc184ea0fa050f33d9c7fdd5e363755bd0b9bec",
+    "rtl/weak_histogram.sv": "5e67f933b8be6f9d5122860526176347aa09a440a7a558227a3755b9daa9a9d8",
+    "rtl/spatial_chase.sv": "8ac775c4923f2bf3eb4cf1476694575bd3f46217ee4d45c166f5622246dab618",
+    "sim/tb_spatial_chase.sv": "d5790719e7fbc0bbe903aab07009eb32b189c65e1418a5feebe2a43bc9d1c899"
+  },
+  "evidence_sha256": {
+    "compile.txt": "18430aa82b7488e2c9bde84c24f82e26d4fa2a887242ea9d183da1b8ec9c9c98",
+    "elab.txt": "1e5d26c159ac7340c1fcb61811292193fe6b405463e7752319d44018eccadfc1",
+    "sim.txt": "0a651d601ee9cd56bc93774f22917ae5886d31de33c2a66ba753cdce6163d907",
+    "soft-components.txt": "658cd152da9418a92f019f1ab1794a107a4067064be643ebc88c911d13056834"
+  }
+}

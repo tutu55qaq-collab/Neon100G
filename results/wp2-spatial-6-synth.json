@@ -1,0 +1,26 @@
+{
+  "source": "Vivado 2019.1 OOC synthesis before placement",
+  "weak": 6,
+  "top": "neon_spatial_chase",
+  "lut": 346298,
+  "ff": 147830,
+  "dsp": 0,
+  "candidate_count": 64,
+  "inputs_sha256": {
+    "rtl/bch256_locator.sv": "fa4802edfa3b058a4b0ebc37449e235dd9c3fa9db0ebc3698d149f2e7f469694",
+    "rtl/bch256_chase_pair.sv": "91adc79688cc3992282df36c9fa4a064b45f7291d80e38675ea6727d71e41910",
+    "rtl/bch256_log.mem": "2e1f6f73361fc6bd03a1ba421460157670874194ba5b6db1e08b057d087ae4ac",
+    "rtl/bch256_roots.mem": "cef3a9e2be41b4e4e3dc648664d39bccd19e79fa2e81a86181c5b661d76588b8",
+    "rtl/bch256_single.mem": "532737833d9914b096ae877ae1e44861d9c8cb3235128a62b1e66b5861fcc0b4",
+    "rtl/bch256_math.svh": "a2dc9272af7d9b2dbd7be4746497156320562ee34b674ea70d6660c9d3baceb8",
+    "rtl/spatial_chase.sv": "634c90570cd004cab80be14cded05f5533b87c21f0a63b04d0c8ea9c18d99045",
+    "vivado/group.xdc": "df8cad0fb6e62fa196aa4d45305f7dd91bb1a168f73d0f5fe20f74e008a89d47",
+    "vivado/spatial_cost.tcl": "2fa159f3013133e7102c447d323a0f72a57296dbceabf348fc51d6202062340c"
+  },
+  "evidence_sha256": {
+    "native.txt": "7170128d15e8274e1c4648e4720e69f5e81a33db57b409c7ec3e2d4951a916df",
+    "spatial-util.rpt": "cf4275e8deab47276a311978ca967deb8fc66c2b1d54df7f11f93248ef991024",
+    "spatial-hierarchy.rpt": "58e143fdf93a32d1160e4b0e2e8c41da36662182047ad4b883d99aecb15a77ea",
+    "spatial-synth.dcp": "6e61f577c3fa4563617fff335a3730b6caa88880d2e534386a10819799bb8fac"
+  }
+}

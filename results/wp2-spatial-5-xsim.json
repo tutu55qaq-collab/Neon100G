@@ -1,0 +1,24 @@
+{
+  "source": "Vivado 2019.1 behavioral XSim, consecutive independent soft components",
+  "initiation_interval": 1,
+  "weak": 5,
+  "components": 48,
+  "checked_llrs": 12288,
+  "max_consecutive": 29,
+  "inputs_sha256": {
+    "rtl/bch256_locator.sv": "fa4802edfa3b058a4b0ebc37449e235dd9c3fa9db0ebc3698d149f2e7f469694",
+    "rtl/bch256_chase_pair.sv": "91adc79688cc3992282df36c9fa4a064b45f7291d80e38675ea6727d71e41910",
+    "rtl/bch256_log.mem": "2e1f6f73361fc6bd03a1ba421460157670874194ba5b6db1e08b057d087ae4ac",
+    "rtl/bch256_roots.mem": "cef3a9e2be41b4e4e3dc648664d39bccd19e79fa2e81a86181c5b661d76588b8",
+    "rtl/bch256_single.mem": "532737833d9914b096ae877ae1e44861d9c8cb3235128a62b1e66b5861fcc0b4",
+    "rtl/bch256_math.svh": "a2dc9272af7d9b2dbd7be4746497156320562ee34b674ea70d6660c9d3baceb8",
+    "rtl/spatial_chase.sv": "634c90570cd004cab80be14cded05f5533b87c21f0a63b04d0c8ea9c18d99045",
+    "sim/tb_spatial_chase.sv": "ede60f11885efd230ba3a3b2cd21d7b093b31c019d1b633674b1dc8a8f88d886"
+  },
+  "evidence_sha256": {
+    "compile.txt": "01704bfe1d9af754088714c4a7e3bdaff248e45f8deea44a579bf8c453e29e86",
+    "elab.txt": "184bf920852ac98ff362f250da9179ac821ffe819b1df822b50fa6d70efe29ff",
+    "sim.txt": "2858d00f0aa66e1f101cab463febffe2fb526d821f55c193ab8713338e53e05a",
+    "soft-components.txt": "658cd152da9418a92f019f1ab1794a107a4067064be643ebc88c911d13056834"
+  }
+}

@@ -4,6 +4,8 @@ Neon100G 开发面向 AUV1302 四路 40 GSa/s ADC 的 31.25 GBd 双偏振 QPSK �
 
 WP1 已放行 14 位固定标度 32 点 FDE，各 SLR 均衡组分配为 4、4、4、2。WP2 已切换到四位分层归一化最小和 QC-LDPC 加薄 BCH。真实速率 FIFO 接收九枚连续最坏六轮码字，XSim 从 589,824 个输入 LLR 到 18 个应用帧逐位核对，业务口实交 63,432 字节，按标称时钟折合 **0.099356 Gb/s**。单测并行薄 BCH、组帧、CRC 和同一应用端口时，完整超帧达到 **116.094096 Gb/s**，零反压、零载荷错位。全速 WP2 仍受内码计算和存储带宽限制。[当前开发报告](docs/WP2-Top4与QC切换.md) · [完整接收机 XSim](results/wp2-qc-burst-xsim.json) · [并行后段 XSim](results/wp2-qc-parallel-payload-xsim.json)
 
+当前 1.65% 的同一组 32,768 帧上，六轮 QC 拒收 18 帧，七轮全部正确交付。经真实 SLR3 前缓存和并行后段计费，六、七轮的已测全速架构最低折算分别为 **261,163 / 307,505 LUT**，WP2 配额为 **250,000 LUT**。WP2 尚未放行，整板业务位流等待全速门禁。[分区布线、软硬件裁决及剩余容量](docs/WP2-Top4与QC切换.md) · [可复算的门禁结果](results/wp2-qc-gate.json)
+
 此前的 eBCH 实现中，稀疏 Top-4 Chase-64 单分量综合为 93,610 LUT，较窄的锥形整核按理想共享也需约 638,728 LUT，超过 260,000 LUT 止损线。较早的完整搜索接收机连续六枚四轮码字交付 42,288 字节，折算约 0.175 Gb/s。单测其两行并行组帧后段，完整超帧为 138.196 Gb/s。[TPC 止损裁决](results/wp2-top4-gate.json) · [WP1 放行与 eBCH 历史记录](docs/WP1放行与WP2实现.md)
 
 在 1,024 组独立载荷与噪声的软件 AWGN 回归中，量化前硬判 BER 为 1.700057%。524,288 帧中有 6 帧拒收，5 个受损载荷帧的 193 个错位均被 CRC 检出，交付的 14,780,558,144 位零错。完整 FEC 顶层另用两种定向 LLR 输入复现了同一 CRC 碰撞，各交付 1 帧含 15 个错误位的载荷。低于 10⁻¹⁵ 的交付 BER 仍待取证。[独立 AWGN 数据](results/wp2-varied-awgn.json) · [所选顶层的漏检对照](results/wp2-paired-crc-collision-xsim.json)

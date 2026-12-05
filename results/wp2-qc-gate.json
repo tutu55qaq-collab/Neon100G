@@ -1,0 +1,1318 @@
+{
+  "source": "Frozen-software AWGN, independent XSim scoreboards, native Vivado 2019.1 synthesis and SLR3 checks of routed checkpoints",
+  "uncensored_1_65_percent_rtl_rejection": {
+    "noise_seed": 28570723,
+    "name": "window",
+    "word_status_iterations": [
+      [
+        1,
+        5
+      ],
+      [
+        1,
+        6
+      ],
+      [
+        1,
+        6
+      ],
+      [
+        1,
+        6
+      ],
+      [
+        1,
+        6
+      ],
+      [
+        0,
+        6
+      ],
+      [
+        1,
+        6
+      ]
+    ],
+    "frame_crc_seq_fec": [
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      6,
+      2,
+      6,
+      7
+    ],
+    "pre_crc_wrong_bits": 3,
+    "damaged_frames": 1,
+    "crc_misses": 0,
+    "xsim": {
+      "case": 0,
+      "ticks": 1258871,
+      "coded": 458752,
+      "info": 398804,
+      "frames": 14,
+      "accepted": 11,
+      "bytes": 38764,
+      "input_stalls": 637211,
+      "output_stalls": 0
+    },
+    "nominal_application_gbps": 0.07698167643865018
+  },
+  "operating_grid": [
+    {
+      "target": 0.0168,
+      "frames": 512,
+      "rejected": 0,
+      "pre_crc_wrong_bits": 0,
+      "damaged_frames": 0,
+      "crc_misses": 0,
+      "delivered_bits": 14434304,
+      "delivered_wrong_bits": 0
+    },
+    {
+      "target": 0.016,
+      "frames": 32768,
+      "rejected": 0,
+      "pre_crc_wrong_bits": 0,
+      "damaged_frames": 0,
+      "crc_misses": 0,
+      "delivered_bits": 923795456,
+      "delivered_wrong_bits": 0
+    },
+    {
+      "target": 0.0165,
+      "frames": 32768,
+      "rejected": 18,
+      "pre_crc_wrong_bits": 46,
+      "damaged_frames": 9,
+      "crc_misses": 0,
+      "delivered_bits": 923288000,
+      "delivered_wrong_bits": 0
+    },
+    {
+      "target": 0.017,
+      "frames": 65536,
+      "rejected": 659,
+      "pre_crc_wrong_bits": 3911,
+      "damaged_frames": 427,
+      "crc_misses": 0,
+      "delivered_bits": 1829012384,
+      "delivered_wrong_bits": 0
+    },
+    {
+      "target": 0.015,
+      "frames": 8192,
+      "rejected": 0,
+      "pre_crc_wrong_bits": 0,
+      "damaged_frames": 0,
+      "crc_misses": 0,
+      "delivered_bits": 230948864,
+      "delivered_wrong_bits": 0
+    },
+    {
+      "target": 0.0155,
+      "frames": 8192,
+      "rejected": 0,
+      "pre_crc_wrong_bits": 0,
+      "damaged_frames": 0,
+      "crc_misses": 0,
+      "delivered_bits": 230948864,
+      "delivered_wrong_bits": 0
+    },
+    {
+      "target": 0.01675,
+      "frames": 8192,
+      "rejected": 26,
+      "pre_crc_wrong_bits": 111,
+      "damaged_frames": 15,
+      "crc_misses": 0,
+      "delivered_bits": 230215872,
+      "delivered_wrong_bits": 0
+    },
+    {
+      "target": 0.0172,
+      "frames": 8192,
+      "rejected": 226,
+      "pre_crc_wrong_bits": 1795,
+      "damaged_frames": 157,
+      "crc_misses": 0,
+      "delivered_bits": 224577472,
+      "delivered_wrong_bits": 0
+    }
+  ],
+  "fresh_working_points": [
+    {
+      "target": 0.015,
+      "quantization_before_hard_ber": 0.014999753353642483,
+      "equivalent_delivered_seconds_at_104_gbps": 0.07106118892307692,
+      "independently_seeded_superframes": 512,
+      "totals": {
+        "frames": 262144,
+        "words": 130560,
+        "coded_bits": 8556380160,
+        "application_bits": 7390363648,
+        "hard_errors_before_quantization": 128343592,
+        "hard_errors_after_quantization": 147016670,
+        "known_application_errors": 0,
+        "invalid_words": 0,
+        "undetected_wrong_words": 0,
+        "delivered_frames": 262144,
+        "delivered_application_errors": 0,
+        "crc_failed_frames": 0,
+        "corrupt_payload_frames_before_crc": 0,
+        "crc_missed_corrupt_payload_frames": 0,
+        "sequence_failed_frames": 0,
+        "frames_rejected_by_fec": 0,
+        "rejected_frames": 0,
+        "delivered_bits": 7390363648
+      }
+    },
+    {
+      "target": 0.0155,
+      "quantization_before_hard_ber": 0.015502013529048246,
+      "equivalent_delivered_seconds_at_104_gbps": 0.07106118892307692,
+      "independently_seeded_superframes": 512,
+      "totals": {
+        "frames": 262144,
+        "words": 130560,
+        "coded_bits": 8556380160,
+        "application_bits": 7390363648,
+        "hard_errors_before_quantization": 132641121,
+        "hard_errors_after_quantization": 151953618,
+        "known_application_errors": 0,
+        "invalid_words": 0,
+        "undetected_wrong_words": 0,
+        "delivered_frames": 262144,
+        "delivered_application_errors": 0,
+        "crc_failed_frames": 0,
+        "corrupt_payload_frames_before_crc": 0,
+        "crc_missed_corrupt_payload_frames": 0,
+        "sequence_failed_frames": 0,
+        "frames_rejected_by_fec": 0,
+        "rejected_frames": 0,
+        "delivered_bits": 7390363648
+      }
+    }
+  ],
+  "check_updates_per_clock_required": 261.88876276958,
+  "edge_updates_per_clock_required": 7495.437003405222,
+  "eight_lane_tile_count_ignoring_scheduling_bubbles": 33,
+  "peripherals_from_separate_routes": {
+    "lut": 20868,
+    "bram36": 36.0,
+    "uram": 16
+  },
+  "measured_local_sram_tiles": [
+    {
+      "name": "wp2-qc-tile-fabric-carry-synth",
+      "lut": 9153,
+      "bram36": 0.0,
+      "uram": 0,
+      "ff": 14000,
+      "lanes": 8
+    },
+    {
+      "name": "wp2-qc-tile-block-carry-synth",
+      "lut": 8063,
+      "bram36": 27.0,
+      "uram": 0,
+      "ff": 12048,
+      "lanes": 8
+    },
+    {
+      "name": "wp2-qc-tile-ultra-carry-synth",
+      "lut": 8041,
+      "bram36": 0.0,
+      "uram": 27,
+      "ff": 12048,
+      "lanes": 8
+    }
+  ],
+  "measured_forward_tiles": [
+    {
+      "name": "wp2-qc-forward-1-fabric-block-bounded-synth",
+      "lut": 8584,
+      "bram36": 18.0,
+      "uram": 0,
+      "ff": 12637,
+      "lanes": 8,
+      "check_lane_luts_excluding_ram_wrapper": 6646
+    },
+    {
+      "name": "wp2-qc-forward-1-fabric-block-bounded-inferred-synth",
+      "lut": 8575,
+      "bram36": 18.0,
+      "uram": 0,
+      "ff": 12620,
+      "lanes": 8,
+      "check_lane_luts_excluding_ram_wrapper": 6675
+    },
+    {
+      "name": "wp2-qc-forward-1-fabric-ultra-bounded-synth",
+      "lut": 8669,
+      "bram36": 0.0,
+      "uram": 5,
+      "ff": 12630,
+      "lanes": 8,
+      "check_lane_luts_excluding_ram_wrapper": 6703
+    },
+    {
+      "name": "wp2-qc-forward-1-fabric-ultra-bounded-inferred-synth",
+      "lut": 8613,
+      "bram36": 0.0,
+      "uram": 5,
+      "ff": 12620,
+      "lanes": 8,
+      "check_lane_luts_excluding_ram_wrapper": 6713
+    },
+    {
+      "name": "wp2-qc-forward-1-block-block-bounded-synth",
+      "lut": 6710,
+      "bram36": 47.0,
+      "uram": 0,
+      "ff": 11173,
+      "lanes": 8,
+      "check_lane_luts_excluding_ram_wrapper": 6646
+    },
+    {
+      "name": "wp2-qc-forward-1-block-block-bounded-inferred-synth",
+      "lut": 6701,
+      "bram36": 47.0,
+      "uram": 0,
+      "ff": 11156,
+      "lanes": 8,
+      "check_lane_luts_excluding_ram_wrapper": 6675
+    },
+    {
+      "name": "wp2-qc-forward-1-block-ultra-bounded-synth",
+      "lut": 6798,
+      "bram36": 29.0,
+      "uram": 5,
+      "ff": 11166,
+      "lanes": 8,
+      "check_lane_luts_excluding_ram_wrapper": 6706
+    },
+    {
+      "name": "wp2-qc-forward-1-block-ultra-bounded-inferred-synth",
+      "lut": 6739,
+      "bram36": 29.0,
+      "uram": 5,
+      "ff": 11156,
+      "lanes": 8,
+      "check_lane_luts_excluding_ram_wrapper": 6713
+    },
+    {
+      "name": "wp2-qc-forward-1-ultra-block-bounded-synth",
+      "lut": 6710,
+      "bram36": 18.0,
+      "uram": 34,
+      "ff": 11173,
+      "lanes": 8,
+      "check_lane_luts_excluding_ram_wrapper": 6646
+    },
+    {
+      "name": "wp2-qc-forward-1-ultra-block-bounded-inferred-synth",
+      "lut": 6703,
+      "bram36": 18.0,
+      "uram": 34,
+      "ff": 11156,
+      "lanes": 8,
+      "check_lane_luts_excluding_ram_wrapper": 6677
+    },
+    {
+      "name": "wp2-qc-forward-1-ultra-ultra-bounded-synth",
+      "lut": 6795,
+      "bram36": 0.0,
+      "uram": 39,
+      "ff": 11166,
+      "lanes": 8,
+      "check_lane_luts_excluding_ram_wrapper": 6703
+    },
+    {
+      "name": "wp2-qc-forward-1-ultra-ultra-bounded-inferred-synth",
+      "lut": 6739,
+      "bram36": 0.0,
+      "uram": 39,
+      "ff": 11156,
+      "lanes": 8,
+      "check_lane_luts_excluding_ram_wrapper": 6713
+    },
+    {
+      "name": "wp2-qc-forward-1-fabric-ultra-bounded-inferred-threshold-synth",
+      "lut": 9443,
+      "bram36": 0.0,
+      "uram": 5,
+      "ff": 13524,
+      "lanes": 8,
+      "check_lane_luts_excluding_ram_wrapper": 7543
+    }
+  ],
+  "representative_layer": 1,
+  "perimeter_bch_selected": "timing-qualified localized parallel BCH",
+  "localized_parallel_outer": {
+    "route": {
+      "lut": 9186,
+      "ff": 3473,
+      "uram": 0,
+      "bram36": 24.0,
+      "dsp": 0,
+      "internal_setup_ns": 0.185,
+      "internal_hold_ns": 0.061,
+      "global_wns_ns": 0.185,
+      "global_whs_ns": -0.05,
+      "route_errors": 0,
+      "routed_nets": 12169,
+      "drc_by_rule": {
+        "RTSTAT-10": {
+          "severity": "Warning",
+          "count": 1
+        }
+      },
+      "critical_internal_setup": {
+        "data_ns": 2.911,
+        "logic_ns": 0.181,
+        "routing_ns": 2.73,
+        "routing_percent": 93.782,
+        "logic_levels": 1
+      }
+    },
+    "internal_timing_pass": true,
+    "equal_scoreboards_and_handshakes": true
+  },
+  "optimistic_mixed_local_feedback_projection": {
+    "checks_per_clock": 264,
+    "estimated_lut": 308615,
+    "lut_above_wp2_budget": 58615,
+    "estimated_total_uram": 178,
+    "estimated_total_bram36": 225.0,
+    "tiles": {
+      "wp2-qc-tile-fabric-carry-synth": 20,
+      "wp2-qc-tile-block-carry-synth": 7,
+      "wp2-qc-tile-ultra-carry-synth": 6
+    }
+  },
+  "optimistic_mixed_fixed_rotation_forward_projection": {
+    "checks_per_clock": 264,
+    "estimated_lut": 291979,
+    "lut_above_wp2_budget": 41979,
+    "estimated_total_uram": 181,
+    "estimated_total_bram36": 239.0,
+    "tiles": {
+      "wp2-qc-forward-1-fabric-ultra-bounded-inferred-synth": 26,
+      "wp2-qc-forward-1-block-ultra-bounded-inferred-synth": 7
+    }
+  },
+  "estimated_architectures_exclude": "global scheduling, interlayer transport, word interleaver, timing replication and packing losses; fixed-rotation tiles at every width use layer 1; their replication has not been placed as a full design",
+  "direct_posterior_and_compressed_messages_bits_per_direction_per_clock": 57516.19069239501,
+  "remaining_hard_ram_ideal_72bit_sdp_per_direction_per_clock": 28656.0,
+  "folded_serial_route": {
+    "lut": 9305,
+    "ff": 3017,
+    "uram": 0,
+    "bram36": 58.0,
+    "dsp": 0,
+    "internal_setup_ns": -0.309,
+    "internal_hold_ns": 0.062,
+    "global_wns_ns": -0.309,
+    "global_whs_ns": -0.044,
+    "route_errors": 0,
+    "routed_nets": 10809,
+    "drc_by_rule": {
+      "RTSTAT-10": {
+        "severity": "Warning",
+        "count": 1
+      }
+    },
+    "critical_internal_setup": {
+      "data_ns": 3.444,
+      "logic_ns": 1.406,
+      "routing_ns": 2.038,
+      "routing_percent": 59.175,
+      "logic_levels": 6
+    }
+  },
+  "folded_nine_word_burst_route": {
+    "lut": 20294,
+    "ff": 3348,
+    "uram": 16,
+    "bram36": 70.0,
+    "dsp": 0,
+    "internal_setup_ns": -0.372,
+    "internal_hold_ns": 0.061,
+    "global_wns_ns": -0.372,
+    "global_whs_ns": -0.042,
+    "route_errors": 0,
+    "routed_nets": 23393,
+    "drc_by_rule": {
+      "RTSTAT-10": {
+        "severity": "Warning",
+        "count": 1
+      }
+    },
+    "critical_internal_setup": {
+      "data_ns": 3.421,
+      "logic_ns": 1.559,
+      "routing_ns": 1.862,
+      "routing_percent": 54.429,
+      "logic_levels": 7
+    }
+  },
+  "parallel_outer_route": {
+    "lut": 9334,
+    "ff": 3461,
+    "uram": 0,
+    "bram36": 23.0,
+    "dsp": 0,
+    "internal_setup_ns": 0.085,
+    "internal_hold_ns": 0.061,
+    "global_wns_ns": 0.085,
+    "global_whs_ns": -0.049,
+    "route_errors": 0,
+    "routed_nets": 11964,
+    "drc_by_rule": {
+      "RTSTAT-10": {
+        "severity": "Warning",
+        "count": 1
+      }
+    },
+    "critical_internal_setup": {
+      "data_ns": 3.096,
+      "logic_ns": 0.603,
+      "routing_ns": 2.493,
+      "routing_percent": 80.523,
+      "logic_levels": 5
+    }
+  },
+  "eight_check_fixed_rotation_route": {
+    "lut": 8941,
+    "ff": 12620,
+    "uram": 5,
+    "bram36": 0.0,
+    "dsp": 0,
+    "internal_setup_ns": 0.159,
+    "internal_hold_ns": 0.064,
+    "global_wns_ns": -0.31,
+    "global_whs_ns": -0.148,
+    "route_errors": 0,
+    "routed_nets": 15116,
+    "drc_by_rule": {
+      "RTSTAT-10": {
+        "severity": "Warning",
+        "count": 1
+      }
+    },
+    "critical_internal_setup": null
+  },
+  "physical_resource_headroom_under_wp2_limits_for_folded_burst": {
+    "lut": 229706,
+    "uram": 184,
+    "bram36": 180.0
+  },
+  "end_to_end_gates": {
+    "measured_full_fec_nominal_net_gbps_at_312_5_mhz": 0.09935648226175402,
+    "zero_ingress_backpressure": false,
+    "input_stall_cycles": 886415,
+    "full_fec_104g_xsim_pass": false,
+    "full_fec_folded_internal_timing_pass": false,
+    "full_fec_folded_resource_pass": true,
+    "parallel_outer_net_gbps": 116.09409584598754,
+    "parallel_outer_zero_backpressure": true,
+    "digital_board": null,
+    "optical_24h": null,
+    "business_bitstream": null
+  },
+  "wp2_released": false,
+  "independent_receiver_controls": [
+    7,
+    7,
+    6,
+    2,
+    2,
+    7
+  ],
+  "inputs_sha256": {
+    "wp2-top4-gate.json": "9dc9d4a7bde0b1aa6c10e77d51a89c327132df0356bc7df574da2a05bf726997",
+    "wp2-qc-awgn.json": "d4efb7bf5c5665aaa846631458246ba6ad82b1c862ea2d82fd4bef4a62177030",
+    "wp2-qc-working-points.json": "fc5bc8d50899fcd3728716d31016e0eecae8c31e7d750c6f66cd79b787110ad1",
+    "wp2-qc-burst-xsim.json": "9efd08a9a9fe1bf931d54196276520ca26dd3bc00cd89d2b6ea38e363580012b",
+    "wp2-qc-receiver-xsim.json": "48d05de18a60fb429674654180fc6ddf9ebe46161bc7b9ab7d2d1bac8e0d7440",
+    "wp2-qc-burst-ooc.json": "90bf9bd86b0c900a680d0e3f630cf2e60fc1c7de3f6546b5d5de42e5c0683b5a",
+    "wp2-qc-receiver-ooc.json": "e9d9bc15e9d066c392a99cd09fe0d073310b312363dc037dae049d00586ab412",
+    "wp2-qc-forward-1-fabric-ultra-bounded-inferred-ooc.json": "846b5739306a90f6e6d12fc8267359e91b6713ea659028b4e74a8773c4e00b87",
+    "wp2-qc-parallel-payload-xsim.json": "e8c3dde2c3734a39b549f3c624800547709b36afed3ce89266e6aeee99c22d09",
+    "wp2-qc-parallel-payload-ooc.json": "39ce2ab01dfe64f8ad6e733e1e843ec76bf830a6dee7b0e180e97e2daf88ff4c",
+    "wp2-qc-outer-exhaustive-xsim.json": "7f93bafbde7cae985280f97b53c165ce70a41dd3aa5874fcb14c8ca221ae2193",
+    "wp2-shared-fragment-regression.json": "f16e63b33d8b1676180c6ccfe0361e9ad7b37145e59d525863db5bb79cf4f966",
+    "wp2-qc-observed-reject-xsim.json": "7543f2fb97403b116f3d37dd8434e7cf4b0305e7ac8683970dc4d3393a231c1d",
+    "wp2-fifo-ooc.json": "ab1dabedf6586958d289d19f94cff9bfd3e51b88927003b20cf13216fa6aff53",
+    "wp2-qc-parallel-payload-local-xsim.json": "156fd9baa068c8ce3668fe16c6cdc44547958beb1656acde9cc21b725b7755a5",
+    "wp2-qc-parallel-payload-local-ooc.json": "855561530f614f5806c7dc3dcf434e56b9b14bef2f008250f25ececb5b454cfb",
+    "wp2-qc-tile-fabric-carry-synth.json": "c5e41e2f81ea3e09f60ac19a9fd2eec042ca12044f5cfd0fb422ba172d5420e8",
+    "wp2-qc-tile-block-carry-synth.json": "93b92ff70af0b86aea667a578c58de39952bfb7a48840133c68a9a185f4e9256",
+    "wp2-qc-tile-ultra-carry-synth.json": "33f57e90b88ffc12003cc798cf3b0553779ea6c45cbbece4f00c2177badcffba",
+    "wp2-qc-forward-1-fabric-block-bounded-synth.json": "3156623125a4814968ee50d389bc4607281f3cd73b0671657753a3f24ba15943",
+    "wp2-qc-forward-1-fabric-block-bounded-inferred-synth.json": "a457e753cb3246ad8057b635937facdeeb2447f9eb7d5345efe2825e3688c779",
+    "wp2-qc-forward-1-fabric-ultra-bounded-synth.json": "72feedc0350e79afca3ffa8c3c956d7e5de35539f2974f289b0188d4c192504b",
+    "wp2-qc-forward-1-fabric-ultra-bounded-inferred-synth.json": "97780c751297b21172a702114091b5a50415a0c93d9f7393c13a6f62a3eb73b5",
+    "wp2-qc-forward-1-block-block-bounded-synth.json": "a595c260eac9abb7cfe63dc3e9d9c33a137279da65aa1d4abd8eb2c405c29405",
+    "wp2-qc-forward-1-block-block-bounded-inferred-synth.json": "ce1a641cca4431cb4dc3ba0d1225cca29bcdab4109c02969de596465e954813d",
+    "wp2-qc-forward-1-block-ultra-bounded-synth.json": "d32ad000914040718b59ebc1d792b03518c685bbf3b9a5b8b5f429f1ac092e94",
+    "wp2-qc-forward-1-block-ultra-bounded-inferred-synth.json": "7156a6a7cebaa8bc790b28b0970734890e289980ccb82c263ba981966c61519e",
+    "wp2-qc-forward-1-ultra-block-bounded-synth.json": "5c488615ec6b574cb0f569a7191b276f3a7306c2c5c6355d54cc9d17feaaa890",
+    "wp2-qc-forward-1-ultra-block-bounded-inferred-synth.json": "91f1fe948d731af0844cce68c877024b1df32aa48bc0630161f24cf1d39bcbc5",
+    "wp2-qc-forward-1-ultra-ultra-bounded-synth.json": "f5a3c6417adc33c19a282b148b81b9153b01bee5b79447a7ee5c43c28d334c21",
+    "wp2-qc-forward-1-ultra-ultra-bounded-inferred-synth.json": "c58e5ca7441b9acc9dedd2f5c784852dbdca108f3652f752103fa9037da1ec4d",
+    "wp2-qc-forward-1-fabric-ultra-bounded-inferred-threshold-synth.json": "812dfe36b30d476e36495a605e30def67ef725b63aa5a079ae585eaa0aa336a7",
+    "wp2-qc-burst-registered-xsim.json": "6b53192140636fdaa2b0f75b7712b8f88a1b5c781d0d909ee46169f7174fb1d7",
+    "wp2-qc-burst-registered-ooc.json": "baa74855e6a240d9b4220bb1a7a778127f48f1ca0caf83f444ab8ddf8b570bad",
+    "wp2-qc-burst-banked-xsim.json": "32ae23fb3e5daea784afd69fba39c1356c901669d6c6f8af8259f16dc4622ea8",
+    "wp2-qc-burst-banked-ooc.json": "17bb37296dcc2107b591db027fbf0c422b99308c07a9bb0298a557c4cbcf12f8",
+    "wp2-qc-forward-1-fabric-ultra-bounded-inferred-16lane-xsim.json": "a711502b7d72663c3b45983a94f5e2ec7e069077e9c003acd92d13e07b1f5a1a",
+    "wp2-qc-forward-1-block-block-bounded-inferred-16lane-synth.json": "c89c2d212485d4272d0312770d53db40f1ba93e9e16842cb00a6bdbf5e9e263d",
+    "wp2-qc-forward-1-block-ultra-bounded-inferred-16lane-synth.json": "d50144191f4fa79b6b0a4bab3db5b3b955d220a01fdb8c5bda41a680aebcb6b1",
+    "wp2-qc-forward-1-fabric-block-bounded-inferred-16lane-synth.json": "57e66addbc6abb50de67b802c1dde87e96e06327fd9966d9fa987949b70b16fa",
+    "wp2-qc-forward-1-fabric-ultra-bounded-inferred-16lane-synth.json": "cd4d611d13c8de551a64330f6149ad192f74d066d57cb76d371736bdf4425bb3",
+    "wp2-qc-forward-1-ultra-block-bounded-inferred-16lane-synth.json": "8edaa9363675747f16c5c871964105d7ec73337c54d1fe3867302a0decd825bf",
+    "wp2-qc-forward-1-ultra-ultra-bounded-inferred-16lane-synth.json": "e3f5ba7f832ed640846bfafb89b8ac7a64ebb6f604df0ed2bf414f8448fa0940",
+    "wp2-qc-forward-1-fabric-ultra-bounded-inferred-32lane-xsim.json": "aaf24b4f5a4fb5a2b8be68b628244631f72e040c7ca2fcd3f5bf6424a86b187f",
+    "wp2-qc-forward-1-block-block-bounded-inferred-32lane-synth.json": "d7edbef452ac908b1d7912b1db071e82a4d65c047426b84ec505d543c4ae7e03",
+    "wp2-qc-forward-1-block-ultra-bounded-inferred-32lane-synth.json": "85112cf57d37ab7eca84f0fb0e7225ef1252234f00e740bb1962cf13c491ed10",
+    "wp2-qc-forward-1-fabric-block-bounded-inferred-32lane-synth.json": "66f38b530c5fbbe34fbab756cfb58093a3a193d6f1aa9ec4cdee1713b5ddea6b",
+    "wp2-qc-forward-1-fabric-ultra-bounded-inferred-32lane-synth.json": "97b4adc58063d5d5c643af2519433fe5b2c3d98e13d4b186569a5e97f1946472",
+    "wp2-qc-forward-1-ultra-block-bounded-inferred-32lane-synth.json": "3ff7bb1def9781f83c4b441433fb21ecaefbfb896744081db1b6b8afa87cb5ce",
+    "wp2-qc-forward-1-ultra-ultra-bounded-inferred-32lane-synth.json": "49fca6bd9bae3b3f62f1429d174542bfb24aafe87ddfee2ba08e67a34e1d79a3",
+    "wp2-qc-pass-budget.json": "6374b93196c408f9a840bb5ca535b69af9554ea874ae807c1eb4edb55f583f5f",
+    "wp2-qc-seven-pass-xsim.json": "e96adae865e27448e3bd7c944fd22d9d383ad6843acbd79d3d4ea7bd61145225",
+    "wp2-qc-normalization.json": "d71783951a12188964985a0d1014e8539e7fd4302a78b5be58d2274b45b4c597",
+    "wp2-fifo-banked-xsim.json": "4d5ae385ed8524b87ec0dbf1d21d69e185c9706ddb79dc5a3aa6833b66dcdcec"
+  },
+  "runner_sha256": "2464c4a4d14076bc35dc9cfde63b7bf7686b4acd3b38d7b8021abf4c159b2811",
+  "registered_parity_full_receiver": {
+    "route": {
+      "lut": 20212,
+      "ff": 3376,
+      "uram": 16,
+      "bram36": 70.0,
+      "dsp": 0,
+      "internal_setup_ns": -0.425,
+      "internal_hold_ns": 0.064,
+      "global_wns_ns": -0.425,
+      "global_whs_ns": -0.036,
+      "route_errors": 0,
+      "routed_nets": 23303,
+      "drc_by_rule": {
+        "RTSTAT-10": {
+          "severity": "Warning",
+          "count": 1
+        }
+      },
+      "critical_internal_setup": {
+        "data_ns": 3.553,
+        "logic_ns": 1.749,
+        "routing_ns": 1.804,
+        "routing_percent": 50.774,
+        "logic_levels": 6
+      }
+    },
+    "native_counters": {
+      "ticks": 1596183,
+      "llrs": 589824,
+      "info": 512748,
+      "words": 9,
+      "frames": 18,
+      "bytes": 63432,
+      "input_stalls": 886479,
+      "source_cycles": 887907,
+      "normal": 1037,
+      "catchup": 390
+    },
+    "nominal_application_gbps": 0.0993495106764074,
+    "same_input_and_oracle": true,
+    "register_timing_pass": false,
+    "resource_pass": true,
+    "net_104g_zero_backpressure_pass": false
+  },
+  "elastic_bank_full_receiver": {
+    "route": {
+      "lut": 21550,
+      "ff": 4980,
+      "uram": 16,
+      "bram36": 70.0,
+      "dsp": 0,
+      "internal_setup_ns": -0.217,
+      "internal_hold_ns": 0.062,
+      "global_wns_ns": -0.217,
+      "global_whs_ns": -0.042,
+      "route_errors": 0,
+      "routed_nets": 24853,
+      "drc_by_rule": {
+        "RTSTAT-10": {
+          "severity": "Warning",
+          "count": 1
+        }
+      },
+      "critical_internal_setup": {
+        "data_ns": 3.397,
+        "logic_ns": 0.543,
+        "routing_ns": 2.854,
+        "routing_percent": 84.015,
+        "logic_levels": 4
+      }
+    },
+    "native_counters": {
+      "ticks": 1596185,
+      "llrs": 589824,
+      "info": 512748,
+      "words": 9,
+      "frames": 18,
+      "bytes": 63432,
+      "input_stalls": 885649,
+      "source_cycles": 887077,
+      "normal": 1037,
+      "catchup": 390
+    },
+    "nominal_application_gbps": 0.09934938619270323,
+    "same_input_and_oracle": true,
+    "register_timing_pass": false,
+    "resource_pass": true,
+    "net_104g_zero_backpressure_pass": false
+  },
+  "wide_fixed_rotations": [
+    {
+      "name": "wp2-qc-forward-1-block-block-bounded-inferred-16lane-synth",
+      "lut": 13361,
+      "bram36": 63.0,
+      "uram": 0,
+      "ff": 22216,
+      "lanes": 16,
+      "check_lane_luts_excluding_ram_wrapper": 13346
+    },
+    {
+      "name": "wp2-qc-forward-1-block-ultra-bounded-inferred-16lane-synth",
+      "lut": 13440,
+      "bram36": 45.0,
+      "uram": 9,
+      "ff": 22215,
+      "lanes": 16,
+      "check_lane_luts_excluding_ram_wrapper": 13425
+    },
+    {
+      "name": "wp2-qc-forward-1-fabric-block-bounded-inferred-16lane-synth",
+      "lut": 15115,
+      "bram36": 18.0,
+      "uram": 0,
+      "ff": 25144,
+      "lanes": 16,
+      "check_lane_luts_excluding_ram_wrapper": 13346
+    },
+    {
+      "name": "wp2-qc-forward-1-fabric-ultra-bounded-inferred-16lane-synth",
+      "lut": 15194,
+      "bram36": 0.0,
+      "uram": 9,
+      "ff": 25143,
+      "lanes": 16,
+      "check_lane_luts_excluding_ram_wrapper": 13425
+    },
+    {
+      "name": "wp2-qc-forward-1-ultra-block-bounded-inferred-16lane-synth",
+      "lut": 13362,
+      "bram36": 18.0,
+      "uram": 49,
+      "ff": 22216,
+      "lanes": 16,
+      "check_lane_luts_excluding_ram_wrapper": 13347
+    },
+    {
+      "name": "wp2-qc-forward-1-ultra-ultra-bounded-inferred-16lane-synth",
+      "lut": 13440,
+      "bram36": 0.0,
+      "uram": 58,
+      "ff": 22215,
+      "lanes": 16,
+      "check_lane_luts_excluding_ram_wrapper": 13425
+    },
+    {
+      "name": "wp2-qc-forward-1-block-block-bounded-inferred-32lane-synth",
+      "lut": 26738,
+      "bram36": 101.5,
+      "uram": 0,
+      "ff": 44310,
+      "lanes": 32,
+      "check_lane_luts_excluding_ram_wrapper": 26729
+    },
+    {
+      "name": "wp2-qc-forward-1-block-ultra-bounded-inferred-32lane-synth",
+      "lut": 26866,
+      "bram36": 83.5,
+      "uram": 18,
+      "ff": 44308,
+      "lanes": 32,
+      "check_lane_luts_excluding_ram_wrapper": 26857
+    },
+    {
+      "name": "wp2-qc-forward-1-fabric-block-bounded-inferred-32lane-synth",
+      "lut": 30187,
+      "bram36": 18.0,
+      "uram": 0,
+      "ff": 50166,
+      "lanes": 32,
+      "check_lane_luts_excluding_ram_wrapper": 26729
+    },
+    {
+      "name": "wp2-qc-forward-1-fabric-ultra-bounded-inferred-32lane-synth",
+      "lut": 30315,
+      "bram36": 0.0,
+      "uram": 18,
+      "ff": 50164,
+      "lanes": 32,
+      "check_lane_luts_excluding_ram_wrapper": 26857
+    },
+    {
+      "name": "wp2-qc-forward-1-ultra-block-bounded-inferred-32lane-synth",
+      "lut": 26737,
+      "bram36": 18.0,
+      "uram": 86,
+      "ff": 44310,
+      "lanes": 32,
+      "check_lane_luts_excluding_ram_wrapper": 26729
+    },
+    {
+      "name": "wp2-qc-forward-1-ultra-ultra-bounded-inferred-32lane-synth",
+      "lut": 26865,
+      "bram36": 0.0,
+      "uram": 104,
+      "ff": 44308,
+      "lanes": 32,
+      "check_lane_luts_excluding_ram_wrapper": 26857
+    }
+  ],
+  "optimistic_mixed_width_projection": {
+    "checks_per_clock": 264,
+    "estimated_lut": 261163,
+    "lut_above_wp2_budget": 11163,
+    "estimated_total_uram": 197,
+    "estimated_total_bram36": 247.5,
+    "tiles": {
+      "wp2-qc-forward-1-block-ultra-bounded-inferred-synth": 1,
+      "wp2-qc-forward-1-block-ultra-bounded-inferred-16lane-synth": 1,
+      "wp2-qc-forward-1-fabric-ultra-bounded-inferred-16lane-synth": 1,
+      "wp2-qc-forward-1-block-block-bounded-inferred-32lane-synth": 1,
+      "wp2-qc-forward-1-fabric-block-bounded-inferred-32lane-synth": 2,
+      "wp2-qc-forward-1-fabric-ultra-bounded-inferred-32lane-synth": 3,
+      "wp2-qc-forward-1-ultra-ultra-bounded-inferred-32lane-synth": 1
+    }
+  },
+  "paired_worst_iteration_tradeoff": [
+    {
+      "passes": 5,
+      "required_checks_per_clock": 218.24063564131666,
+      "paired_awgn": [
+        {
+          "target": 0.016,
+          "frames": 32768,
+          "rejected": 57,
+          "pre_crc_wrong_bits": 165,
+          "delivered_wrong_bits": 0
+        },
+        {
+          "target": 0.0165,
+          "frames": 32768,
+          "rejected": 817,
+          "pre_crc_wrong_bits": 3613,
+          "delivered_wrong_bits": 0
+        },
+        {
+          "target": 0.0168,
+          "frames": 512,
+          "rejected": 28,
+          "pre_crc_wrong_bits": 188,
+          "delivered_wrong_bits": 0
+        }
+      ],
+      "optimistic_projection": {
+        "checks_per_clock": 224,
+        "estimated_lut": 221828,
+        "lut_above_wp2_budget": -28172,
+        "estimated_total_uram": 188,
+        "estimated_total_bram36": 245.5,
+        "tiles": {
+          "wp2-qc-forward-1-block-block-bounded-inferred-32lane-synth": 1,
+          "wp2-qc-forward-1-fabric-block-bounded-inferred-32lane-synth": 4,
+          "wp2-qc-forward-1-ultra-block-bounded-inferred-32lane-synth": 2
+        }
+      }
+    },
+    {
+      "passes": 6,
+      "required_checks_per_clock": 261.88876276958,
+      "paired_awgn": [
+        {
+          "target": 0.0168,
+          "frames": 512,
+          "rejected": 0,
+          "pre_crc_wrong_bits": 0,
+          "damaged_frames": 0,
+          "crc_misses": 0,
+          "delivered_bits": 14434304,
+          "delivered_wrong_bits": 0
+        },
+        {
+          "target": 0.016,
+          "frames": 32768,
+          "rejected": 0,
+          "pre_crc_wrong_bits": 0,
+          "damaged_frames": 0,
+          "crc_misses": 0,
+          "delivered_bits": 923795456,
+          "delivered_wrong_bits": 0
+        },
+        {
+          "target": 0.0165,
+          "frames": 32768,
+          "rejected": 18,
+          "pre_crc_wrong_bits": 46,
+          "damaged_frames": 9,
+          "crc_misses": 0,
+          "delivered_bits": 923288000,
+          "delivered_wrong_bits": 0
+        },
+        {
+          "target": 0.017,
+          "frames": 65536,
+          "rejected": 659,
+          "pre_crc_wrong_bits": 3911,
+          "damaged_frames": 427,
+          "crc_misses": 0,
+          "delivered_bits": 1829012384,
+          "delivered_wrong_bits": 0
+        },
+        {
+          "target": 0.015,
+          "frames": 8192,
+          "rejected": 0,
+          "pre_crc_wrong_bits": 0,
+          "damaged_frames": 0,
+          "crc_misses": 0,
+          "delivered_bits": 230948864,
+          "delivered_wrong_bits": 0
+        },
+        {
+          "target": 0.0155,
+          "frames": 8192,
+          "rejected": 0,
+          "pre_crc_wrong_bits": 0,
+          "damaged_frames": 0,
+          "crc_misses": 0,
+          "delivered_bits": 230948864,
+          "delivered_wrong_bits": 0
+        },
+        {
+          "target": 0.01675,
+          "frames": 8192,
+          "rejected": 26,
+          "pre_crc_wrong_bits": 111,
+          "damaged_frames": 15,
+          "crc_misses": 0,
+          "delivered_bits": 230215872,
+          "delivered_wrong_bits": 0
+        },
+        {
+          "target": 0.0172,
+          "frames": 8192,
+          "rejected": 226,
+          "pre_crc_wrong_bits": 1795,
+          "damaged_frames": 157,
+          "crc_misses": 0,
+          "delivered_bits": 224577472,
+          "delivered_wrong_bits": 0
+        }
+      ],
+      "optimistic_projection": {
+        "checks_per_clock": 264,
+        "estimated_lut": 261163,
+        "lut_above_wp2_budget": 11163,
+        "estimated_total_uram": 197,
+        "estimated_total_bram36": 247.5,
+        "tiles": {
+          "wp2-qc-forward-1-block-ultra-bounded-inferred-synth": 1,
+          "wp2-qc-forward-1-block-ultra-bounded-inferred-16lane-synth": 1,
+          "wp2-qc-forward-1-fabric-ultra-bounded-inferred-16lane-synth": 1,
+          "wp2-qc-forward-1-block-block-bounded-inferred-32lane-synth": 1,
+          "wp2-qc-forward-1-fabric-block-bounded-inferred-32lane-synth": 2,
+          "wp2-qc-forward-1-fabric-ultra-bounded-inferred-32lane-synth": 3,
+          "wp2-qc-forward-1-ultra-ultra-bounded-inferred-32lane-synth": 1
+        }
+      }
+    },
+    {
+      "passes": 7,
+      "required_checks_per_clock": 305.53688989784337,
+      "paired_awgn": [
+        {
+          "target": 0.016,
+          "frames": 32768,
+          "rejected": 0,
+          "pre_crc_wrong_bits": 0,
+          "delivered_wrong_bits": 0
+        },
+        {
+          "target": 0.0165,
+          "frames": 32768,
+          "rejected": 0,
+          "pre_crc_wrong_bits": 0,
+          "delivered_wrong_bits": 0
+        },
+        {
+          "target": 0.0168,
+          "frames": 512,
+          "rejected": 0,
+          "pre_crc_wrong_bits": 0,
+          "delivered_wrong_bits": 0
+        },
+        {
+          "target": 0.017,
+          "frames": 65536,
+          "rejected": 32,
+          "pre_crc_wrong_bits": 154,
+          "delivered_wrong_bits": 0
+        }
+      ],
+      "optimistic_projection": {
+        "checks_per_clock": 312,
+        "estimated_lut": 307505,
+        "lut_above_wp2_budget": 57505,
+        "estimated_total_uram": 193,
+        "estimated_total_bram36": 245.0,
+        "tiles": {
+          "wp2-qc-forward-1-block-ultra-bounded-inferred-synth": 1,
+          "wp2-qc-forward-1-fabric-block-bounded-inferred-16lane-synth": 1,
+          "wp2-qc-forward-1-fabric-block-bounded-inferred-32lane-synth": 7,
+          "wp2-qc-forward-1-ultra-block-bounded-inferred-32lane-synth": 2
+        }
+      }
+    }
+  ],
+  "same_arithmetic_with_ideal_zero_cost_storage": {
+    "representative_layer": 1,
+    "best_observed_lut_per_simultaneous_check": 830.75,
+    "source": "wp2-qc-forward-1-fabric-block-bounded-synth",
+    "hierarchical_lut_sum": 6646,
+    "source_lanes": 8,
+    "fractional_checks_per_clock_plus_perimeter_lut": {
+      "5": 202172,
+      "6": 238433,
+      "7": 274693
+    },
+    "scope": "observed lane arithmetic only, no charge for posterior or message RAM, interlayer transport or scheduler"
+  },
+  "seven_pass_same_awgn_llrs_rtl": {
+    "noise_seed": 28570723,
+    "name": "window",
+    "word_status_iterations": [
+      [
+        1,
+        5
+      ],
+      [
+        1,
+        6
+      ],
+      [
+        1,
+        6
+      ],
+      [
+        1,
+        6
+      ],
+      [
+        1,
+        6
+      ],
+      [
+        1,
+        7
+      ],
+      [
+        1,
+        7
+      ]
+    ],
+    "frame_crc_seq_fec": [
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7
+    ],
+    "pre_crc_wrong_bits": 0,
+    "damaged_frames": 0,
+    "crc_misses": 0,
+    "xsim": {
+      "case": 0,
+      "ticks": 1306764,
+      "coded": 458752,
+      "info": 398804,
+      "frames": 14,
+      "accepted": 14,
+      "bytes": 49336,
+      "input_stalls": 674907,
+      "output_stalls": 0
+    },
+    "nominal_application_gbps": 0.09438582636191385
+  },
+  "five_pass_gain_trials": [
+    {
+      "target": 0.016,
+      "max_passes": 5,
+      "gain_eighths": 5,
+      "totals": {
+        "frames": 32768,
+        "words": 16320,
+        "coded_bits": 1069547520,
+        "application_bits": 923795456,
+        "hard_errors_before_quantization": 17111040,
+        "hard_errors_after_quantization": 19611331,
+        "known_application_errors": 4437,
+        "invalid_words": 434,
+        "undetected_wrong_words": 281,
+        "delivered_frames": 31187,
+        "delivered_application_errors": 0,
+        "crc_failed_frames": 865,
+        "corrupt_payload_frames_before_crc": 864,
+        "crc_missed_corrupt_payload_frames": 0,
+        "sequence_failed_frames": 6,
+        "frames_rejected_by_fec": 1286,
+        "rejected_frames": 1581,
+        "delivered_bits": 879223904
+      }
+    },
+    {
+      "target": 0.016,
+      "max_passes": 5,
+      "gain_eighths": 7,
+      "totals": {
+        "frames": 32768,
+        "words": 16320,
+        "coded_bits": 1069547520,
+        "application_bits": 923795456,
+        "hard_errors_before_quantization": 17111040,
+        "hard_errors_after_quantization": 19611331,
+        "known_application_errors": 1040,
+        "invalid_words": 62,
+        "undetected_wrong_words": 41,
+        "delivered_frames": 32537,
+        "delivered_application_errors": 0,
+        "crc_failed_frames": 154,
+        "corrupt_payload_frames_before_crc": 154,
+        "crc_missed_corrupt_payload_frames": 0,
+        "sequence_failed_frames": 2,
+        "frames_rejected_by_fec": 187,
+        "rejected_frames": 231,
+        "delivered_bits": 917283104
+      }
+    },
+    {
+      "target": 0.016,
+      "max_passes": 5,
+      "gain_eighths": 8,
+      "totals": {
+        "frames": 32768,
+        "words": 16320,
+        "coded_bits": 1069547520,
+        "application_bits": 923795456,
+        "hard_errors_before_quantization": 17111040,
+        "hard_errors_after_quantization": 19611331,
+        "known_application_errors": 1072,
+        "invalid_words": 65,
+        "undetected_wrong_words": 45,
+        "delivered_frames": 32526,
+        "delivered_application_errors": 0,
+        "crc_failed_frames": 159,
+        "corrupt_payload_frames_before_crc": 158,
+        "crc_missed_corrupt_payload_frames": 0,
+        "sequence_failed_frames": 3,
+        "frames_rejected_by_fec": 196,
+        "rejected_frames": 242,
+        "delivered_bits": 916972992
+      }
+    },
+    {
+      "target": 0.0165,
+      "max_passes": 5,
+      "gain_eighths": 5,
+      "totals": {
+        "frames": 32768,
+        "words": 16320,
+        "coded_bits": 1069547520,
+        "application_bits": 923795456,
+        "hard_errors_before_quantization": 17645957,
+        "hard_errors_after_quantization": 20227305,
+        "known_application_errors": 28879,
+        "invalid_words": 1983,
+        "undetected_wrong_words": 1015,
+        "delivered_frames": 25960,
+        "delivered_application_errors": 0,
+        "crc_failed_frames": 4271,
+        "corrupt_payload_frames_before_crc": 4262,
+        "crc_missed_corrupt_payload_frames": 0,
+        "sequence_failed_frames": 32,
+        "frames_rejected_by_fec": 5730,
+        "rejected_frames": 6808,
+        "delivered_bits": 731864320
+      }
+    },
+    {
+      "target": 0.0165,
+      "max_passes": 5,
+      "gain_eighths": 7,
+      "totals": {
+        "frames": 32768,
+        "words": 16320,
+        "coded_bits": 1069547520,
+        "application_bits": 923795456,
+        "hard_errors_before_quantization": 17645957,
+        "hard_errors_after_quantization": 20227305,
+        "known_application_errors": 15765,
+        "invalid_words": 617,
+        "undetected_wrong_words": 226,
+        "delivered_frames": 30666,
+        "delivered_application_errors": 0,
+        "crc_failed_frames": 1396,
+        "corrupt_payload_frames_before_crc": 1393,
+        "crc_missed_corrupt_payload_frames": 0,
+        "sequence_failed_frames": 25,
+        "frames_rejected_by_fec": 1838,
+        "rejected_frames": 2102,
+        "delivered_bits": 864535872
+      }
+    },
+    {
+      "target": 0.0165,
+      "max_passes": 5,
+      "gain_eighths": 8,
+      "totals": {
+        "frames": 32768,
+        "words": 16320,
+        "coded_bits": 1069547520,
+        "application_bits": 923795456,
+        "hard_errors_before_quantization": 17645957,
+        "hard_errors_after_quantization": 20227305,
+        "known_application_errors": 16226,
+        "invalid_words": 621,
+        "undetected_wrong_words": 258,
+        "delivered_frames": 30629,
+        "delivered_application_errors": 0,
+        "crc_failed_frames": 1430,
+        "corrupt_payload_frames_before_crc": 1428,
+        "crc_missed_corrupt_payload_frames": 0,
+        "sequence_failed_frames": 24,
+        "frames_rejected_by_fec": 1850,
+        "rejected_frames": 2139,
+        "delivered_bits": 863492768
+      }
+    },
+    {
+      "target": 0.0168,
+      "max_passes": 5,
+      "gain_eighths": 5,
+      "totals": {
+        "frames": 512,
+        "words": 255,
+        "coded_bits": 16711680,
+        "application_bits": 14434304,
+        "hard_errors_before_quantization": 280056,
+        "hard_errors_after_quantization": 321529,
+        "known_application_errors": 1121,
+        "invalid_words": 69,
+        "undetected_wrong_words": 20,
+        "delivered_frames": 309,
+        "delivered_application_errors": 0,
+        "crc_failed_frames": 137,
+        "corrupt_payload_frames_before_crc": 137,
+        "crc_missed_corrupt_payload_frames": 0,
+        "sequence_failed_frames": 3,
+        "frames_rejected_by_fec": 184,
+        "rejected_frames": 203,
+        "delivered_bits": 8711328
+      }
+    },
+    {
+      "target": 0.0168,
+      "max_passes": 5,
+      "gain_eighths": 7,
+      "totals": {
+        "frames": 512,
+        "words": 255,
+        "coded_bits": 16711680,
+        "application_bits": 14434304,
+        "hard_errors_before_quantization": 280056,
+        "hard_errors_after_quantization": 321529,
+        "known_application_errors": 772,
+        "invalid_words": 25,
+        "undetected_wrong_words": 13,
+        "delivered_frames": 425,
+        "delivered_application_errors": 0,
+        "crc_failed_frames": 61,
+        "corrupt_payload_frames_before_crc": 61,
+        "crc_missed_corrupt_payload_frames": 0,
+        "sequence_failed_frames": 4,
+        "frames_rejected_by_fec": 73,
+        "rejected_frames": 87,
+        "delivered_bits": 11981600
+      }
+    },
+    {
+      "target": 0.0168,
+      "max_passes": 5,
+      "gain_eighths": 8,
+      "totals": {
+        "frames": 512,
+        "words": 255,
+        "coded_bits": 16711680,
+        "application_bits": 14434304,
+        "hard_errors_before_quantization": 280056,
+        "hard_errors_after_quantization": 321529,
+        "known_application_errors": 785,
+        "invalid_words": 23,
+        "undetected_wrong_words": 16,
+        "delivered_frames": 426,
+        "delivered_application_errors": 0,
+        "crc_failed_frames": 62,
+        "corrupt_payload_frames_before_crc": 61,
+        "crc_missed_corrupt_payload_frames": 0,
+        "sequence_failed_frames": 4,
+        "frames_rejected_by_fec": 67,
+        "rejected_frames": 86,
+        "delivered_bits": 12009792
+      }
+    }
+  ],
+  "elastic_input_fifo_stall_regression": {
+    "ticks": 14606,
+    "symbols": 1366136,
+    "pre_peak": 20412,
+    "peak": 57564,
+    "refused": 583,
+    "both": 2132,
+    "read104": 12721,
+    "write112": 2502
+  }
+}

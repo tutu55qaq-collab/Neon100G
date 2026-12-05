@@ -1,0 +1,91 @@
+{
+  "source": "Vivado 2019.1 SLR3 placement and routing, eight complete QC updates with fixed rotations and retained message SRAM",
+  "synthesis_manifest_sha256": "97780c751297b21172a702114091b5a50415a0c93d9f7393c13a6f62a3eb73b5",
+  "synthesis_dcp_sha256": "2898a382cf63925030f0186a07a7785bf07af25e31a2bcc75ff7c90cac0c3794",
+  "register_paths": {
+    "setup_slack_ns": "0.159",
+    "setup_from": "unit/message_uram.mem_reg_uram_1/CLK",
+    "setup_to": "unit/lifted[2].check_node/read_edge[18].narrow_cavity_reg[5]/D",
+    "hold_slack_ns": "0.064",
+    "hold_from": "unit/lifted[1].check_node/read_edge[25].magnitude_reg[1]/C",
+    "hold_to": "unit/lifted[1].check_node/reduce[0].pair[28].saved_reg[0]/D"
+  },
+  "metrics": {
+    "wns_ns": -0.31,
+    "tns_ns": -2.345,
+    "setup_fail": 18,
+    "setup_endpoints": 31165,
+    "whs_ns": -0.148,
+    "ths_ns": -1997.675,
+    "hold_fail": 17222,
+    "hold_endpoints": 31165,
+    "wpws_ns": 0.9,
+    "tpws_ns": 0.0,
+    "pulse_fail": 0,
+    "pulse_endpoints": 14481,
+    "lut": 8941,
+    "ff": 12620,
+    "dsp": 0,
+    "bram36_equivalent": 0.0,
+    "uram": 5,
+    "routable_nets": 15116,
+    "routed_nets": 15116,
+    "route_errors": 0,
+    "physical_counts_slr0_to_slr3": {
+      "lut": [
+        0,
+        0,
+        0,
+        8941
+      ],
+      "ff": [
+        0,
+        0,
+        0,
+        12620
+      ],
+      "dsp": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "bram36_equivalent": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "uram": [
+        0,
+        0,
+        0,
+        5
+      ]
+    },
+    "dsp_slr": "SLR3",
+    "drc_violations": 1,
+    "drc_by_rule": {
+      "RTSTAT-10": {
+        "severity": "Warning",
+        "count": 1
+      }
+    }
+  },
+  "inputs_sha256": {
+    "vivado/qc_forward_route.tcl": "a86ed716b43171c9a0dcee27d3ebd2b34e1bb2e4061e9909db21dd23736144e2",
+    "tools/wp2_qc_route_forward.py": "e6e74479245a1c2bfa640ef38b641bf1d613094914431e29e789e38d1171b49c"
+  },
+  "evidence_sha256": {
+    "native.txt": "64bd5052cf62c31dd23ae3c56123a24e80a2747675be8c003a4b42aa1bf8a4e9",
+    "unit.dcp": "68aa5200aff7f2a2953374a91e9610983c2774118dedd90e26eadd25bd4e8850",
+    "hierarchy.rpt": "537dbaf69bbb9ec536ac205e3072104f5d9656b12bd3d3ad8d9648c7c2bebbd7",
+    "utilization.rpt": "a54afe5b473ee095e34ce9d603de5eda8cab0996ff5be151ed633bce7aad0363",
+    "timing.rpt": "10830dd1f424eaea74be72cea922177a9e1222b5d85dcc92049daa9e6736fbb3",
+    "route.rpt": "6300d281bc8e05b5537aca919fb2dbb1a633b265c7af8ca8ca04d22b721690d1",
+    "drc.rpt": "1a024ed3bd7664a44a4139374b642832604e6faaba604edfe02f33626d126625",
+    "internal-paths.txt": "c028de230dd531a50341bfba40ed289425c50b2f8c1cf3c3b1ce0c51b027372b",
+    "internal-setup.rpt": "3ab0658551cc3eed88e4de9349e46ab3e8701d05247f663bc9ce7005c59f1e9a",
+    "internal-hold.rpt": "6d5020ca4648809a40bdec7f51a89849377b7b18d349e9bb5d609073c3911c1e"
+  }
+}

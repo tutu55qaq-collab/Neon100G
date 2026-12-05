@@ -62,7 +62,7 @@ def stimulus(work,offsets,degrees,lanes):
                              f"{context} {int(clean)} {int(full)} {post:x} {state:x}\n")
 
 
-def run(mode,post,messages,layer,narrow,carry,threshold,lanes=8):
+def run(mode,post,messages,layer,narrow,carry,threshold,lanes=8,threads=2):
     variant=("-bounded" if narrow else "")+("-inferred" if not carry else "")+("-threshold" if threshold else "")
     if lanes!=8: variant+=f"-{lanes}lane"
     name=f"wp2-qc-forward-{layer}-{MAPPING[post]}-{MAPPING[messages]}{variant}-{mode}"
@@ -97,10 +97,10 @@ def run(mode,post,messages,layer,narrow,carry,threshold,lanes=8):
         wrapper="rtl/qc_forward_fixed.sv"
         params=".LANES(LANES),.PACK_POST(PACK_POST),.POST_MEM(POST_MEM),.MSG_MEM(MSG_MEM),.EXPLICIT_CARRY(EXPLICIT_CARRY),.THRESHOLD_MIN(THRESHOLD_MIN),.SHIFTS(SHIFTS),.POST_WIDTHS(POST_WIDTHS),.CAVITY_WIDTHS(CAVITY_WIDTHS)"
         (work/wrapper).write_bytes((header+"\n    neon_qc_forward_tile #("+params+") unit(.*);\nendmodule\n").encode())
-        run_tool(DEFAULT_BIN,"vivado",["-mode","batch","-nolog","-nojournal","-source",tcl,"-tclargs",str(post),str(messages)],work,"native.txt")
+        run_tool(DEFAULT_BIN,"vivado",["-mode","batch","-nolog","-nojournal","-source",tcl,"-tclargs",str(post),str(messages),str(threads)],work,"native.txt")
         rpt=(work/"utilization.rpt").read_text(errors="replace")
         labels={"lut":"CLB LUTs","ff":"CLB Registers","dsp":"DSPs","bram36":"Block RAM Tile","uram":"URAM","lutram":"LUT as Distributed RAM"}
-        data={"source":f"Vivado 2019.1 OOC synthesis, {lanes} simultaneous lifted checks, real fixed rotations, 64 retained message contexts"}
+        data={"synthesis_threads":threads,"source":f"Vivado 2019.1 OOC synthesis, {lanes} simultaneous lifted checks, real fixed rotations, 64 retained message contexts"}
         for key,label in labels.items():
             match=re.search(r"^\|\s*"+label+r"\s*\*?\s*\|\s*([\d,.]+)",rpt,re.M)
             if not match: raise ValueError("Missing rotated tile utilization "+label)
@@ -115,8 +115,9 @@ def run(mode,post,messages,layer,narrow,carry,threshold,lanes=8):
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__);p.add_argument("mode",choices=("xsim","synth"))
     p.add_argument("--post",choices=MAPPING,default="fabric");p.add_argument("--messages",choices=MAPPING[1:],default="ultra")
+    p.add_argument("--threads",choices=(1,2),type=int,default=2)
     p.add_argument("--lanes",type=int,choices=(8,16,32),default=8)
     p.add_argument("--layer",type=int,choices=range(29),default=1)
     p.add_argument("--bounded",action="store_true");p.add_argument("--carry",choices=(0,1),type=int,default=1)
     p.add_argument("--threshold",action="store_true");a=p.parse_args()
-    run(a.mode,MAPPING.index(a.post),MAPPING.index(a.messages),a.layer,a.bounded,a.carry,a.threshold,a.lanes)
+    run(a.mode,MAPPING.index(a.post),MAPPING.index(a.messages),a.layer,a.bounded,a.carry,a.threshold,a.lanes,a.threads)

@@ -124,3 +124,53 @@
 在解交织后的并行外码硬判边界，已有 116.094096 Gb/s 的输入输出计数。初版在 SLR3 实占 **9,334 LUT、3,461 FF、23 BRAM36**，内部建立 / 保持为 **+0.085 / +0.061 ns**，距离 WP2 的 +0.100 ns 建立裕量差 0.015 ns。80.5% 的最慢路径延迟来自布线，从分量计数器到参与奇偶校验的掩码。将 824 位缩短码之外的高位单独归约后，仅在最终 20 个综合征位上选择。两个完整超帧重放时，数据、CRC、帧号和所有握手拍数均与初版相同。[初版并行后段布线](../results/wp2-qc-parallel-payload-ooc.json) · [缩短码局部奇偶校验回归](../results/wp2-qc-parallel-payload-local-xsim.json)
 
 第三版在银行输出和读旋转之后各增加一级带握手的寄存，用于切开 URAM 到分块选择器的路径。独立 FIFO 回归核对 **1,366,136 个双偏振符号**，其中含 64/120 拍停读、重复停顿、满速追赶和 900 拍过载。测得同时满宽读写 2,132 拍、每拍读 104 个符号共 12,721 拍，顺序错误和同址冲突均为零。过载工况中 583 个被反压的写拍计入统计。[分银行输出流水的原生 XSim](../results/wp2-fifo-banked-xsim.json)
+
+## 最终布局布线与容量裁决
+
+下表取自 Vivado 2019.1 已布线检查点。时钟周期为 3.200 ns。所有行的逻辑和硬存储均位于 SLR3，DSP 均为零，每一行的可布线网络均已全部布通。内部列用于 WP2 建立 / 保持门限 +0.100 / +0.020 ns 的判定。含端口列另列出独立 OOC 顶层的最坏值。
+
+| 已布线设计及指标 | LUT | FF | BRAM36 等效 | URAM | 内部建立 / 保持（ns） | 含端口 WNS / WHS（ns） | 布通网络 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| [单路校验单元](../results/wp2-qc-1-check-ooc.json) | 859 | 1,511 | 0 | 0 | +1.292 / +0.063 | +1.292 / −0.080 | 1,627 |
+| [八路校验、固定移位及双页存储](../results/wp2-qc-forward-1-fabric-ultra-bounded-inferred-ooc.json) | 8,941 | 12,620 | 0 | 5 | +0.159 / +0.064 | −0.310 / −0.148 | 15,116 |
+| [并行薄 BCH 到业务口](../results/wp2-qc-parallel-payload-ooc.json) | 9,334 | 3,461 | 23 | 0 | +0.085 / +0.061 | +0.085 / −0.049 | 11,964 |
+| [局部奇偶校验的并行薄 BCH 到业务口](../results/wp2-qc-parallel-payload-local-ooc.json) | 9,186 | 3,473 | 24 | 0 | +0.185 / +0.061 | +0.185 / −0.050 | 12,169 |
+| [单 LLR 折叠接收链](../results/wp2-qc-receiver-ooc.json) | 9,305 | 3,017 | 58 | 0 | −0.309 / +0.062 | −0.309 / −0.044 | 10,809 |
+| [突发 FIFO 到业务口，初版](../results/wp2-qc-burst-ooc.json) | 20,294 | 3,348 | 70 | 16 | −0.372 / +0.061 | −0.372 / −0.042 | 23,393 |
+| [突发 FIFO 到业务口，两级校验](../results/wp2-qc-burst-registered-ooc.json) | 20,212 | 3,376 | 70 | 16 | −0.425 / +0.064 | −0.425 / −0.036 | 23,303 |
+| [突发 FIFO 到业务口，两级校验及银行输出流水](../results/wp2-qc-burst-banked-ooc.json) | 21,550 | 4,980 | 70 | 16 | −0.217 / +0.062 | −0.217 / −0.042 | 24,853 |
+
+带银行输出流水的完整折叠接收机在同一九码字 XSim 中实交 63,432 字节、1,596,185 拍，输入反压 885,649 拍，折合 **0.099349 Gb/s**。按其独立布线占用，WP2 的 250,000 LUT / 200 URAM / 250 BRAM36 配额还剩 228,450 LUT、184 URAM、180 BRAM36。这部分余量对应低速折叠实现。SLR3 的物理 LUT 容量为 432,000，全片合计 1,728,000 LUT。整板剩余容量需在装入 ADC、均衡和管理功能后实测。[完整接收链原生计数](../results/wp2-qc-burst-banked-xsim.json) · [分区、路由及 DRC](../results/wp2-qc-burst-banked-ooc.json)
+
+完整折叠链在最后一版的内部关键路径从 `receiver/application/full_reg[1]/C` 到 `receiver/records/padding_reg/D`，数据延迟为 3.397 ns，布线占 84.0%。八路固定移位计算和存储单元布线后比综合多 328 LUT。[最终关键路径](../results/wp2-qc-burst-banked-ooc.json) · [八路单元布线](../results/wp2-qc-forward-1-fabric-ultra-bounded-inferred-ooc.json)
+
+将缩短外码的高位校验移到局部树后，并行后段实际内部建立 / 保持为 +0.185 / +0.061 ns，通过局部时序门限。独立超帧的 116.094096 Gb/s 已从真实业务口握手计数。完整链路、单独后段都有 OOC 裸端口的物理位置告警，具体 DRC 规则和严重度保存在各布线报告里。[修订后段布线](../results/wp2-qc-parallel-payload-local-ooc.json) · [输入和输出握手](../results/wp2-qc-parallel-payload-local-xsim.json)
+
+### 16 / 32 路 RAM 分配的综合对照
+
+同一第 2 层、同一幅度精度和同一批 64 个消息上下文，只改变并行宽度和 RAM 类型。每格顺序为 LUT / URAM / BRAM36 等效。
+
+| 后验存储 / 消息存储 | 16 路 | 32 路 |
+|---|---:|---:|
+| LUTRAM / URAM | [15,194 / 9 / 0](../results/wp2-qc-forward-1-fabric-ultra-bounded-inferred-16lane-synth.json) | [30,315 / 18 / 0](../results/wp2-qc-forward-1-fabric-ultra-bounded-inferred-32lane-synth.json) |
+| LUTRAM / BRAM | [15,115 / 0 / 18](../results/wp2-qc-forward-1-fabric-block-bounded-inferred-16lane-synth.json) | [30,187 / 0 / 18](../results/wp2-qc-forward-1-fabric-block-bounded-inferred-32lane-synth.json) |
+| BRAM / URAM | [13,440 / 9 / 45](../results/wp2-qc-forward-1-block-ultra-bounded-inferred-16lane-synth.json) | [26,866 / 18 / 83.5](../results/wp2-qc-forward-1-block-ultra-bounded-inferred-32lane-synth.json) |
+| BRAM / BRAM | [13,361 / 0 / 63](../results/wp2-qc-forward-1-block-block-bounded-inferred-16lane-synth.json) | [26,738 / 0 / 101.5](../results/wp2-qc-forward-1-block-block-bounded-inferred-32lane-synth.json) |
+| URAM / URAM | [13,440 / 58 / 0](../results/wp2-qc-forward-1-ultra-ultra-bounded-inferred-16lane-synth.json) | [26,865 / 104 / 0](../results/wp2-qc-forward-1-ultra-ultra-bounded-inferred-32lane-synth.json) |
+| URAM / BRAM | [13,362 / 49 / 18](../results/wp2-qc-forward-1-ultra-block-bounded-inferred-16lane-synth.json) | [26,737 / 86 / 18](../results/wp2-qc-forward-1-ultra-block-bounded-inferred-32lane-synth.json) |
+
+以两个分别布通的外围为底数，共 20,868 LUT、16 URAM、36 BRAM36。按最坏迭代持续处理 104.000 Gb/s 的需求，在已综合的 8、16、32 路选项间枚举整数分配，同时检查两类 RAM 限额和总校验更新量。以下均为基于单元实测的面积折算，假定连续发射、零调度空隙。全图层间传输、并行解交织、拥塞和时序复制尚需额外实现。[全部选项、整数解和原始文件哈希](../results/wp2-qc-gate.json)
+
+| 最多轮数 | 需校验更新/拍 | 最低折算 LUT | 相对 250,000 LUT | URAM / BRAM36 | 1.60% 拒收 / 32,768 | 1.65% 拒收 / 32,768 |
+|---:|---:|---:|---:|---:|---:|---:|
+| 5 | 218.241 | 221,828 | 余 28,172 | 188 / 245.5 | 57 | 817 |
+| 6 | 261.889 | 261,163 | 超出 11,163 | 197 / 247.5 | 0 | 18 |
+| 7 | 305.537 | 307,505 | 超出 57,505 | 193 / 245 | 0 | 0 |
+
+逐层级核对实际校验节点本体，所测代表层中最低为 6,646 LUT / 8 路，等于 830.75 LUT/路。即使把后验存储、消息存储和调度的 LUT 全按零计，按七轮最坏负荷理想分数共享，加上实布线外围仍折算 274,693 LUT。在现有校验算术上单改 RAM 分配不足以满足七轮面积指标。这个折算取自当前代表层的已综合算术。[层级 LUT 核算](../results/wp2-qc-gate.json)
+
+七轮另在原生 XSim 中重放同一 458,752 个接收 LLR。六轮未能纠正的第六枚码字在第七轮恢复。14/14 帧实交 49,336 字节，CRC 前错位和业务口错位均为零。七轮的软件精度和单一窗口的 RTL 功能均已取证，对应的全速面积折算为 **307,505 LUT**。[七轮的同一原始噪声窗口](../results/wp2-qc-seven-pass-xsim.json) · [六轮的同一原始噪声窗口](../results/wp2-qc-observed-reject-xsim.json)
+
+**放行状态。** WP1 维持放行。TPC 已按 260,000 LUT 止损线停止。冻结的六轮 QC 在 1.65% 配对回归中拒收 18 帧，当前已测实现的六轮全速最低折算 **261,163 LUT**。完整 RTL 的最坏迭代吞吐和零反压门限仍未通过。WP3 至 WP5 等待 WP2 签收，整板业务位流、数字实板和 24 小时光学长测均待完成。[WP2 最终门禁清单](../results/wp2-qc-gate.json)
+
+本地原生报告包位于 `build/wp2-delivery/WP2-Vivado2019.1-原生报告.zip`。包内 97 份指标、综合利用率、时序、路由、DRC 和 XSim 文本均有 SHA-256 清单。

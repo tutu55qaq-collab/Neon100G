@@ -34,7 +34,7 @@ def column_groups(first):
     return groups
 
 
-def write_interfaces(work, schedule, tiled=False, lead=LEAD, slots=16, stream_checks=False, banked_hard=False):
+def write_interfaces(work, schedule, tiled=False, lead=LEAD, slots=16, stream_checks=False, banked_hard=False, natural=False):
     if lead%84 or lead<84: raise ValueError('First-use prefetch requires a previous complete visit on the inner phase origin')
     if banked_hard and not stream_checks: raise ValueError('The banked hard output uses the streaming QC stop')
     if slots not in (8,16) or slots==8 and tiled not in PHASE_FRONTS:
@@ -118,6 +118,14 @@ def write_interfaces(work, schedule, tiled=False, lead=LEAD, slots=16, stream_ch
     (work/'rtl/qc267_first_use.sv').write_text('\n'.join(lines)+'\nendmodule\n',encoding='ascii')
     snap = lead + max(starts) + 84 + 8 + 1
     feedback_groups=schedule['visit_clocks']//84
+    if natural:
+        from wp2_qc267_stream_checks import LATENCY,write_stream
+        origin,_=write_stream(work,schedule)
+        if origin!=snap or origin+LATENCY+86>=84*feedback_groups-5:
+            raise ValueError('QC verdict exceeds feedback deadline')
+        (work/'rtl/qc267_stop_offset.svh').write_text(f'localparam STOP_OFFSET={origin+LATENCY};\n')
+        return dict(first_use_banks=56,input_slots=slots,snapshot_offset=snap,lead_clocks=lead,
+                    feedback_groups=feedback_groups,natural_pairs_per_word=114)
     if snap+60>=84*feedback_groups-5: raise ValueError('The final BCH decision misses the group feedback edge')
     lines = [f'''module neon_qc267_final_signs(input wire clk,rst,input wire [6:0] phase,input wire [3:0] visit_index,
         input wire [1007:0] history,input wire [46457:0] updated,output wire [2:0] inner_zero,outer_zero,scan_valid,

@@ -121,7 +121,7 @@ module neon_qc_recycling_inner(input wire clk,rst,input wire [88:0] issue,first,
     # bounded population across the fabric rather than spending every carry
     # site in the first few memory partitions.
     selected=set(binary[n*len(binary)//1024] for n in range(1024)) if carry_writes and len(binary)>=1024 else set(binary) if carry_writes else set()
-    placements=[]
+    placements=[];connections=[]
     for i in range(len(profiles)):
         expression=mux(produced[i],"write_phase")
         if i in selected:
@@ -129,8 +129,8 @@ module neon_qc_recycling_inner(input wire clk,rst,input wire [88:0] issue,first,
             if not choose: raise ValueError('Unexpected binary data route '+str(i)+': '+expression)
             placements.append(f'    wire [17:0] selected{i};neon_qc267_carry_select #(.WIDTH(18)) route_write{i}({choose[1]},{choose[3]},{choose[2]},selected{i});')
             expression=f'selected{i}'
-        lines.append(f'    assign incoming[{i}]={expression};')
-    lines.extend(placements)
+        connections.append(f'    assign incoming[{i}]={expression};')
+    lines.extend(placements+connections)
     for j,b in enumerate(layout['blocks']):
         width=10 if b['primitive']=='RAMB18E2' else 11
         if len(b['ports'])!=2: raise ValueError('Unassigned physical block port')

@@ -5,6 +5,11 @@ set mode [lindex $argv 0]
 set split [expr {[lindex $argv 1] eq "split"}]
 set tops {neon_qc267_first_use neon_qc267_final_signs neon_qc267_retirement neon_qc_parallel_payload}
 set cells {input_banks terminal ordered backend}
+set natural [file exists rtl/qc267_hard_terminal.sv]
+if {$natural} {
+    set tops {neon_qc267_first_use neon_qc267_ingress_pairs neon_qc267_hard_terminal neon_qc267_probe_link neon_qc267_natural_payload}
+    set cells {input_banks aligner terminal sixth_boundary backend}
+}
 proc list_file {name} {
     set f [open $name r]
     set data [split [string trim [read $f]] "\n"]
@@ -31,7 +36,7 @@ if {$mode eq "parts"} {
     read_xdc vivado/internal-clock.xdc
     synth_design -top neon_qc267_receiver -part $part -mode out_of_context -flatten_hierarchy none -max_dsp 0
     set count [llength [get_cells -quiet -hier -filter {IS_BLACKBOX}]]
-    if {$count!=5} {error "Expected five registered integration partitions, found $count"}
+    if {$count!=1+[llength $tops]} {error "Receiver partition count differs from the production instances: $count"}
     write_checkpoint -force receiver-shell.dcp
     exit
 }
@@ -60,6 +65,9 @@ set core_bram [demand $report {Block RAM Tile}]
 if {$split} {
     set boundary [get_cells -quiet {input_banks backend aligner}]
     if {[llength $boundary]!=3} {error "Incomplete SLR2 boundary roots: $boundary"}
+    if {$natural} {
+        set boundary [concat $boundary [get_cells -quiet {hard_rx sixth_boundary}]]
+    }
     report_utilization -cells $boundary -file boundary-demand.rpt
     set core_lut [expr {$core_lut-[demand boundary-demand.rpt {CLB LUTs}]}]
     set core_uram [expr {$core_uram-[demand boundary-demand.rpt URAM]}]
@@ -79,8 +87,12 @@ if {$core_lut>($split ? 255000 : 275000) || $core_uram>292 || $core_bram>600 || 
         create_pblock qc267_slr2
         set adjacent [get_pblocks qc267_slr2]
         resize_pblock $adjacent -add {CLOCKREGION_X0Y8:CLOCKREGION_X7Y11}
-        set left [filter $atoms {NAME =~ input_banks/* || NAME =~ backend/* || NAME =~ aligner/*}]
-        set right [filter $atoms {NAME !~ input_banks/* && NAME !~ backend/* && NAME !~ aligner/*}]
+        set left_expr {NAME =~ input_banks/* || NAME =~ backend/* || NAME =~ aligner/*}
+        if {$natural} {
+            append left_expr { || NAME =~ hard_rx/* || NAME =~ input_tx_reg* || (NAME =~ sixth_boundary/* && NAME !~ sixth_boundary/tx_reg* && NAME !~ sixth_boundary/return_rx_reg* && NAME !~ sixth_boundary/result_reg*)}
+        }
+        set left [filter $atoms $left_expr]
+        set right [filter $atoms "!($left_expr)"]
         if {![llength $left] || ![llength $right] || [llength $atoms]!=[llength $left]+[llength $right]} {
             error "Incomplete or overlapping physical assignment"
         }

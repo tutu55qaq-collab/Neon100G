@@ -1,0 +1,24 @@
+{
+  "source": "Native XSim using 28 URAM288_BASE banks with both output registers enabled",
+  "complete_words": 37,
+  "checked_llrs": 2424832,
+  "clocks": 9524,
+  "forced_output_stall": 3600,
+  "observed_input_backpressure": 1377,
+  "held_output_cycles": 4041,
+  "mismatches": 0,
+  "inputs_sha256": {
+    "rtl/llr_rate_fifo.sv": "5258a1285ccc4e3630ff39e68bd04e1bcb48c09ced10a281ffcd7b93e13cb3b1",
+    "rtl/qc_column_reorder.sv": "5f2fe4ca68a7dc3e89f7c24c3d0449e5a3d0248cd835ab158e82c73ad07e18b2",
+    "rtl/qc_cyclic_channel.sv": "57e56d0fa671de5925e615d32a80105adca986a3a45dff81eaa0cea304207762",
+    "rtl/qc_pair_buffer.sv": "a63ff8aebdd477c3e060efb420658754652385719847665455c7d6768481b98f",
+    "rtl/qc267_ingress_pairs.sv": "e3554a4a8a9814713d05a2888d2e641a8d6206b8848deb9e1e0064c944d82391",
+    "sim/tb_qc267_ingress_pairs.sv": "a9ff5b275144b81c462790f54edf6753a1e2f9b27febd8bf696aeee3960255d0",
+    "tools/wp2_qc267_ingress_pairs.py": "63aba8e2ee4c6282501825f02046a9ee3e4f1bf7acad14e86fad4d108ffe55f2"
+  },
+  "evidence_sha256": {
+    "compile.txt": "b5c6959fbe22a30502e4b17c9248bbf1b5ebab068107242f2de73f1a081e32b0",
+    "elab.txt": "a442e28959f3bc361a110f1837c38fd952c33165dba99e4214bd9564d6a00b47",
+    "sim.txt": "563200f19450791e0461bf64dc14e09b126b2e2eca7ea233d7b2ccd7e3a94a4b"
+  }
+}

@@ -28,11 +28,11 @@ module tb_qc267_receiver;
             if(chunks!=0 && !ir) stalls+=1;
             if(fault===1'b1) $fatal(1,"local control fault at %0d",tick);
             if(dut.outer_fire) begin
-                if(dut.emitted_tag!==groups/57 || dut.emitted_group!==groups%57)
+                if(dut.emitted_tag!==groups/dut.SERVICE_BEATS || dut.emitted_group!==groups%dut.SERVICE_BEATS)
                     $fatal(1,"ordered outer group %0d got tag=%0d group=%0d",groups,dut.emitted_tag,dut.emitted_group);
-                if(groups%57==0) begin
+                if(groups%dut.SERVICE_BEATS==0) begin
                     if($fscanf(f_pass,"%d\n",exp_pass)!=1 || dut.emitted_passes!==exp_pass[2:0])
-                        $fatal(1,"real stop at word %0d got %0d expected %0d",groups/57,dut.emitted_passes,exp_pass);
+                        $fatal(1,"real stop at word %0d got %0d expected %0d",groups/dut.SERVICE_BEATS,dut.emitted_passes,exp_pass);
                     if(dut.emitted_passes==7) seven+=1;
                     $fdisplay(f_words,"%0d %0d %0d",dut.emitted_tag,tick,dut.emitted_passes);$fflush(f_words);
                 end
@@ -61,12 +61,12 @@ module tb_qc267_receiver;
             if(tick>words*450+16000) $fatal(1,"watchdog input=%0d groups=%0d frames=%0d",softs,groups,frames);
             @(negedge clk);
         end
-        if(softs!=words*65536 || groups!=57*words || bytes!=3524*frames || decisions!=frames)
+        if(softs!=words*65536 || groups!=dut.SERVICE_BEATS*words || bytes!=3524*frames || decisions!=frames)
             $fatal(1,"incomplete counters input=%0d groups=%0d bytes=%0d decisions=%0d",softs,groups,bytes,decisions);
         if($fgetc(f_tx)!=-1) $fatal(1,"reference application remains");
         $fclose(f_rx);$fclose(f_times);$fclose(f_words);
-        $display("QC267_COMPLETE ticks=%0d input_ticks=%0d first_app=%0d llrs=%0d groups=%0d frames=%0d bytes=%0d stalls=%0d seven=%0d window_cycles=%0d window_bytes=%0d",
-            tick,final_input,first_tick,softs,groups,frames,bytes,stalls,seven,end_tick-begin_tick,end_bytes-begin_bytes);
+        $display("QC267_COMPLETE ticks=%0d input_ticks=%0d first_app=%0d llrs=%0d groups=%0d service_beats_per_word=%0d frames=%0d bytes=%0d stalls=%0d seven=%0d window_cycles=%0d window_bytes=%0d",
+            tick,final_input,first_tick,softs,groups,dut.SERVICE_BEATS,frames,bytes,stalls,seven,end_tick-begin_tick,end_bytes-begin_bytes);
         $finish;
     end
 endmodule

@@ -132,19 +132,32 @@ def await_terminal(work,cache,paths):
 
 
 def implement(work,identity,inner,cache=None,wait_terminal=False,split=False):
-    if inner is None or not inner.is_dir(): raise ValueError('Specify the native pinned 12-visit inner directory')
+    if inner is None or not inner.is_dir(): raise ValueError('Specify the matching native pinned inner directory')
     core_files=[*CORE,'rtl/qc_recycling_pair_ram.sv','rtl/qc_recycling_wide_ram.sv',TOP]
     if (work/'rtl/qc267_joint_orbit.sv').is_file(): core_files.append('rtl/qc267_joint_orbit.sv')
     if (work/'rtl/qc267_min_merge.sv').is_file(): core_files.append('rtl/qc267_min_merge.sv')
+    natural=(work/'rtl/qc267_hard_terminal.sv').is_file()
+    if natural:
+        names=(inner/'parts.txt').read_text().splitlines()
+        if len(names)!=54 or len(set(names))!=54: raise ValueError('Expected every actual inner partition')
+        core_files=[p for p in core_files if p!=TOP]+['rtl/'+m+'.sv' for m in names]+['rtl/cyclic_shell.sv']
+        manifest=json.loads((work/'production.json').read_bytes())['files']
+        if any(digest(inner/p)!=manifest.get(p) or digest(work/p)!=manifest.get(p) for p in core_files):
+            raise ValueError('RTL used by the inner physical partitions differs from its XSim source')
     production=closure(definitions(work,core_files),'neon_qc_recycling_inner')
     frozen=closure(definitions(inner,core_files),'neon_qc_recycling_inner')
-    if digest(work/TOP)!=digest(inner/TOP) or production!=frozen:
+    if (not natural and digest(work/TOP)!=digest(inner/TOP)) or production!=frozen:
         raise ValueError('Different reachable physical inner design')
     unused_source_differences=[f for f in core_files if digest(work/f)!=digest(inner/f)]
     stubs=[]
-    for module, src in [
+    modules=[
         ('neon_qc_recycling_inner',TOP),('neon_qc267_first_use',GENERATED[1]),('neon_qc267_final_signs',GENERATED[2]),
-        ('neon_qc267_retirement','rtl/qc267_retirement.sv'),('neon_qc_parallel_payload','rtl/qc_parallel_payload.sv')]:
+        ('neon_qc267_retirement','rtl/qc267_retirement.sv'),('neon_qc_parallel_payload','rtl/qc_parallel_payload.sv')]
+    if natural:
+        modules=modules[:2]+[('neon_qc267_ingress_pairs','rtl/qc267_ingress_pairs.sv'),
+                  ('neon_qc267_hard_terminal','rtl/qc267_hard_terminal.sv'),('neon_qc267_probe_link','rtl/qc267_sixth_store.sv'),
+                  ('neon_qc267_natural_payload','rtl/qc267_natural_payload.sv')]
+    for module,src in modules:
         body=(work/src).read_text()
         start=body.index('module '+module+'(') if 'module '+module+'(' in body else body.index('module '+module+' #')
         stubs.append('(* black_box *) '+body[start:body.index(');',start)+2]+'\nendmodule\n')
@@ -153,13 +166,22 @@ def implement(work,identity,inner,cache=None,wait_terminal=False,split=False):
     if not (work/'rtl/qc267_first_bank.sv').exists():
         parts['neon_qc267_first_use']=['rtl/qc267_control.sv','rtl/qc267_tile_ingress.sv',
             *(['rtl/qc267_phase_ingress.sv'] if (work/'rtl/qc267_phase_ingress.sv').exists() else []),GENERATED[1]]
-    if (work/'rtl/qc267_stream_checks.sv').exists():
+    if natural:
+        from wp2_qc267_ingress_pairs import RTL as front
+        from wp2_qc267_natural_payload import MODULES
+        parts={'neon_qc267_first_use':parts['neon_qc267_first_use'],'neon_qc267_ingress_pairs':front,
+               'neon_qc267_hard_terminal':['rtl/qc267_tile_ingress.sv','rtl/qc267_stream_checks.sv','rtl/qc267_stream_stop.sv',
+                    'rtl/qc267_sign_store.sv','rtl/qc267_natural_retirement.sv','rtl/qc267_hard_terminal.sv'],
+               'neon_qc267_probe_link':['rtl/qc267_sign_store.sv','rtl/qc267_column_probe.sv','rtl/qc267_sixth_store.sv'],
+               'neon_qc267_natural_payload':[p for p in MODULES if p.endswith('.sv')]}
+    elif (work/'rtl/qc267_stream_checks.sv').exists():
         parts['neon_qc267_final_signs']=['rtl/qc267_control.sv','rtl/qc267_sign_column.sv',
             'rtl/qc267_tile_ingress.sv','rtl/qc267_stream_checks.sv','rtl/qc267_stream_stop.sv',
             'rtl/qc_outer_probe.sv','rtl/qc267_stream_bch.sv',
             *(['rtl/qc267_bch_banks.sv'] if (work/'rtl/qc267_bch_banks.sv').exists() else []),GENERATED[2]]
-    for name,paths in {**parts,'receiver':['rtl/qc267_stubs.sv','rtl/qc267_control.sv','rtl/qc_cyclic_admission.sv',
-                                        'rtl/qc_pair_buffer.sv','rtl/qc267_receiver.sv']}.items():
+    shell=['rtl/qc267_stubs.sv','rtl/qc267_control.sv','rtl/qc_cyclic_admission.sv',
+          'rtl/qc267_hard_link.sv' if natural else 'rtl/qc_pair_buffer.sv','rtl/qc267_receiver.sv']
+    for name,paths in {**parts,'receiver':shell}.items():
         (work/(name+'.sources')).write_text('\n'.join(paths)+'\n')
     if wait_terminal: await_terminal(work,cache,parts['neon_qc267_final_signs'])
     restore_parts(work,parts,cache)
@@ -168,7 +190,7 @@ def implement(work,identity,inner,cache=None,wait_terminal=False,split=False):
         synthesize(work)
     run_synthesis(work,TCL,['parts'])
     shutil.copyfile(work/'native.txt',work/'native-parts.txt')
-    print('Receiver wrapper and all four peripherals synthesized. Waiting for matching frozen inner checkpoint.',flush=True)
+    print('Receiver wrapper and all production peripherals synthesized. Waiting for matching frozen inner checkpoint.',flush=True)
     original=inner/'inner.dcp'
     while True:
         try:
@@ -194,7 +216,7 @@ def implement(work,identity,inner,cache=None,wait_terminal=False,split=False):
               'optimized-utilization.rpt','hierarchy.rpt','decision.txt','pblock-demand.rpt','boundary-demand.rpt',
               'slr2-pblock-demand.rpt','slr3-pblock-demand.rpt','internal-paths.txt',
               'internal-setup.rpt','internal-hold.rpt','route.rpt','timing.rpt','drc.rpt','utilization.rpt',
-              'linked-receiver.dcp','routed-receiver.dcp']+[m+'.rpt' for m in PARTS]
+              'linked-receiver.dcp','routed-receiver.dcp']+[m+'.rpt' for m in parts]
     logs=[f for f in possible if (work/f).is_file()]
     status=(work/'decision.txt').read_text().strip() if (work/'decision.txt').is_file() else 'native_error'
     record=dict(source='Vivado 2019.1 complete linked 267-lane QC+BCH production receiver, including real stop and ordered payload',

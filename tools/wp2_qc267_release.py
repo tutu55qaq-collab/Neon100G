@@ -50,8 +50,9 @@ def simulation(case,bundle,manifest):
     numerator=8*(frames[479][2]-frames[31][2])
     interval=frames[479][1]-frames[31][1]
     rate=numerator*.3125/interval
+    beats=114 if (folder/'rtl/qc267_hard_terminal.sv').is_file() else 57
     passed=(all(b==3524*f for f,_,b in frames) and bytes(r[2] for r in words)==rounds and
-            m['llrs']==16711680 and m['groups']==14535 and m['stalls']==0 and
+            m['llrs']==16711680 and m['groups']==255*beats and m.get('service_beats_per_word',57)==beats and m['stalls']==0 and
             m['bytes']==1804288 and output==manifest['files']['application.bin']['sha256'] and
             data['known_byte_errors']==0 and data['seed']==28570723 and rate>=104 and data['gate_pass'])
     return dict(result='passed' if passed else 'failed',passed=passed,evidence=name,production_sha256=production,
@@ -106,6 +107,8 @@ def archive(status):
             'wp2-qc267-natural-payload-xsim','wp2-qc267-natural-payload-ooc',
             'wp2-qc267-final-sign-store-xsim','wp2-qc267-final-sign-store-ooc','wp2-qc267-posterior-payload-xsim',
             'wp2-qc267-byte-syndromes-xsim','wp2-qc267-byte-syndromes-ooc',
+            'wp2-qc267-column-probe-xsim','wp2-qc267-sixth-store-xsim','wp2-qc267-ingress-pairs-xsim','wp2-qc267-natural-full-compile',
+            'wp2-qc267-quad-checks-xsim','wp2-qc267-quad-checks-synth',
             'wp2-qc267-stream-checks-xsim','wp2-qc267-stream-checks-synth',
             'wp2-qc267-stream-terminal-g10-banked-xsim','wp2-qc267-stream-terminal-g10-banked-partitioned-xsim',
             'wp2-qc267-ticket-capacity-g10-t16-xsim','wp2-qc267-ticket-capacity-g10-t11-xsim',
@@ -149,6 +152,16 @@ def archive(status):
             record=ROOT/'results'/(name+'.json')
             if record.is_file():
                 add_reports(record,ROOT/'build'/name,name,'receipts/'+record.name)
+                if name=='wp2-qc267-natural-full-compile':
+                    folder=ROOT/'build'/name
+                    rec=json.loads(record.read_bytes())
+                    prefix='production/'+identity(folder,rec)+'/'
+                    production=json.loads((folder/'production.json').read_bytes())
+                    add(folder/'production.json',prefix+'production.json',rec['evidence_sha256']['production.json'])
+                    for source,expected in production['files'].items():
+                        add(folder/source,prefix+source,expected)
+                    bench='sim/tb_qc267_receiver.sv'
+                    add(folder/bench,prefix+bench,rec['inputs_sha256'][bench])
         revisions=ROOT/'build/wp2-qc267-revisions'
         for record in sorted(revisions.glob('*/*/receipt.json')):
             folder=record.parent

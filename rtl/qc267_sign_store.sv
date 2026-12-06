@@ -4,6 +4,15 @@ module neon_qc267_sign_store(input wire clk,rst,input wire [6:0] phase,input wir
     input wire [7742:0] signs,input wire [239:0] ticket_history,input wire request,
     input wire [1:0] read_lane,input wire [3:0] read_slot,input wire [6:0] read_pair,
     output wire valid,output wire [511:0] natural_bits);
+    neon_qc267_capture storage(clk,rst,phase,visit_index,signs,ticket_history,request,
+        read_lane,read_slot,read_pair,valid,natural_bits,48'd0,);
+endmodule
+
+module neon_qc267_capture(input wire clk,rst,input wire [6:0] phase,input wire [3:0] visit_index,
+    input wire [7742:0] signs,input wire [239:0] ticket_history,input wire request,
+    input wire [1:0] read_lane,input wire [3:0] read_slot,input wire [6:0] read_pair,
+    output wire valid,output wire [511:0] natural_bits,input wire [47:0] sixth_history,
+    output wire [1739:0] probe_write);
     `include "rtl/qc267_sign_layout.svh"
     reg [6:0] p1,p2,p3;
     reg [7:0] v;reg [1:0] lane_q;reg stripe_q;
@@ -68,10 +77,11 @@ module neon_qc267_sign_store(input wire clk,rst,input wire [6:0] phase,input wir
         for(genvar b=0;b<14;b=b+1) begin : normal_bank
             wire [10:0] loc=sign_location(stripe,b,phase);
             wire [14:0] ctx=history[loc[9:6]];
-            wire [17:0] outputs[0:2];
+            wire [17:0] outputs[0:2],bank_data[0:2];
             for(genvar lane=0;lane<3;lane=lane+1) begin : slot_memory
                 wire [17:0] data;
                 for(genvar j=0;j<18;j=j+1) assign data[j]=taps[(6*b+84-(5-j/3))%84][3*(j%3)+lane];
+                assign bank_data[lane]=data;
                 wire we=!rst && loc[10] && ctx[lane];
                 wire [9:0] wa={ctx[3+4*lane+:4],loc[5:0]};
                 reg [17:0] q;
@@ -85,31 +95,48 @@ module neon_qc267_sign_store(input wire clk,rst,input wire [6:0] phase,input wir
                 assign outputs[lane]=q;
             end
             assign chunks[stripe][18*b+:18]=outputs[lane_q];
+            wire [3:0] batch=visit_index-loc[9:6];
+            wire [2:0] sixth=sixth_history[3*batch+:3];
+            wire [17:0] selected=sixth[0]?bank_data[0]:sixth[1]?bank_data[1]:bank_data[2];
+            assign probe_write[29*(14*stripe+b)+:29]={!rst && loc[10] && (|sixth),batch,loc[5:0],selected};
         end
-        wire [3:0] helper_age=sign_helper_age(stripe,phase[5:0]);
-        wire [14:0] helper_ctx=history[helper_age];
-        wire [11:0] helper_data=specials[phase[5:0]];
-        wire [3:0] helper_results[0:2];
+        wire [10:0] helper=sign_helper(stripe,phase);
+        wire [14:0] helper_ctx=history[helper[9:6]];
+        wire [11:0] helper_data=specials[helper[5:0]];
+        wire [3:0] helper_results[0:2],helper_value[0:2];
         for(genvar lane=0;lane<3;lane=lane+1) begin : helper_memory
             (* ram_style="block" *) reg [3:0] mem[0:1023];reg [3:0] q;
-            wire [9:0] wa={helper_ctx[3+4*lane+:4],phase[5:0]};
+            wire [9:0] wa={helper_ctx[3+4*lane+:4],helper[5:0]};
+            assign helper_value[lane]={helper_data[9+lane],helper_data[6+lane],helper_data[3+lane],helper_data[lane]};
             always @(posedge clk) begin
-                if(!rst && phase<64 && helper_ctx[lane]) mem[wa]<={helper_data[9+lane],helper_data[6+lane],helper_data[3+lane],helper_data[lane]};
+                if(!rst && helper[10] && helper_ctx[lane]) mem[wa]<=helper_value[lane];
                 if(request) q<=mem[ra];
             end
             assign helper_results[lane]=q;
         end
         assign extras[stripe]=helper_results[lane_q];
+        wire [3:0] hb=visit_index-helper[9:6];
+        wire [2:0] hs=sixth_history[3*hb+:3];
+        wire [3:0] hd=hs[0]?helper_value[0]:hs[1]?helper_value[1]:helper_value[2];
+        assign probe_write[29*(56+stripe)+:29]={!rst && helper[10] && (|hs),hb,helper[5:0],14'd0,hd};
     end
     for(genvar side=0;side<2;side=side+1) begin : column_output
         wire [11:0] desc=sign_orientation({read_pair,side[0]});
+        neon_qc267_unlift #(.MULT(MULT)) unpack(clk,desc,stripe_q?chunks[2+side]:chunks[side],
+            stripe_q?extras[2+side]:extras[side],natural_bits[256*side+:256]);
+    end
+    assign valid=v[7];
+endmodule
+
+module neon_qc267_unlift #(parameter MULT=211)(input wire clk,input wire [11:0] desc,
+    input wire [251:0] chunks,input wire [3:0] extras,output wire [255:0] natural_bits);
         reg [11:0] a,b,c;reg [7:0] orientation[0:3];
         reg [3:0] special0,special1,special2;
         reg [251:0] selected;
         always @(posedge clk) begin
             a<=desc;b<=a;c<=b;
-            selected<=stripe_q?chunks[2+side]:chunks[side];
-            special0<=stripe_q?extras[2+side]:extras[side];special1<=special0;special2<=special1;
+            selected<=chunks;
+            special0<=extras;special1<=special0;special2<=special1;
             orientation[0]<=c[7:0];
             for(integer j=1;j<4;j=j+1) orientation[j]<=orientation[j-1];
         end
@@ -142,8 +169,6 @@ module neon_qc267_sign_store(input wire clk,rst,input wire [6:0] phase,input wir
                 endcase
                 assign lifted[s+1][i]=moved;
             end
-            assign natural_bits[256*side+i]=lifted[4][(MULT*i)%256];
+            assign natural_bits[i]=lifted[4][(MULT*i)%256];
         end
-    end
-    assign valid=v[7];
 endmodule

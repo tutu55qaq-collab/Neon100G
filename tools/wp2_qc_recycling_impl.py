@@ -75,6 +75,8 @@ def partition(work,packed=False):
     # Keep exact native flops, mux equations, RAM parameters, port identities
     # and original bit indices. Only group them at registered data boundaries.
     start = source.index('    assign incoming[0]=')
+    first_select=re.search(r'^    wire \[17:0\] selected\d+;neon_qc267_carry_select',source,re.M)
+    if first_select: start=min(start,first_select.start())
     addr = re.search(r'^    wire \[\d+:0\] a\d+;', source[start:], re.M).start()+start
     unit = TRIPLET.search(source).start()
     header = source[:start]

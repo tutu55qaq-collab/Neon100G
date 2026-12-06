@@ -1,0 +1,51 @@
+{
+  "source": "Native XSim, directed check-update pins and retirement schedules through actual natural RAM, BCH, CRC and 512-bit payload",
+  "native_counters": {
+    "bytes": 1804288,
+    "frames": 512,
+    "ticks": 44123,
+    "window_ticks": 37364,
+    "natural_pairs": 29070,
+    "bank_stalls": 680
+  },
+  "checked_payload_byte_errors": 0,
+  "includes_qc_arithmetic_and_stop": false,
+  "steady_business_gbps": 105.63322984691146,
+  "inputs_sha256": {
+    "rtl/qc267_sign_store.sv": "7e661c65cdf8660c8938dc60ace50e812c9f4977327b7826ddf44014376fda14",
+    "rtl/qc267_natural_retirement.sv": "c6b48fa6b95a876bbece8aa6a0bb46a70b88bafc9307916283d3578afc20d064",
+    "rtl/qc267_posterior_payload.sv": "f4fecafd9a502b06dd1dcab74ba9c5c62cc8b063b075b8eaf7f7f5016930c1e7",
+    "rtl/qc267_natural_bch.sv": "61cd4569979231c68077406c933cf41b365c98d516a52a56d2d0ad713c36e96a",
+    "rtl/qc267_byte_syndromes.sv": "06ef6acec165e30dc4a39207f66a2fcfc99f0db6f5e497d67bf5b76c9d2aebdd",
+    "rtl/qc_outer_bch.sv": "cf1c3eb50ec79d18c93a9dc379114de99449ede268dc5cbf74b9bd011a4ba4e1",
+    "rtl/fec_paired_payload.sv": "48162520789f4cca5e18e27a83f6c5cbf319e47b2b329970a39e3be2102c2f91",
+    "rtl/fec_crc_masks.svh": "0b0ccf177cd209f64012169700d30f8962e571fa8748697b75e23b14bd97f5d6",
+    "rtl/fec_frame_check.sv": "d526dcf1c1b4e395d1857e3e8a5cc9b26fb6d974b235ef945750dcf32d745e40",
+    "rtl/fec_payload.sv": "5bd0fca7880b30ff7df96e5dbe0b47f7d6855a15a82693a88450fb7e2a55a813",
+    "rtl/qc267_natural_payload.sv": "9a6026a7ff026d50430aff8786bd8dbe3d8550b4de51986f2bbd06a5ef67aff7",
+    "sim/tb_qc267_posterior_payload.sv": "684b36f1e570329bed001ffd3de22740e5538d142c7f6a51576728dffed80510",
+    "rtl/qc_outer_masks.svh": "eafc878ccda30054c614ed3a2f3a6f8e13a3ff4994d29144e24382011c07824f",
+    "rtl/qc_outer_log.mem": "ae53e7790d5245889f389b1d846f5d366f3374beb3752020ac9978eb9b4b945e",
+    "rtl/qc_outer_roots.mem": "0e5ad9f3b2ef18f33c888e2c04804ce4a59880c951cc3f479004156bec22a5d1",
+    "tools/wp2_qc267_posterior_payload.py": "49bb2fa6ddf1fbdf76f0ec521bbb23e9b94d291a54be1abce862ab9c9909e8f5",
+    "tools/wp2_qc267_sign_store.py": "1a13f9517bc11ba4e94b5991ba3fe1605b4c5b4e33922a0c23e661c621cccc25",
+    "tools/wp2_qc267_natural_bch.py": "7b80d8e1c42a4ef2d0d9ce440ed3783fdafdc0969b48888d2e8e0663e4cd0d9e",
+    "tools/wp2_qc267_byte_syndromes.py": "fabbff127b64abe4c19de6ff59ff8ee11386f4cab4d3cd37e12990569c43ca20",
+    "tools/wp2_qc267_geometry.py": "1c9010cdc38e994300347f40e9202cf4e0e4e1d5e77ce05f97f030fa106cd723",
+    "tools/wp2_qc267_stream_checks.py": "ce21a5ac55ac672319917daf16c0ff409d7ec17115e383774913c9df79f5a1e1",
+    "tools/wp2_qc_recycling_awgn.py": "cd7e96e95411b75d6d7f4ce32e0d4a3461a43f488080eae4d8f0b32c3c999ae4",
+    "results/wp2-qc-base.txt": "727cc50cef95733e434111894f64acb3ea6708b21bb4e900da9a9a72de627a82",
+    "rtl/qc267_sign_layout.svh": "7ca491832251dc2e28a41c3cecff196182ad70d1399c4cba7fbfc1bc0b5bbed9",
+    "rtl/qc267_natural_tables.svh": "bfc13e324a67c670fe2fcee14860e5eb62e5eeb532808239f2e7e9c7839e092f",
+    "rtl/qc267_natural_rows.mem": "960d96f5ab9d2870880d4d0fe7d0170e20e1264b84d6761f9d8c58e80fc50125",
+    "rtl/qc267_byte_gf.svh": "45394fb8d94e2685e1b45ce35d05f4ea0061a9aa24873de03016cb146ff1e4c3"
+  },
+  "evidence_sha256": {
+    "geometry.bin": "4e609967d53147813b41fc600197fe06a88be49b4848c67c2290bb8529f30917",
+    "posterior.hex": "58f4bbef21ae370c0a2c483ad0910e3fff3b8aa2678aa00d28aaac468292a86a",
+    "application.bin": "30ce8c34b73e1e8cc11ffa307a0fa92fb17adc6d331634fab6269f0ee33b14bc",
+    "compile.txt": "ee089c9781367c4a15e82e53c25eaee6d91be956b81287a543665407aa59f2ce",
+    "elab.txt": "71987159ee27ffb24128a9cddb5caf8623283108de203d3f753022398108fbe4",
+    "sim.txt": "33db7706f3921455a604d0d7a47937fb5bc4d16242528d43c6e8f9eeaa88b103"
+  }
+}

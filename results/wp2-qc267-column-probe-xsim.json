@@ -1,0 +1,28 @@
+{
+  "source": "Native XSim, exact four-column BCH zero verdict versus independent natural GF sums",
+  "words": 40,
+  "mismatches": 0,
+  "geometry": {
+    "scanned_columns": 227,
+    "columns_per_beat": 4,
+    "beats": 57,
+    "weighted_terms": 3006,
+    "unique_natural_bits": 58112
+  },
+  "inputs_sha256": {
+    "rtl/qc267_column_probe.sv": "7a76d9916bafc9ed174d8d5d3960372c1543f3506dcca6e91f97a94c08a6977b",
+    "sim/tb_qc267_column_probe.sv": "a15fcc5bbe4ab6e33eb4c9822acd21350a1223de4ba3fd937493351aa049b475",
+    "vivado/qc267_natural_bch.tcl": "fdb1259a9f65b6877caedf36d5c6a69cfd8d95b79b844d8f77bdc8026b27e505",
+    "vivado/internal-clock.xdc": "38b522959d798ae06d2ddf00ac8347206895bc8a32b5e643c7d54771b106cf13",
+    "tools/wp2_qc267_column_probe.py": "fb8a4a3a7331b166a4debc58069023fa2155ed345f253e2b333fd91cb916aa3b",
+    "tools/wp2_qc267_byte_syndromes.py": "fabbff127b64abe4c19de6ff59ff8ee11386f4cab4d3cd37e12990569c43ca20",
+    "rtl/qc267_column_equations.svh": "09de8c2c1c803b943674c04c5bd2c10b25dc15e6f8209f96cf0656fc91a710a5"
+  },
+  "evidence_sha256": {
+    "compile.txt": "ebd733cdacdf56610ca8cb430c33dc8e14968c3a2e4dcb048e4397b9f5828ca8",
+    "elab.txt": "e676db647b63f7475228f03a96a895e8146e5b399adaba7e0d8ec1413c9fb990",
+    "sim.txt": "f3f48b880dda17188d4256b96de613035a220c381f138357ec31749f4b2140f0",
+    "probe.hex": "a9d98715b13fd6d603c72f2af7045ce28da43dc0807824e23e5a8e250e76e9f7",
+    "expected.mem": "f5ce1cf52edab7f1da612443013e69b4741234668fd5399d77a82a48231f355d"
+  }
+}

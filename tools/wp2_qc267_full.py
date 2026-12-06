@@ -26,7 +26,11 @@ GENERATOR = ['tools/wp2_qc267_full.py','tools/wp2_qc267_geometry.py','tools/wp2_
     'tools/wp2_qc_recycling_front.py','tools/wp2_qc_recycling_paired.py','results/wp2-qc-base.txt']
 
 
-def design_files(front,joint_orbits=False,carry_rank=False,stream_checks=False):
+NATURAL_GENERATORS=['tools/wp2_qc267_sign_store.py','tools/wp2_qc267_column_probe.py',
+                    'tools/wp2_qc267_natural_bch.py','tools/wp2_qc267_byte_syndromes.py']
+
+
+def design_files(front,joint_orbits=False,carry_rank=False,stream_checks=False,natural=False):
     core=DESIGN+(['rtl/qc267_joint_orbit.sv'] if joint_orbits else [])
     if carry_rank: core+=['rtl/qc267_min_merge.sv']
     if front!='capture':
@@ -36,7 +40,15 @@ def design_files(front,joint_orbits=False,carry_rank=False,stream_checks=False):
         core=[f for f in core if f not in ('rtl/qc267_syndrome.sv','rtl/qc267_verdict.sv')]
         core+=['rtl/qc267_stream_stop.sv','rtl/qc267_stream_bch.sv']
         if 'rtl/qc267_tile_ingress.sv' not in core: core.append('rtl/qc267_tile_ingress.sv')
-    return core
+    if natural:
+        from wp2_qc267_ingress_pairs import RTL as ring
+        from wp2_qc267_natural_payload import MODULES
+        core=[p for p in core if p not in BACK or p in MODULES or p.endswith(('.svh','.mem'))]
+        core=[p for p in core if p not in ('rtl/qc267_stream_bch.sv','rtl/qc267_sign_column.sv',
+               'rtl/qc_outer_probe.sv','rtl/qc267_retirement.sv')]
+        core+=ring+MODULES+['rtl/qc267_natural_retirement.sv','rtl/qc267_sign_store.sv','rtl/qc267_column_probe.sv',
+                            'rtl/qc267_sixth_store.sv','rtl/qc267_hard_terminal.sv','rtl/qc267_hard_link.sv']
+    return list(dict.fromkeys(core))
 
 
 def build_inputs(work):
@@ -45,7 +57,9 @@ def build_inputs(work):
     if (work/'tools/wp2_qc267_stream_checks.py').exists(): extra.append('tools/wp2_qc267_stream_checks.py')
     if (work/'tools/wp2_qc267_bch_banks.py').exists(): extra.append('tools/wp2_qc267_bch_banks.py')
     if (work/'rtl/qc267_tapped_add.sv').exists(): extra.append('rtl/qc267_tapped_add.sv')
-    return [*manifest['files'],*GENERATOR,*extra]
+    if (work/'rtl/qc267_hard_terminal.sv').exists(): extra.extend(NATURAL_GENERATORS)
+    if (work/'rtl/cyclic_shell.sv').is_file(): extra.append('tools/wp2_qc_recycling_impl.py')
+    return list(dict.fromkeys([*manifest['files'],*GENERATOR,*extra]))
 
 
 def publish_receiver(name,work,files,logs,result):
@@ -63,13 +77,13 @@ def publish_receiver(name,work,files,logs,result):
     publish(name,work,files,logs,result)
 
 
-def sources(work,front='capture',joint_orbits=False,groups=12,slots=16,pair_slack=8,carry_rank=False,stream_checks=False,banked_hard=False,carry_writes=False):
+def sources(work,front='capture',joint_orbits=False,groups=12,slots=16,pair_slack=8,carry_rank=False,stream_checks=False,banked_hard=False,carry_writes=False,natural=False):
     layout_file, _ = physical_layout(True,groups,True,pair_slack)
     layout = json.loads(layout_file.read_bytes())
     write_geometry(work,layout)
     generate(work,layout,independent=True,local_memory=True,joint_orbits=joint_orbits,carry_rank=carry_rank,carry_writes=carry_writes)
     geometry = write_interfaces(work,layout['schedule'],tiled=False if front=='capture' else front,
-                                slots=slots,stream_checks=stream_checks,banked_hard=banked_hard)
+                                slots=slots,stream_checks=stream_checks,banked_hard=banked_hard,natural=natural)
     if groups!=12 or slots!=16:
         receiver=work/'rtl/qc267_receiver.sv'
         template=receiver.read_text()
@@ -78,7 +92,22 @@ def sources(work,front='capture',joint_orbits=False,groups=12,slots=16,pair_slac
         receiver.write_text(template.replace(parameters,f'parameter GROUPS={groups}, INPUT_SLOTS={slots}, LEAD=84'))
     generated=GENERATED+(['rtl/qc267_stream_checks.sv'] if stream_checks else [])
     if banked_hard: generated+=['rtl/qc267_bch_banks.sv']
-    hashes = {f:digest(work/f) for f in design_files(front,joint_orbits,carry_rank,stream_checks)+generated}
+    if natural:
+        from wp2_qc267_sign_store import generate as sign_layout,TABLE as sign_table
+        from wp2_qc267_column_probe import generate as probe_layout,TABLE as probe_table
+        from wp2_qc267_natural_bch import tables,TABLES,ROWS
+        from wp2_qc267_byte_syndromes import write_gf,TABLE as gf_table
+        receiver=work/'rtl/qc267_receiver.sv'
+        receiver.write_text('`define QC267_NATURAL_OUTPUT\n'+receiver.read_text()+'`undef QC267_NATURAL_OUTPUT\n')
+        capture=sign_layout(work,layout['schedule'])
+        if capture['first_four_column_read']+56+2+8+9+3>=84*groups-5: raise ValueError('Late sixth-pass readout')
+        probe_layout(work);tables(work);write_gf(work)
+        generated=[f for f in generated if f!=GENERATED[2]]+[sign_table,probe_table,TABLES,ROWS,gf_table,'rtl/qc267_stop_offset.svh']
+        from wp2_qc_recycling_impl import partition
+        modules,shell=partition(work)
+        generated=[p for p in generated if p!=TOP]+['rtl/'+m+'.sv' for m in modules]+[shell]
+        geometry['physical_inner_partitions']=len(modules)
+    hashes = {f:digest(work/f) for f in design_files(front,joint_orbits,carry_rank,stream_checks,natural)+generated}
     identity = sha256(json.dumps(hashes,sort_keys=True).encode()).hexdigest()
     (work/'production.json').write_text(json.dumps(dict(rtl_sha256=identity,files=hashes,
         geometry_sha256=digest(work/'geometry.bin'),layout_sha256=digest(layout_file),geometry=geometry),indent=2)+'\n')
@@ -118,6 +147,18 @@ def fixture(work, adaptive, words):
 def elaboration(work):
     files=[BENCH,'production.json','compile.txt','elab.txt','xsim.dir/receiver/xsimk.exe']
     return {f:digest(work/f) for f in files}
+
+
+def publish_compile(work):
+    manifest=json.loads((work/'production.json').read_bytes())
+    log=(work/'compile.txt').read_text(errors='replace')
+    if 'ERROR:' in log or any('analyzing module '+top not in log for top in
+            ('neon_qc267_receiver','neon_qc267_hard_terminal','neon_qc267_natural_payload','tb_qc267_receiver')):
+        raise ValueError('Incomplete native receiver compilation')
+    if any(digest(work/p)!=h for p,h in manifest['files'].items()): raise ValueError('Production source changed')
+    publish_receiver('wp2-qc267-natural-full-compile',work,build_inputs(work)+[BENCH],
+            ['production.json','compile.txt'],dict(source='Vivado 2019.1 xvlog of the complete partitioned 267-lane production receiver and byte scoreboard',
+            production_sha256=manifest['rtl_sha256'],physical_inner_partitions=54,simulation_executed=False))
 
 
 def simulate(work,identity,case,words):
@@ -183,10 +224,15 @@ def main():
     parser.add_argument('--parts-cache',type=Path,help='previous completed native receiver partitions with their production manifest')
     parser.add_argument('--slr2-boundary',action='store_true',help='place the ingress banks and checked BCH output in SLR2, and the remaining receiver in SLR3')
     parser.add_argument('--carry-writes',action='store_true',help='map the bounded binary posterior write routes in both native flows')
+    parser.add_argument('--natural-output',action='store_true',help='assemble the 28-bank, 10-visit 267-lane receiver with natural BCH streaming')
     parser.add_argument('--wait-terminal-cache',action='store_true',help='wait for a matching terminal partition already being synthesized in the specified cache')
     parser.add_argument('--resume-ooc',type=Path,help='resume the frozen full-link job after terminal partition recovery')
     parser.add_argument('--resume-sim',type=Path,help='reuse a completed elaboration of this exact production RTL and testbench')
     args=parser.parse_args()
+    if args.natural_output:
+        if args.banked_hard or args.wait_terminal_cache: parser.error('The natural path has its own sign storage and verdict')
+        args.front='fine';args.groups=10;args.input_slots=8;args.pair_slack=24
+        args.stream_checks=True;args.joint_orbits=True;args.carry_writes=True;args.slr2_boundary=True
     if args.carry_writes: args.tapped_updates=True
     if args.tapped_updates: args.carry_rank=True
     if args.banked_hard: args.stream_checks=True
@@ -217,10 +263,11 @@ def main():
     if args.banked_hard: extra+=['tools/wp2_qc267_bch_banks.py']
     if args.banked_hard and args.mode=='ooc': extra+=['tools/wp2_qc267_stream_parts.py','vivado/qc267_stream_terminal_parts.tcl']
     if args.tapped_updates: extra+=['rtl/qc267_tapped_add.sv']
-    rtl=design_files(args.front,args.joint_orbits,args.carry_rank,args.stream_checks)
+    if args.natural_output: extra+=[*NATURAL_GENERATORS,'tools/wp2_qc_recycling_impl.py']
+    rtl=design_files(args.front,args.joint_orbits,args.carry_rank,args.stream_checks,args.natural_output)
     work=stage(f'wp2-qc267-{args.mode}-{args.case}-{args.words}',rtl+GENERATOR+[BENCH,*extra])
     if args.tapped_updates: map_tapped_updates(work)
-    identity=sources(work,args.front,args.joint_orbits,args.groups,args.input_slots,args.pair_slack,args.carry_rank,args.stream_checks,args.banked_hard,args.carry_writes)
+    identity=sources(work,args.front,args.joint_orbits,args.groups,args.input_slots,args.pair_slack,args.carry_rank,args.stream_checks,args.banked_hard,args.carry_writes,args.natural_output)
     print(f'267-lane production SHA256 {identity}',flush=True)
     if args.mode=='prepare': return
     if args.mode=='ooc':
@@ -230,7 +277,9 @@ def main():
     files=[p for p in json.loads((work/'production.json').read_bytes())['files'] if p.endswith('.sv')]
     glbl=DEFAULT_BIN.parent/'data/verilog/src/glbl.v'
     run_tool(DEFAULT_BIN,'xvlog',['--sv',*files,BENCH,str(glbl)],work,'compile.txt')
-    if args.mode=='compile': return
+    if args.mode=='compile':
+        if args.natural_output: publish_compile(work)
+        return
     run_tool(DEFAULT_BIN,'xelab',['--mt','2','-L','unisims_ver','--timescale','1ns/1ps',
                                  'tb_qc267_receiver','glbl','-s','receiver'],work,'elab.txt')
     (work/'elaboration.json').write_text(json.dumps(elaboration(work),indent=2)+'\n')

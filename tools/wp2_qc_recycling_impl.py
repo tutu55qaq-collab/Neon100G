@@ -178,14 +178,14 @@ def recover_partitions(generated,previous,files,modules):
     return evidence
 
 
-def synthesize_partitions(work,modules):
+def synthesize_partitions(work,modules,checkpoint_only=False):
     # On Windows, 2019.1 can append a slash to its RTD temporary path
     # after each in-memory project. A fresh invocation resets the path.
     logs=[]
     while True:
         before=sum((work/(m+'.dcp')).is_file() for m in modules)
         try:
-            return logs+run_synthesis(work,TCL,[])
+            return logs+run_synthesis(work,TCL,['--checkpoint-only'] if checkpoint_only else [])
         except RuntimeError:
             failed=work/'native.txt'
             body=failed.read_text(errors='replace')

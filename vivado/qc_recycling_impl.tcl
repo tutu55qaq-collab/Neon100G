@@ -27,6 +27,8 @@ if {[file exists rtl/qc_recycling_pair_ram.sv]} {
     foreach entry [lsort -integer -decreasing -index 0 $ranks] {lappend rams [lindex $entry 1]}
 }
 set sample [lindex $argv 0]
+set checkpoint_only [expr {$sample eq "--checkpoint-only"}]
+if {$checkpoint_only} {set sample {}}
 if {$sample ne {}} {
     if {$sample ni $modules} {error "Unknown physical partition $sample"}
     set rams [list $sample]
@@ -65,6 +67,7 @@ resize_pblock $region -add {CLOCKREGION_X0Y12:CLOCKREGION_X7Y15}
 add_cells_to_pblock $region [get_cells -hier -filter {IS_PRIMITIVE && REF_NAME != VCC && REF_NAME != GND}]
 set_property IS_SOFT 0 $region
 write_checkpoint -force inner.dcp
+if {$checkpoint_only} {exit}
 set f [open optimized-utilization.rpt r]
 set report [read $f]
 close $f

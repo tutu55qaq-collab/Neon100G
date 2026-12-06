@@ -12,11 +12,34 @@ module neon_qc267_receiver #(parameter GROUPS=12, INPUT_SLOTS=16, LEAD=84)(
     wire [2:0] first,issued,retired,inner_zero,outer_zero;
     wire [47:0] tags,retired_tags;wire [8:0] passes,retired_passes;
     wire [1:0] grants;wire has_word,has_ticket,ctl_fault;
-    neon_qc267_control #(.GROUPS(GROUPS)) controller(clk,core_reset,!adaptive,{1'b0,has_word && has_ticket},inner_zero,outer_zero,
+    wire available;
+    neon_qc267_control #(.GROUPS(GROUPS)) controller(clk,core_reset,!adaptive,{1'b0,available},inner_zero,outer_zero,
         grants,issued,first,retired,tags,retired_tags,passes,retired_passes,phase,visit_index,ctl_fault);
+    wire local_reset;wire [6:0] local_phase;wire [3:0] local_visit;wire [1:0] local_grants;
+    wire [2:0] local_issued,local_first,local_retired;
+    wire [47:0] local_tags,local_retired_tags;wire [8:0] local_passes,local_retired_passes;
+`ifdef QC267_NATURAL_OUTPUT
+    // Phase and all tag/retire pulses arrive at the SLR2 terminal on the
+    // same edge as the corresponding SLR3 posterior signs.
+    (* shreg_extract="no" *) reg [136:0] ctl_tx,ctl_rx;
     always @(posedge clk) begin
-        if(core_reset) history<=0;
-        else if(phase==0) history[63*visit_index+:63]<={passes,tags,first,issued};
+        if(rst) begin ctl_tx<={1'b1,136'd0};ctl_rx<={1'b1,136'd0};end
+        else begin
+            ctl_tx<={core_reset,phase,visit_index,grants,issued,first,retired,tags,retired_tags,passes,retired_passes};
+            ctl_rx<=ctl_tx;
+        end
+    end
+    assign {local_reset,local_phase,local_visit,local_grants,local_issued,local_first,local_retired,
+        local_tags,local_retired_tags,local_passes,local_retired_passes}=ctl_rx;
+`else
+    assign {local_reset,local_phase,local_visit,local_grants,local_issued,local_first,local_retired,
+        local_tags,local_retired_tags,local_passes,local_retired_passes}=
+        {core_reset,phase,visit_index,grants,issued,first,retired,tags,retired_tags,passes,retired_passes};
+    assign available=has_word && has_ticket;
+`endif
+    always @(posedge clk) begin
+        if(local_reset) history<=0;
+        else if(local_phase==0) history[63*local_visit+:63]<={local_passes,local_tags,local_first,local_issued};
     end
     wire pair_valid,pair_ready;wire [2047:0] pair_data;reg [6:0] pair_index;
     reg [15:0] written,loaded,granted,freed;reg [83:0] completing;
@@ -33,29 +56,29 @@ module neon_qc267_receiver #(parameter GROUPS=12, INPUT_SLOTS=16, LEAD=84)(
         pair_valid,pair_ready,pair_data);
 `endif
     assign in_ready=pair_input_ready && in_chunks<=28;
-    assign pair_ready=!core_reset && room;
+    assign pair_ready=!local_reset && room;
     wire put=pair_valid && pair_ready;
     assign has_word=loaded!=granted;
     localparam RELEASE_DELAY=LEAD+464+2;
     reg [RELEASE_DELAY-1:0] release_pipe;
     always @(posedge clk) begin
-        if(core_reset) begin
+        if(local_reset) begin
             written<=0;loaded<=0;granted<=0;freed<=0;pair_index<=0;completing<=0;release_pipe<=0;
         end else begin
             completing<={completing[82:0],put && pair_index==127};
             if(completing[83]) loaded<=loaded+1'b1;
             if(put) begin pair_index<=pair_index+1'b1;if(pair_index==127) written<=written+1'b1;end
-            granted<=granted+grants;release_pipe<={release_pipe[RELEASE_DELAY-2:0],|grants};
+            granted<=granted+local_grants;release_pipe<={release_pipe[RELEASE_DELAY-2:0],|local_grants};
             if(release_pipe[RELEASE_DELAY-1]) freed<=freed+1'b1;
         end
     end
 `ifdef QC267_NATURAL_OUTPUT
-    // Compute addresses two clocks early. The earliest channel access is
-    // one complete 84-clock visit after the matching grant was registered.
-    wire [6:0] front_phase=phase>=82?phase-82:phase+2;
-    wire [3:0] front_visit=visit_index+(phase>=82);
+    // SLR2 observes phase two clocks late. Look ahead four clocks so that
+    // the two registered forward stages arrive on the inner issue clock.
+    wire [6:0] front_phase=local_phase>=80?local_phase-80:local_phase+4;
+    wire [3:0] front_visit=local_visit+(local_phase>=80);
     wire [266:0] issue_early,first_early;wire [46457:0] channel_early;
-    neon_qc267_first_use input_banks(clk,core_reset,put,pair_index,written[3:0],pair_data,
+    neon_qc267_first_use input_banks(clk,local_reset,put,pair_index,written[3:0],pair_data,
         front_phase,front_visit,history,issue_early,first_early,channel_early);
     (* shreg_extract="no" *) reg [46991:0] input_tx,input_rx;
     always @(posedge clk) begin input_tx<={issue_early,first_early,channel_early};input_rx<=input_tx;end
@@ -64,15 +87,25 @@ module neon_qc267_receiver #(parameter GROUPS=12, INPUT_SLOTS=16, LEAD=84)(
     wire outer_valid,outer_ready,retirement_fault;wire [15:0] emitted_tag;
     wire [2:0] emitted_passes;wire [6:0] emitted_group;wire [511:0] hard;
     localparam SERVICE_BEATS=114;
-    neon_qc267_hard_terminal terminal(clk,core_reset,phase,visit_index,updated,issued,first,retired,tags,retired_tags,
-        passes,retired_passes,inner_zero,sixth_history,writes,has_ticket,retirement_fault,
+    `include "rtl/qc267_sign_export.svh"
+    wire [2477:0] last_signs;
+    for(genvar p=0;p<826;p=p+1) for(genvar lane=0;lane<3;lane=lane+1)
+        assign last_signs[3*p+lane]=updated[18*qc267_sign_pin(p)+6*lane+5];
+    (* shreg_extract="no" *) reg [2477:0] sign_tx,sign_rx;
+    always @(posedge clk) begin sign_tx<=last_signs;sign_rx<=sign_tx;end
+    wire [2:0] local_inner_zero,local_outer_zero;
+    neon_qc267_hard_terminal terminal(clk,local_reset,local_phase,local_visit,sign_rx,local_issued,local_first,local_retired,local_tags,local_retired_tags,
+        local_passes,local_retired_passes,local_inner_zero,sixth_history,writes,has_ticket,retirement_fault,
         outer_valid,outer_ready,hard,emitted_tag,emitted_passes,emitted_group);
-    neon_qc267_probe_link sixth_boundary(clk,core_reset,phase,visit_index,sixth_history,writes,outer_zero);
-    wire tx_valid,tx_ready,rx_valid,rx_ready;wire [511:0] tx_bits,rx_bits;
-    (* keep_hierarchy="yes" *) neon_qc267_hard_link hard_tx(clk,core_reset,outer_valid,hard,outer_ready,tx_valid,tx_ready,tx_bits);
-    (* keep_hierarchy="yes" *) neon_qc267_hard_link hard_rx(clk,core_reset,tx_valid,tx_bits,tx_ready,rx_valid,rx_ready,rx_bits);
+    neon_qc267_local_probe sixth_boundary(clk,local_reset,local_phase,local_visit,sixth_history,writes,local_outer_zero);
+    (* shreg_extract="no" *) reg [6:0] return_tx,return_rx;
+    always @(posedge clk) begin
+        if(rst) begin return_tx<=0;return_rx<=0;end
+        else begin return_tx<={has_word && has_ticket,local_inner_zero,local_outer_zero};return_rx<=return_tx;end
+    end
+    assign {available,inner_zero,outer_zero}=return_rx;
     wire outer_fire=outer_valid && outer_ready;
-    neon_qc267_natural_payload backend(clk,core_reset,sequence_base,rx_valid,rx_bits,rx_ready,
+    neon_qc267_natural_payload backend(clk,local_reset,sequence_base,outer_valid,hard,outer_ready,
         out_valid,out_ready,payload,keep,out_last,decision,crc_ok,seq_ok,fec_ok);
     assign fault=ctl_fault || retirement_fault || front_fault;
 `else

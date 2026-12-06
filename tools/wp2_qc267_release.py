@@ -6,9 +6,9 @@ from pathlib import Path
 from zipfile import ZIP_DEFLATED,ZipFile
 
 from common import ROOT,digest,write_plan
-from ooc import read_metrics
 from wp2_qc_batch_impl import utilization
 from wp2_qc267_geometry import PHASE_FRONTS
+from wp2_qc267_impl import routed_measurements
 
 
 def receipt(name):
@@ -76,16 +76,11 @@ def physical():
         result['result']='refit_required'
     if data['decision']=='routed':
         split=data.get('placement_slrs')==[2,3]
-        actual=read_metrics(folder,(2,3) if split else (3,))
-        regions=actual['physical_counts_slr0_to_slr3']
-        slack={k:float(v) for k,v in (line.split() for line in (folder/'internal-paths.txt').read_text().splitlines())}
-        result.update(routed=actual,internal_slack_ns=slack)
-        pass_base=(actual['dsp']==0 and regions['uram'][3]<=292 and regions['bram36_equivalent'][3]<=600 and
-                   slack['setup']>=.100 and slack['hold']>=.020 and actual['route_errors']==0 and
-                   actual['routable_nets']==actual['routed_nets'])
-        result['passed']=pass_base and regions['lut'][3]<=(255000 if split else 265000)
+        measured=routed_measurements(folder,split)
+        result.update(measured)
+        result['passed']=measured['route_gate']
         if split: result['placement_slrs']=[2,3]
-        if not split and pass_base and 265000<actual['lut']<=275000:
+        if not split and 265000<measured['routed']['lut']<=275000:
             result['result']='needs native SLR3 total including two FDE groups and 16 frontend lanes'
     return result
 
@@ -105,6 +100,8 @@ def archive(status):
             'wp2-qc267-natural-bch-block-rom-xsim','wp2-qc267-natural-bch-block-rom-ooc',
             'wp2-qc267-natural-bch-single-patch-xsim','wp2-qc267-natural-bch-single-patch-ooc',
             'wp2-qc267-natural-payload-xsim','wp2-qc267-natural-payload-ooc',
+            'wp2-qc267-natural-payload-offset-pipe-xsim','wp2-qc267-natural-payload-offset-pipe-ooc',
+            'wp2-qc267-sign-boundary-xsim','wp2-qc267-core-partitions-synth',
             'wp2-qc267-final-sign-store-xsim','wp2-qc267-final-sign-store-ooc','wp2-qc267-posterior-payload-xsim',
             'wp2-qc267-byte-syndromes-xsim','wp2-qc267-byte-syndromes-ooc',
             'wp2-qc267-column-probe-xsim','wp2-qc267-sixth-store-xsim','wp2-qc267-ingress-pairs-xsim','wp2-qc267-natural-full-compile',
@@ -146,7 +143,7 @@ def archive(status):
             add(record,receipt_key)
             for f,h in data['evidence_sha256'].items():
                 if folder.name=='wp2-qc267-archived-original' or Path(f).suffix in ('.rpt','.json') or f.startswith(('native-before-resume-','native-rtd-after-')) or f in ('sim.txt','elab.txt','compile.txt','case.txt',
-                        'word-times.txt','frame-times.txt','passes.txt','received-app.bin','internal-paths.txt','native.txt','native-parts.txt','decision.txt',
+                        'word-times.txt','frame-times.txt','passes.txt','received-app.bin','internal-paths.txt','slr-paths.txt','native.txt','native-parts.txt','decision.txt',
                         'native-parts-first-attempt.txt','native-verdict.txt','native-verdict-default737.txt',
                         'native-verdict-first-link.txt','native-stream-terminal.txt',
                         'first-use-ff.txt','ring-uram.txt','uram-registers.txt'):

@@ -1,0 +1,38 @@
+{
+  "source": "XSim with independent last CNU signs injected at the production SLR3 output pins",
+  "production_sha256": "daa809c1538b6af140b82ceb0bad5e384f013dfe90ed56713987f65407f9f513",
+  "fixture_sha256": "fc4650e3db4ddc4fa9977d7c87a1bd6072cff9e15d92d9b5ccdda25926068f8a",
+  "hard_sign_bits": 2478,
+  "qc_decisions": 40,
+  "sixth_bch_decisions": 16,
+  "return_deadline": 835,
+  "mismatches": 0,
+  "includes_inner_decode": false,
+  "inputs_sha256": {
+    "sim/tb_qc267_sign_boundary.sv": "e3d9a0ae44fc2bdf4cad8a1b17776fcda384faf139e18ed2426ca7e7669d38e3",
+    "tools/wp2_qc267_sign_boundary.py": "cd493b166334fbc96c83ca21cb41c9671724fc05d00af927a0bc3a46510dd345",
+    "rtl/qc_cyclic_admission.sv": "8b2909ea6983b3860064d175f6474311d556ec2756193808e5e4d6905a9304b4",
+    "rtl/qc267_control.sv": "35fb37314d545ade404f750bfa89c293c5ef706c8a6f9eeb74531a199b13b1c2",
+    "rtl/qc267_tile_ingress.sv": "d4cbbee304265f32f39c456c40df550ad2569260c7227a7fde645493c5706a72",
+    "rtl/qc267_quad_delay.sv": "963f9519e9ef14eaf1a182e230cf02f2598efffdb5bb24a5f463b0127fdf9376",
+    "rtl/qc267_quad_checks.sv": "8a2d2eece9f7facb086aaf9c93b8b821c9eb9fc32886e586866165d5cc7a2daa",
+    "rtl/qc267_quad_stop.sv": "fb5090f6ef12ae6273ea3fafb551bec5f2dae1beecf2b63535274d5df789ac39",
+    "rtl/qc267_sign_store.sv": "dc1e3edef006e5a8d8a89dfef47398c7fd44d8cdfbec93fe24d1a9f52ebb410d",
+    "rtl/qc267_column_probe.sv": "7a76d9916bafc9ed174d8d5d3960372c1543f3506dcca6e91f97a94c08a6977b",
+    "rtl/qc267_sixth_store.sv": "89615a05f4d460a2ac863cf68f8af88839452e96ad1e0dc9dc8748b22114fe76",
+    "rtl/qc267_natural_retirement.sv": "c6b48fa6b95a876bbece8aa6a0bb46a70b88bafc9307916283d3578afc20d064",
+    "rtl/qc267_hard_terminal.sv": "22d8d046e69d1c829973e4d75b76e7624a710a0e596b0d257c3abeb8248480f9",
+    "rtl/qc267_receiver.sv": "3bde49ffdbc33feb0007b324ef4df7f7f4db6a00f44c4262d393aae82ef6a94f",
+    "rtl/qc267_column_equations.svh": "09de8c2c1c803b943674c04c5bd2c10b25dc15e6f8209f96cf0656fc91a710a5",
+    "rtl/qc267_sign_layout.svh": "61ffbba8613f885e12fde088e4e7baebd08cf0d9e633eec51be47391010b912f",
+    "rtl/qc267_stop_offset.svh": "c0ce868f2cc59fb55d5e7b1a7fb266a2f2aac69aa69613c89f6279dca3d388af",
+    "rtl/qc267_sign_export.svh": "847bdae450768b2c37d06a33fa1c8a1bfdd1c9a1c78120732805139914f88ac2",
+    "rtl/external_stubs.sv": "85da371cfb01f3d2dd0a879cda1d40e046f6ddaf2f9070a9de0c4168db9fedad"
+  },
+  "evidence_sha256": {
+    "sim.txt": "642ab4dfe3e521b90bd5cd5b8134e4f44e9d8706b130f20f1f96db6c7b7205df",
+    "elab.txt": "f15901fd15572b0e44ad95696b566748f89b64d40d780d0869fa3744566434ec",
+    "compile.txt": "8dc0abdf80da1894b550cf0508b320691883331c70a7fda12a797ba5bf283e87",
+    "boundary.hex": "d0cd4d60416b0648796490847926e4a3deb3c70658d68db97b1d445eb2634f6b"
+  }
+}

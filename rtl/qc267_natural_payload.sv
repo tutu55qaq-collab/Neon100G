@@ -57,33 +57,36 @@ module neon_qc267_natural_payload(input wire clk,rst,input wire [63:0] sequence_
     wire [9:0] allowed=word_no!=254 || rg<LAST_GROUP ? full_len : rg==LAST_GROUP ? FINAL_LENGTH : 0;
     wire [9:0] length=rh ? (allowed>first_len?allowed-first_len:10'd0) : (allowed<first_len?allowed:first_len);
     wire packed_ready;
-    reg v0,v1;reg [511:0] raw0,bits1;reg [21:0] fix0;
-    reg [2:0] skip0;reg [9:0] base0,length0,length1;reg good0,good1;
+    reg v0,vloc,v1;reg [511:0] raw0,raw_loc,bits1;reg [21:0] fix0;
+    reg [2:0] skip0,skip_loc;reg [9:0] base0,length0,length_loc,length1;
+    reg good0,good_loc,good1;reg [1:0] status_loc;reg [10:0] offset_a,offset_b;
     assign can_read=!v1 || packed_ready;
     always @(posedge clk) begin
-        if(rst) begin word_no<=0;v0<=0;v1<=0;end
+        if(rst) begin word_no<=0;v0<=0;vloc<=0;v1<=0;end
         else if(can_read) begin
-            v0<=rv && length!=0;v1<=v0;
+            v0<=rv && length!=0;vloc<=v0;v1<=vloc;
             if(rv && rg==56 && rh) word_no<=word_no==254?8'd0:word_no+1'b1;
         end
         if(can_read) begin
-            raw0<=raw;fix0<=fixes[{rs,rg}];good0<=good[rs];good1<=good0;
+            raw0<=raw;fix0<=fixes[{rs,rg}];good0<=good[rs];good_loc<=good0;good1<=good_loc;
             skip0<=rh?3'd0:delta;base0<=(rh?10'd532:10'd20)-delta;
-            length0<=length;length1<=length0;
+            length0<=length;length_loc<=length0;length1<=length_loc;
+            // Separate the BRAM and carry-chain delay from the 512 correction sites.
+            raw_loc<=raw0;skip_loc<=skip0;status_loc<=fix0[21:20];
+            offset_a<={1'b0,fix0[19:10]}-{1'b0,base0};
+            offset_b<={1'b0,fix0[9:0]}-{1'b0,base0};
         end
     end
     // Express roots relative to the current half. Bits outside the half
     // underflow or reach 512; the range comparisons suppress them.
-    wire [10:0] offset_a={1'b0,fix0[19:10]}-{1'b0,base0};
-    wire [10:0] offset_b={1'b0,fix0[9:0]}-{1'b0,base0};
     wire [511:0] corrected,aligned;
     for(genvar j=0;j<512;j=j+1) begin : bit_correction
-        wire flip_a=fix0[21] && offset_a==j;
-        wire flip_b=fix0[21:20]==3 && offset_b==j;
-        assign corrected[j]=raw0[j]^flip_a^flip_b;
-        always @(posedge clk) if(can_read) bits1[j]<=j<length0 && aligned[j];
+        wire flip_a=status_loc[1] && offset_a==j;
+        wire flip_b=status_loc==3 && offset_b==j;
+        assign corrected[j]=raw_loc[j]^flip_a^flip_b;
+        always @(posedge clk) if(can_read) bits1[j]<=j<length_loc && aligned[j];
     end
-    assign aligned=corrected>>skip0;
+    assign aligned=corrected>>skip_loc;
     wire record_valid,record_ready,record_ok;wire [511:0] record_bits;
     neon_fec_record_fragments fragments(clk,rst,15'd0,v1,bits1,length1,good1,packed_ready,
         record_valid,record_ready,record_bits,record_ok);

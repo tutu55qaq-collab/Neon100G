@@ -27,7 +27,8 @@ GENERATOR = ['tools/wp2_qc267_full.py','tools/wp2_qc267_geometry.py','tools/wp2_
 
 
 NATURAL_GENERATORS=['tools/wp2_qc267_sign_store.py','tools/wp2_qc267_column_probe.py',
-                    'tools/wp2_qc267_natural_bch.py','tools/wp2_qc267_byte_syndromes.py']
+                    'tools/wp2_qc267_natural_bch.py','tools/wp2_qc267_byte_syndromes.py',
+                    'tools/wp2_qc267_quad_checks.py']
 
 
 def design_files(front,joint_orbits=False,carry_rank=False,stream_checks=False,natural=False):
@@ -44,10 +45,10 @@ def design_files(front,joint_orbits=False,carry_rank=False,stream_checks=False,n
         from wp2_qc267_ingress_pairs import RTL as ring
         from wp2_qc267_natural_payload import MODULES
         core=[p for p in core if p not in BACK or p in MODULES or p.endswith(('.svh','.mem'))]
-        core=[p for p in core if p not in ('rtl/qc267_stream_bch.sv','rtl/qc267_sign_column.sv',
+        core=[p for p in core if p not in ('rtl/qc267_stream_bch.sv','rtl/qc267_stream_stop.sv','rtl/qc267_sign_column.sv',
                'rtl/qc_outer_probe.sv','rtl/qc267_retirement.sv')]
         core+=ring+MODULES+['rtl/qc267_natural_retirement.sv','rtl/qc267_sign_store.sv','rtl/qc267_column_probe.sv',
-                            'rtl/qc267_sixth_store.sv','rtl/qc267_hard_terminal.sv','rtl/qc267_hard_link.sv']
+                            'rtl/qc267_sixth_store.sv','rtl/qc267_hard_terminal.sv','rtl/qc267_quad_delay.sv','rtl/qc267_quad_stop.sv']
     return list(dict.fromkeys(core))
 
 
@@ -57,7 +58,7 @@ def build_inputs(work):
     if (work/'tools/wp2_qc267_stream_checks.py').exists(): extra.append('tools/wp2_qc267_stream_checks.py')
     if (work/'tools/wp2_qc267_bch_banks.py').exists(): extra.append('tools/wp2_qc267_bch_banks.py')
     if (work/'rtl/qc267_tapped_add.sv').exists(): extra.append('rtl/qc267_tapped_add.sv')
-    if (work/'rtl/qc267_hard_terminal.sv').exists(): extra.extend(NATURAL_GENERATORS)
+    if (work/'rtl/qc267_hard_terminal.sv').exists(): extra.extend(p for p in NATURAL_GENERATORS if (work/p).exists())
     if (work/'rtl/cyclic_shell.sv').is_file(): extra.append('tools/wp2_qc_recycling_impl.py')
     return list(dict.fromkeys([*manifest['files'],*GENERATOR,*extra]))
 
@@ -90,7 +91,7 @@ def sources(work,front='capture',joint_orbits=False,groups=12,slots=16,pair_slac
         parameters='parameter GROUPS=12, INPUT_SLOTS=16, LEAD=84'
         if template.count(parameters)!=1: raise ValueError('Unexpected receiver parameter boundary')
         receiver.write_text(template.replace(parameters,f'parameter GROUPS={groups}, INPUT_SLOTS={slots}, LEAD=84'))
-    generated=GENERATED+(['rtl/qc267_stream_checks.sv'] if stream_checks else [])
+    generated=GENERATED+(['rtl/qc267_quad_checks.sv' if natural else 'rtl/qc267_stream_checks.sv'] if stream_checks else [])
     if banked_hard: generated+=['rtl/qc267_bch_banks.sv']
     if natural:
         from wp2_qc267_sign_store import generate as sign_layout,TABLE as sign_table
@@ -102,7 +103,8 @@ def sources(work,front='capture',joint_orbits=False,groups=12,slots=16,pair_slac
         capture=sign_layout(work,layout['schedule'])
         if capture['first_four_column_read']+56+2+8+9+3>=84*groups-5: raise ValueError('Late sixth-pass readout')
         probe_layout(work);tables(work);write_gf(work)
-        generated=[f for f in generated if f!=GENERATED[2]]+[sign_table,probe_table,TABLES,ROWS,gf_table,'rtl/qc267_stop_offset.svh']
+        generated=[f for f in generated if f!=GENERATED[2]]+[sign_table,probe_table,TABLES,ROWS,gf_table,
+            'rtl/qc267_stop_offset.svh','rtl/qc267_sign_export.svh']
         from wp2_qc_recycling_impl import partition
         modules,shell=partition(work)
         generated=[p for p in generated if p!=TOP]+['rtl/'+m+'.sv' for m in modules]+[shell]
@@ -206,6 +208,25 @@ def run_cases(work,identity,selection,words):
     if failed: raise RuntimeError('\n'.join(failed))
 
 
+def from_routed(source,name):
+    """Elaborate byte-for-byte copies of the physically qualified production inputs."""
+    from wp2_qc267_impl import routed_measurements
+    if (source/'decision.txt').read_text().strip()!='routed' or not routed_measurements(source,True)['route_gate']:
+        raise ValueError('Dual-SLR routed timing and resource gates are still open')
+    manifest=json.loads((source/'production.json').read_bytes())
+    hashes=manifest['files']
+    if (sha256(json.dumps(hashes,sort_keys=True).encode()).hexdigest()!=manifest['rtl_sha256'] or
+            any(digest(source/p)!=h for p,h in hashes.items())):
+        raise ValueError('Production RTL/ROM differs from the routed manifest')
+    work=stage(name,[BENCH])
+    if digest(work/BENCH)!=digest(source/BENCH): raise ValueError('Different application scoreboard in routed snapshot')
+    for f in [*build_inputs(source),'production.json']:
+        (work/f).parent.mkdir(parents=True,exist_ok=True)
+        shutil.copyfile(source/f,work/f)
+        if f in hashes and digest(work/f)!=hashes[f]: raise ValueError('Frozen input changed while copying '+f)
+    return work,manifest['rtl_sha256']
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('mode',choices=('prepare','compile','xsim','ooc'))
@@ -228,6 +249,7 @@ def main():
     parser.add_argument('--wait-terminal-cache',action='store_true',help='wait for a matching terminal partition already being synthesized in the specified cache')
     parser.add_argument('--resume-ooc',type=Path,help='resume the frozen full-link job after terminal partition recovery')
     parser.add_argument('--resume-sim',type=Path,help='reuse a completed elaboration of this exact production RTL and testbench')
+    parser.add_argument('--from-routed',type=Path,help='run XSim directly from the frozen, qualified dual-SLR OOC directory')
     args=parser.parse_args()
     if args.natural_output:
         if args.banked_hard or args.wait_terminal_cache: parser.error('The natural path has its own sign storage and verdict')
@@ -264,10 +286,16 @@ def main():
     if args.banked_hard and args.mode=='ooc': extra+=['tools/wp2_qc267_stream_parts.py','vivado/qc267_stream_terminal_parts.tcl']
     if args.tapped_updates: extra+=['rtl/qc267_tapped_add.sv']
     if args.natural_output: extra+=[*NATURAL_GENERATORS,'tools/wp2_qc_recycling_impl.py']
-    rtl=design_files(args.front,args.joint_orbits,args.carry_rank,args.stream_checks,args.natural_output)
-    work=stage(f'wp2-qc267-{args.mode}-{args.case}-{args.words}',rtl+GENERATOR+[BENCH,*extra])
-    if args.tapped_updates: map_tapped_updates(work)
-    identity=sources(work,args.front,args.joint_orbits,args.groups,args.input_slots,args.pair_slack,args.carry_rank,args.stream_checks,args.banked_hard,args.carry_writes,args.natural_output)
+    if args.natural_output and args.mode=='ooc': extra+=['vivado/qc_recycling_impl.tcl']
+    name=f'wp2-qc267-{args.mode}-{args.case}-{args.words}'
+    if args.from_routed:
+        if args.mode!='xsim': parser.error('--from-routed applies to XSim')
+        work,identity=from_routed(args.from_routed,name)
+    else:
+        rtl=design_files(args.front,args.joint_orbits,args.carry_rank,args.stream_checks,args.natural_output)
+        work=stage(name,rtl+GENERATOR+[BENCH,*extra])
+        if args.tapped_updates: map_tapped_updates(work)
+        identity=sources(work,args.front,args.joint_orbits,args.groups,args.input_slots,args.pair_slack,args.carry_rank,args.stream_checks,args.banked_hard,args.carry_writes,args.natural_output)
     print(f'267-lane production SHA256 {identity}',flush=True)
     if args.mode=='prepare': return
     if args.mode=='ooc':

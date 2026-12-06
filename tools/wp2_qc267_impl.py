@@ -1,6 +1,7 @@
 """Resolve all physical modules of the exact received-data XSim production design."""
 import json
 from pathlib import Path
+import re
 import shutil
 import time
 from zipfile import ZipFile,BadZipFile
@@ -20,6 +21,32 @@ PARTS={
     'neon_qc267_retirement':['rtl/qc267_retirement.sv'],
     'neon_qc_parallel_payload':[f for f in BACK if f.endswith('.sv')],
 }
+
+
+def routed_measurements(work,split):
+    physical=read_metrics(work,(2,3) if split else (3,))
+    regions=physical['physical_counts_slr0_to_slr3']
+    slack={k:float(v) for k,v in (line.split() for line in (work/'internal-paths.txt').read_text().splitlines())}
+    core_only=(work/'rtl/qc267_quad_stop.sv').is_file()
+    limit=265000 if core_only or not split else 255000
+    passed=(regions['lut'][3]<=limit and regions['uram'][3]<=292 and regions['bram36_equivalent'][3]<=600 and
+            physical['dsp']==0 and physical['route_errors']==0 and physical['routable_nets']==physical['routed_nets'] and
+            slack['setup']>=.100 and slack['hold']>=.020)
+    result=dict(routed=physical,internal_slack_ns=slack,route_gate=passed)
+    if core_only:
+        if not split: raise ValueError('The production sign-export receiver spans two SLRs')
+        by_path={k:float(v) for k,v in (line.split() for line in (work/'slr-paths.txt').read_text().splitlines())}
+        required={f'slr{a}_to_slr{b}_{kind}':tol for a in (2,3) for b in (2,3)
+                  for kind,tol in [('setup',.100),('hold',.020)]}
+        if by_path.keys()!=required.keys(): raise ValueError('Missing routed internal or crossing paths')
+        report=(work/'utilization.rpt').read_text(errors='replace')
+        rows=re.findall(r'^\|\s*(SLR[23] (?:<->|->) SLR[23])\s*\|\s*([\d,]+)\s*\|',report,re.M)
+        sll={k:int(v.replace(',','')) for k,v in rows}
+        if set(sll)!={'SLR2 -> SLR3','SLR3 -> SLR2','SLR3 <-> SLR2'}: raise ValueError('Missing native SLL counts')
+        result.update(placement_slrs=[2,3],timing_by_slr_ns=by_path,physical_sll=sll,
+                      route_gate=(passed and all(by_path[k]>=tol for k,tol in required.items()) and
+                                  regions['lut'][2]<=150000 and regions['uram'][2]<=320 and regions['bram36_equivalent'][2]<=545))
+    return result
 
 
 def matches_peripheral(work,source,paths,top,hashes):
@@ -131,12 +158,35 @@ def await_terminal(work,cache,paths):
     shutil.copyfile(proof,work/'terminal-partition-proof.json')
 
 
+def build_inner_checkpoint(work):
+    """Build the exact 54 OOC partitions when no prior native run was supplied."""
+    from wp2_qc_recycling_impl import TCL as inner_tcl,synthesize_partitions
+    manifest=json.loads((work/'production.json').read_bytes())['files']
+    modules=[Path(p).stem for p in manifest if re.fullmatch(r'rtl/cyclic_(?:memory|compute)_\d+\.sv',p)]
+    if len(modules)!=54: raise ValueError('Expected 54 frozen inner modules')
+    inner=work/'inner'
+    files=[*CORE,'rtl/qc267_joint_orbit.sv','rtl/qc267_min_merge.sv','rtl/qc_recycling_pair_ram.sv',
+           'rtl/qc_recycling_wide_ram.sv','rtl/cyclic_stubs.sv','rtl/cyclic_shell.sv',
+           *['rtl/'+m+'.sv' for m in modules],inner_tcl,'vivado/internal-clock.xdc']
+    for p in files:
+        (inner/p).parent.mkdir(parents=True,exist_ok=True)
+        shutil.copyfile(work/p,inner/p)
+        if p in manifest and digest(inner/p)!=manifest[p]: raise ValueError('Changed inner input '+p)
+    (inner/'parts.txt').write_text('\n'.join(modules)+'\n')
+    (inner/'memory-count.txt').write_text(str(sum(m.startswith('cyclic_memory_') for m in modules))+'\n')
+    synthesize_partitions(inner,modules,checkpoint_only=True)
+    return inner
+
+
 def implement(work,identity,inner,cache=None,wait_terminal=False,split=False):
+    if inner is None and (work/'rtl/qc267_quad_stop.sv').exists():
+        inner=build_inner_checkpoint(work)
     if inner is None or not inner.is_dir(): raise ValueError('Specify the matching native pinned inner directory')
     core_files=[*CORE,'rtl/qc_recycling_pair_ram.sv','rtl/qc_recycling_wide_ram.sv',TOP]
     if (work/'rtl/qc267_joint_orbit.sv').is_file(): core_files.append('rtl/qc267_joint_orbit.sv')
     if (work/'rtl/qc267_min_merge.sv').is_file(): core_files.append('rtl/qc267_min_merge.sv')
     natural=(work/'rtl/qc267_hard_terminal.sv').is_file()
+    core_only=(work/'rtl/qc267_quad_stop.sv').is_file()
     if natural:
         names=(inner/'parts.txt').read_text().splitlines()
         if len(names)!=54 or len(set(names))!=54: raise ValueError('Expected every actual inner partition')
@@ -155,7 +205,8 @@ def implement(work,identity,inner,cache=None,wait_terminal=False,split=False):
         ('neon_qc267_retirement','rtl/qc267_retirement.sv'),('neon_qc_parallel_payload','rtl/qc_parallel_payload.sv')]
     if natural:
         modules=modules[:2]+[('neon_qc267_ingress_pairs','rtl/qc267_ingress_pairs.sv'),
-                  ('neon_qc267_hard_terminal','rtl/qc267_hard_terminal.sv'),('neon_qc267_probe_link','rtl/qc267_sixth_store.sv'),
+                  ('neon_qc267_hard_terminal','rtl/qc267_hard_terminal.sv'),
+                  ('neon_qc267_local_probe' if core_only else 'neon_qc267_probe_link','rtl/qc267_sixth_store.sv'),
                   ('neon_qc267_natural_payload','rtl/qc267_natural_payload.sv')]
     for module,src in modules:
         body=(work/src).read_text()
@@ -169,10 +220,12 @@ def implement(work,identity,inner,cache=None,wait_terminal=False,split=False):
     if natural:
         from wp2_qc267_ingress_pairs import RTL as front
         from wp2_qc267_natural_payload import MODULES
+        checks=['rtl/qc267_quad_delay.sv','rtl/qc267_quad_checks.sv','rtl/qc267_quad_stop.sv'] if core_only else [
+            'rtl/qc267_stream_checks.sv','rtl/qc267_stream_stop.sv']
         parts={'neon_qc267_first_use':parts['neon_qc267_first_use'],'neon_qc267_ingress_pairs':front,
-               'neon_qc267_hard_terminal':['rtl/qc267_tile_ingress.sv','rtl/qc267_stream_checks.sv','rtl/qc267_stream_stop.sv',
+               'neon_qc267_hard_terminal':['rtl/qc267_tile_ingress.sv',*checks,
                     'rtl/qc267_sign_store.sv','rtl/qc267_natural_retirement.sv','rtl/qc267_hard_terminal.sv'],
-               'neon_qc267_probe_link':['rtl/qc267_sign_store.sv','rtl/qc267_column_probe.sv','rtl/qc267_sixth_store.sv'],
+               ('neon_qc267_local_probe' if core_only else 'neon_qc267_probe_link'):['rtl/qc267_sign_store.sv','rtl/qc267_column_probe.sv','rtl/qc267_sixth_store.sv'],
                'neon_qc267_natural_payload':[p for p in MODULES if p.endswith('.sv')]}
     elif (work/'rtl/qc267_stream_checks.sv').exists():
         parts['neon_qc267_final_signs']=['rtl/qc267_control.sv','rtl/qc267_sign_column.sv',
@@ -180,7 +233,7 @@ def implement(work,identity,inner,cache=None,wait_terminal=False,split=False):
             'rtl/qc_outer_probe.sv','rtl/qc267_stream_bch.sv',
             *(['rtl/qc267_bch_banks.sv'] if (work/'rtl/qc267_bch_banks.sv').exists() else []),GENERATED[2]]
     shell=['rtl/qc267_stubs.sv','rtl/qc267_control.sv','rtl/qc_cyclic_admission.sv',
-          'rtl/qc267_hard_link.sv' if natural else 'rtl/qc_pair_buffer.sv','rtl/qc267_receiver.sv']
+          *([] if core_only else ['rtl/qc267_hard_link.sv' if natural else 'rtl/qc_pair_buffer.sv']),'rtl/qc267_receiver.sv']
     for name,paths in {**parts,'receiver':shell}.items():
         (work/(name+'.sources')).write_text('\n'.join(paths)+'\n')
     if wait_terminal: await_terminal(work,cache,parts['neon_qc267_final_signs'])
@@ -214,9 +267,10 @@ def implement(work,identity,inner,cache=None,wait_terminal=False,split=False):
               'stream-terminal-hierarchy.rpt','neon_qc267_bch_banks.rpt','neon_qc267_stream_checks.rpt',
               'linked-utilization.rpt','linked-hierarchy.rpt',
               'optimized-utilization.rpt','hierarchy.rpt','decision.txt','pblock-demand.rpt','boundary-demand.rpt',
-              'slr2-pblock-demand.rpt','slr3-pblock-demand.rpt','internal-paths.txt',
+              'slr2-pblock-demand.rpt','slr3-pblock-demand.rpt','internal-paths.txt','slr-paths.txt',
               'internal-setup.rpt','internal-hold.rpt','route.rpt','timing.rpt','drc.rpt','utilization.rpt',
-              'linked-receiver.dcp','routed-receiver.dcp']+[m+'.rpt' for m in parts]
+              'linked-receiver.dcp','routed-receiver.dcp']+[m+'.rpt' for m in parts]+[
+                  f'slr{a}-slr{b}-{kind}.rpt' for a in (2,3) for b in (2,3) for kind in ('setup','hold')]
     logs=[f for f in possible if (work/f).is_file()]
     status=(work/'decision.txt').read_text().strip() if (work/'decision.txt').is_file() else 'native_error'
     record=dict(source='Vivado 2019.1 complete linked 267-lane QC+BCH production receiver, including real stop and ordered payload',
@@ -225,11 +279,6 @@ def implement(work,identity,inner,cache=None,wait_terminal=False,split=False):
         matched_reachable_inner_modules=sorted(production),files_with_only_unreferenced_differences=unused_source_differences,
         utilization={p:utilization(work/p) for p in ('linked-utilization.rpt','optimized-utilization.rpt') if p in logs})
     if status=='routed':
-        phys=read_metrics(work,(2,3) if split else (3,))
-        slack=dict(line.split() for line in (work/'internal-paths.txt').read_text().splitlines())
-        region=phys['physical_counts_slr0_to_slr3']
-        record.update(routed=phys,internal_slack_ns=slack,route_gate=(region['lut'][3]<=(255000 if split else 265000) and phys['dsp']==0 and
-            region['uram'][3]<=292 and region['bram36_equivalent'][3]<=600 and phys['routable_nets']==phys['routed_nets'] and
-            phys['route_errors']==0 and float(slack['setup'])>=.100 and float(slack['hold'])>=.020))
+        record.update(routed_measurements(work,split))
     publish_receiver('wp2-qc267-full-ooc',work,files,logs,record)
     if error: raise RuntimeError(error)

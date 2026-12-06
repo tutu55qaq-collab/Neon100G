@@ -43,7 +43,7 @@ def vectors(work):
 
 
 def main(mode):
-    name='wp2-qc267-natural-payload-'+mode
+    name='wp2-qc267-natural-payload-offset-pipe-'+mode
     files=MODULES+[TB,TCL,'vivado/internal-clock.xdc','rtl/qc_outer_masks.svh','rtl/qc_outer_log.mem',
         'rtl/qc_outer_roots.mem','tools/wp2_qc267_natural_payload.py','tools/wp2_qc267_natural_bch.py',
         'tools/wp2_qc267_byte_syndromes.py']

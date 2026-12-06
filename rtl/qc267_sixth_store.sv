@@ -30,25 +30,40 @@ module neon_qc267_sixth_store(input wire clk,rst,input wire [1739:0] write_recor
     neon_qc267_column_probe gf(clk,rst,live[7],id[7][5:0],id[7][9:6],natural_bits,valid,result_batch,clean);
 endmodule
 
-module neon_qc267_probe_link(input wire clk,rst,input wire [6:0] phase,input wire [3:0] visit_index,
+module neon_qc267_probe_link #(parameter LOCAL=0)(input wire clk,rst,input wire [6:0] phase,input wire [3:0] visit_index,
     input wire [47:0] sixth_history,input wire [1739:0] write_records,output wire [2:0] outer_zero);
     `include "rtl/qc267_sign_layout.svh"
     localparam PERIOD=84,FIRST=FIRST_QUAD%PERIOD,AGE=FIRST_QUAD/PERIOD;
     wire [6:0] position=phase>=FIRST?phase-FIRST:phase+PERIOD-FIRST;
     wire [3:0] batch=visit_index-AGE-(phase<FIRST);
     wire take=position<57 && (|sixth_history[3*batch+:3]);
-    (* shreg_extract="no" *) reg [1750:0] tx,rx;
-    always @(posedge clk) begin
-        tx<={take && !rst,batch,position[5:0],write_records};rx<=tx;
+    wire [1750:0] request={take && !rst,batch,position[5:0],write_records};
+    wire [1750:0] bank_request;
+    if(LOCAL) assign bank_request=request;
+    else begin : forward_link
+        (* shreg_extract="no" *) reg [1750:0] tx,rx;
+        always @(posedge clk) begin tx<=request;rx<=tx;end
+        assign bank_request=rx;
     end
     wire valid,clean;wire [3:0] result_batch;
-    neon_qc267_sixth_store banks(clk,rst,rx[1739:0],rx[1750],rx[1749:1746],rx[1745:1740],valid,result_batch,clean);
-    (* shreg_extract="no" *) reg [5:0] return_tx,return_rx;
+    neon_qc267_sixth_store banks(clk,rst,bank_request[1739:0],bank_request[1750],
+        bank_request[1749:1746],bank_request[1745:1740],valid,result_batch,clean);
+    wire [5:0] response;
+    if(LOCAL) assign response={valid,clean,result_batch};
+    else begin : feedback_link
+        (* shreg_extract="no" *) reg [5:0] tx,rx;
+        always @(posedge clk) begin tx<={valid,clean,result_batch};rx<=tx;end
+        assign response=rx;
+    end
     reg [15:0] result;
     always @(posedge clk) begin
-        return_tx<={valid,clean,result_batch};return_rx<=return_tx;
-        if(rst) result<=0;else if(return_rx[5]) result[return_rx[3:0]]<=return_rx[4];
+        if(rst) result<=0;else if(response[5]) result[response[3:0]]<=response[4];
     end
     wire [3:0] due=visit_index-4'd9;
     assign outer_zero=sixth_history[3*due+:3] & {3{result[due]}};
+endmodule
+
+module neon_qc267_local_probe(input wire clk,rst,input wire [6:0] phase,input wire [3:0] visit_index,
+    input wire [47:0] sixth_history,input wire [1739:0] write_records,output wire [2:0] outer_zero);
+    neon_qc267_probe_link #(.LOCAL(1)) probe(clk,rst,phase,visit_index,sixth_history,write_records,outer_zero);
 endmodule

@@ -119,13 +119,24 @@ def write_interfaces(work, schedule, tiled=False, lead=LEAD, slots=16, stream_ch
     snap = lead + max(starts) + 84 + 8 + 1
     feedback_groups=schedule['visit_clocks']//84
     if natural:
-        from wp2_qc267_stream_checks import LATENCY,write_stream
-        origin,_=write_stream(work,schedule)
-        if origin!=snap or origin+LATENCY+86>=84*feedback_groups-5:
-            raise ValueError('QC verdict exceeds feedback deadline')
-        (work/'rtl/qc267_stop_offset.svh').write_text(f'localparam STOP_OFFSET={origin+LATENCY};\n')
+        from wp2_qc267_quad_checks import generate
+        from wp2_qc267_stream_checks import producers
+        checks=generate(work,schedule)
+        first_clock,last_clock=checks['first_physical_clock'],checks['last_physical_clock']
+        if last_clock+2+3+2>=84*feedback_groups-5:
+            raise ValueError('Four-lift QC verdict misses the round trip to the controller')
+        (work/'rtl/qc267_stop_offset.svh').write_text(
+            f'localparam FIRST_QUAD_CHECK={first_clock},LAST_QUAD_CHECK={last_clock};\n')
+        pins=sorted({29*u+edge for row,edge,_,helper in producers(schedule).values()
+                     for u in (3*row,3*row+1,3*row+2,helper)})
+        if len(pins)!=826: raise ValueError('Unexpected number of last-update sign triplets')
+        mapping=['function automatic integer qc267_sign_pin(input integer n);','    case(n)']
+        mapping.extend(f'    {i}: qc267_sign_pin={pin};' for i,pin in enumerate(pins))
+        mapping+=['    default: qc267_sign_pin=0;','    endcase','endfunction']
+        (work/'rtl/qc267_sign_export.svh').write_text('\n'.join(mapping)+'\n')
         return dict(first_use_banks=56,input_slots=slots,snapshot_offset=snap,lead_clocks=lead,
-                    feedback_groups=feedback_groups,natural_pairs_per_word=114)
+                    feedback_groups=feedback_groups,natural_pairs_per_word=114,quad_checks=checks,
+                    hard_sign_crossing_bits=3*len(pins),forward_stages=2,feedback_stages=2)
     if snap+60>=84*feedback_groups-5: raise ValueError('The final BCH decision misses the group feedback edge')
     lines = [f'''module neon_qc267_final_signs(input wire clk,rst,input wire [6:0] phase,input wire [3:0] visit_index,
         input wire [1007:0] history,input wire [46457:0] updated,output wire [2:0] inner_zero,outer_zero,scan_valid,

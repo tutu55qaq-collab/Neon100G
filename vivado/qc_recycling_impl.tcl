@@ -6,8 +6,12 @@ set modules [split [string trim [read $f]] "\n"]
 close $f
 set rams [lsearch -all -inline $modules cyclic_memory_*]
 set checks [lsearch -all -inline $modules cyclic_compute_*]
-if {[llength $rams]!=25 || [llength $checks]!=30} {error "Expected the complete 267-lane decomposition"}
+set f [open memory-count.txt r]
+set expected_memory_parts [string trim [read $f]]
+close $f
+if {$expected_memory_parts<=0 || [llength $rams]!=$expected_memory_parts || [llength $checks]!=30} {error "Expected the complete 267-lane decomposition"}
 set deps {rtl/qc_recycling_ram.sv rtl/qc_recycling_address.sv rtl/qc_recycling_checks.sv rtl/qc_min_sum_lane.sv rtl/qc_state38.sv}
+if {[file exists rtl/qc_recycling_wide_ram.sv]} {lappend deps rtl/qc_recycling_wide_ram.sv}
 if {[file exists rtl/qc_recycling_pair_ram.sv]} {
     lappend deps rtl/qc_recycling_pair_ram.sv
     set ranks {}
@@ -19,6 +23,12 @@ if {[file exists rtl/qc_recycling_pair_ram.sv]} {
     }
     set rams {}
     foreach entry [lsort -integer -decreasing -index 0 $ranks] {lappend rams [lindex $entry 1]}
+}
+set sample [lindex $argv 0]
+if {$sample ne {}} {
+    if {$sample ni $modules} {error "Unknown physical partition $sample"}
+    set rams [list $sample]
+    set checks {}
 }
 foreach ram $rams check $checks {
     foreach m [list $ram $check] {
@@ -34,6 +44,7 @@ foreach ram $rams check $checks {
         close_project
     }
 }
+if {$sample ne {}} {exit}
 create_project -in_memory -part $part
 read_verilog -sv $deps
 read_verilog -sv {rtl/cyclic_stubs.sv rtl/cyclic_shell.sv}

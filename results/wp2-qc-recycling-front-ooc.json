@@ -1,0 +1,106 @@
+{
+  "source": "Vivado 2019.1 28-bank receiver FIFO and the twelve complete 72-bit posterior words",
+  "selected_posterior_uram_ids": [
+    36,
+    58,
+    76,
+    82,
+    83,
+    90,
+    99,
+    100,
+    110,
+    112,
+    116,
+    122
+  ],
+  "layout_sha256": "f3a1ce9bedb9cfec28c285c48450237ac92b1af0db9a5be7e442dce83f1c4c9c",
+  "fifo_rows": 2048,
+  "fifo_dp_symbols": 229376,
+  "complete_receiver_subtotal_bram36": 557.0,
+  "complete_receiver_subtotal_uram": 280,
+  "excludes": "remaining posterior banks, first-use LLR distribution, stop/retirement, application port and full timing",
+  "metrics": {
+    "wns_ns": 0.192,
+    "tns_ns": 0.0,
+    "setup_fail": 0,
+    "setup_endpoints": 10353,
+    "whs_ns": -0.078,
+    "ths_ns": -43.445,
+    "hold_fail": 901,
+    "hold_endpoints": 10353,
+    "wpws_ns": 0.9,
+    "tpws_ns": 0.0,
+    "pulse_fail": 0,
+    "pulse_endpoints": 2182,
+    "lut": 12043,
+    "ff": 2130,
+    "dsp": 0,
+    "bram36_equivalent": 12.0,
+    "uram": 28,
+    "routable_nets": 12684,
+    "routed_nets": 12684,
+    "route_errors": 0,
+    "physical_counts_slr0_to_slr3": {
+      "lut": [
+        0,
+        0,
+        0,
+        12043
+      ],
+      "ff": [
+        0,
+        0,
+        0,
+        2130
+      ],
+      "dsp": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "bram36_equivalent": [
+        0.0,
+        0.0,
+        0.0,
+        12.0
+      ],
+      "uram": [
+        0,
+        0,
+        0,
+        28
+      ]
+    },
+    "dsp_slr": "SLR3",
+    "drc_violations": 0,
+    "drc_by_rule": {}
+  },
+  "register_paths": {
+    "setup_slack_ns": "0.192",
+    "setup_from": "receiver_fifo/elastic_output.aligned_valid_reg/C",
+    "setup_to": "receiver_fifo/elastic_output.aligned_q_reg[1137]/CE",
+    "hold_slack_ns": "0.066",
+    "hold_from": "receiver_fifo/resident_reg[10]/C",
+    "hold_to": "receiver_fifo/resident_reg[10]/D"
+  },
+  "inputs_sha256": {
+    "rtl/llr_rate_fifo.sv": "5258a1285ccc4e3630ff39e68bd04e1bcb48c09ced10a281ffcd7b93e13cb3b1",
+    "rtl/qc_recycling_wide_ram.sv": "d5a22e566b30631bfa74af28458f51b0e83c3e199b36abdc631ef68b0d937672",
+    "results/wp2-qc-recycling-paired-fabric.json": "c9651838da7d88833463dc58ad4da185b9e00e3534f93a043de774238cbc9dce",
+    "tools/wp2_qc_recycling_front.py": "678851dfd8071927d02f4e181555e1cbf6bf9aa3785203db77417f2285993a41",
+    "vivado/wp2_unit.tcl": "a3dadca8c99e3901195c4522f8aa8a2cf6963e92a55ad4dbfe594eb92decbf44",
+    "vivado/group.xdc": "df8cad0fb6e62fa196aa4d45305f7dd91bb1a168f73d0f5fe20f74e008a89d47",
+    "rtl/qc_cyclic_front.sv": "78914417b59fe57f685cd0e295725b8ccafaf27610672cbc5835d5db2d71ba71"
+  },
+  "evidence_sha256": {
+    "native.txt": "56c13dd8738796809b610636a7f9ffad50e53aafb7c6f36e4f84ab77667f3aee",
+    "utilization.rpt": "22d3dc8dfe9de2199a587117490d32ee6b39fdaf98b9aa03fb40d82003af39a8",
+    "route.rpt": "68e8d81777eaf11731bd5b1b1c61b21aae7eddcb3c406742e2b693b5569af7cf",
+    "timing.rpt": "488292fa2a403de01070681ac04379dce12633167c9be0d6ed0cdba1063ca8a6",
+    "internal-paths.txt": "1e881e1feacad8f67fffead7965b92ba5fa442778d3bb43b88d00ec8c2be353f",
+    "drc.rpt": "0fdeb9d8aa31a9f714e99da80320c1d809037ee2e8e4133151f9e5a105c1c846",
+    "unit.dcp": "e43b51a9b8e321b9c6394cdfd9cd8bbb7a59db5d8d8aab2c5b6ead8744afd4e3"
+  }
+}

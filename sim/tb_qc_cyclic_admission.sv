@@ -1,11 +1,11 @@
 `timescale 1ns/1ps
-module tb_qc_cyclic_admission;
+module tb_qc_cyclic_admission #(parameter MAX_STARTS=3);
     reg clk=0,rst=1,force_six=0; always #1.6 clk=~clk;
     reg [1:0] available=0;
     reg [3:0] dg=0; reg [2:0] dv=0,inner=0,outer=0; reg [47:0] ids=0;
     wire visit,late,bad; wire [1:0] take; wire [2:0] active,first,retired;
     wire [47:0] tags,rtags; wire [8:0] passes,rpasses; wire [3:0] group_number;
-    neon_qc_cyclic_admission dut(clk,rst,1'b1,force_six,available,dg,dv,inner,outer,ids,
+    neon_qc_cyclic_admission #(.MAX_STARTS(MAX_STARTS)) dut(clk,rst,1'b1,force_six,available,dg,dv,inner,outer,ids,
       visit,take,active,first,tags,passes,group_number,retired,rtags,rpasses,late,bad);
     integer input_file,n,row=0,words=0,issues=0,starts=0;
     integer forced,avail,group_expected,taken,active_expected,first_expected,rounds_expected;
@@ -49,4 +49,8 @@ module tb_qc_cyclic_admission;
         $display("NEON_CYCLIC_ADMISSION_PASS visits=%0d starts=%0d issues=%0d words=%0d",row,starts,issues,words);
         $finish;
     end
+endmodule
+
+module tb_qc_single_admission;
+    tb_qc_cyclic_admission #(.MAX_STARTS(1)) test();
 endmodule

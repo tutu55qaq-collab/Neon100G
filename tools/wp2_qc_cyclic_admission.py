@@ -17,8 +17,8 @@ def packed(entries,width):
     return sum(value<<(width*j) for j,value in enumerate(entries))
 
 
-def main(forced,long_run):
-    name='wp2-qc-recycling-admission-'+('forced-' if forced else 'adaptive-')+('long-' if long_run else '')+'xsim'
+def main(forced,long_run,single=False):
+    name='wp2-qc-recycling-admission-'+('single-' if single else '')+('forced-' if forced else 'adaptive-')+('long-' if long_run else '')+'xsim'
     sources=[RTL,TB,'tools/wp2_qc_cyclic_admission.py','results/wp2-qc-sixbit.json',
              'results/wp2-qc-adaptive.json','results/'+BASE+'.json','results/wp2-qc-recycling-paired-fabric.json']
     work=stage(name,sources)
@@ -58,7 +58,7 @@ def main(forced,long_run):
             ids=[0]*3;rounds=[0]*3;active=first=taken=0
             for j,owner in enumerate(freed[group]):
                 if owner<0:
-                    if taken==available or (forced and not ((wheel%14)%2==(wheel//14)%2 and j==(wheel//28)%3)):
+                    if taken==available or (single and taken==1) or (forced and not ((wheel%14)%2==(wheel//14)%2 and j==(wheel//28)%3)):
                         continue
                     owner=word;freed[group][j]=owner;word+=1;taken+=1
                     launches.append(clock);first|=1<<j
@@ -83,7 +83,8 @@ def main(forced,long_run):
                     f'{dg} {dvalid:x} {iz:x} {oz:x} {packed(dids,16):x} {final:x} {packed(dc,3):x}\n')
             visits+=1
     run_tool(DEFAULT_BIN,'xvlog',['--sv',RTL,TB],work,'compile.txt')
-    run_tool(DEFAULT_BIN,'xelab',['--mt','2','--timescale','1ns/1ps','tb_qc_cyclic_admission','-s','admission'],work,'elab.txt')
+    bench='tb_qc_single_admission' if single else 'tb_qc_cyclic_admission'
+    run_tool(DEFAULT_BIN,'xelab',['--mt','2','--timescale','1ns/1ps',bench,'-s','admission'],work,'elab.txt')
     run_tool(DEFAULT_BIN,'xsim',['admission','-R'],work,'sim.txt')
     marker=f'NEON_CYCLIC_ADMISSION_PASS visits={visits} starts={word} issues={checks} words={word}'
     if marker not in (work/'sim.txt').read_text(errors='replace'):
@@ -103,6 +104,7 @@ def main(forced,long_run):
                 max_admission_wait_clocks=max(t-arrival(i) for i,t in enumerate(launches)),
                 outer_zero_only_at_six_observed=outer_at_six,decision_delay_after_final_arithmetic_clocks=8,
                 application_port_measured=False,excludes='first-use data storage, on-chip syndrome calculation, BCH/CRC and full-rate payload output')
+    if single: record['max_new_words_per_visit']=1
     publish(name,work,sources,['visits.txt','compile.txt','elab.txt','sim.txt'],record)
 
 
@@ -110,4 +112,5 @@ if __name__=='__main__':
     parser=ArgumentParser(description=__doc__)
     parser.add_argument('--forced',action='store_true')
     parser.add_argument('--long',action='store_true',help='replay all 64 consecutive 1.65 percent noise seeds')
-    args=parser.parse_args();main(args.forced,args.long)
+    parser.add_argument('--single',action='store_true',help='admit at most one new word at each 84-clock visit')
+    args=parser.parse_args();main(args.forced,args.long,args.single)

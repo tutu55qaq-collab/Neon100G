@@ -101,6 +101,41 @@ module neon_qc_recycling_address #(
     end
 endmodule
 
+// For a regular return, phase p always returns to p+low modulo 84.
+// The gcd residue identifies a disjoint address orbit. Consecutive visits
+// to one residue differ by one of a few constant increments. Signed
+// redundant residues keep the modulus comparison off the feedback path.
+module neon_qc_orbit_step #(
+    parameter W=10,G=1,
+    parameter [84*(W+1)-1:0] POS=0,NEG=0,
+    parameter [84*W-1:0] BASE=0,ENDPOINT=0
+)(input wire clk,rst,advance,input wire [6:0] phase,output reg [W-1:0] address);
+    wire [W:0] positive,negative;
+    wire [W-1:0] lower,upper;
+    neon_qc_phase_table #(.W(W+1),.TABLE(POS)) positive_increment(phase,positive);
+    neon_qc_phase_table #(.W(W+1),.TABLE(NEG)) negative_increment(phase,negative);
+    neon_qc_phase_table #(.W(W),.TABLE(BASE)) lower_limit(phase,lower);
+    neon_qc_phase_table #(.W(W),.TABLE(ENDPOINT)) upper_limit(phase,upper);
+    reg [W:0] rotation[0:G-1];
+    reg starting;
+    wire [W:0] residue=starting ? 0 : rotation[G-1];
+    wire [W:0] step=residue[W] ? positive : negative;
+    always @(posedge clk) if(advance) begin
+        rotation[0]<=residue+step;
+        for(integer k=1;k<G;k=k+1) rotation[k]<=rotation[k-1];
+    end
+    reg [W-1:0] relative,bias,resolved;
+    always @(posedge clk) begin
+        if(rst) starting<=1;
+        else if(advance) begin
+            if(phase==G-1) starting<=0;
+            relative<=residue[W-1:0];bias<=residue[W] ? upper : lower;
+            resolved<=relative+bias;
+            address<=resolved;
+        end
+    end
+endmodule
+
 // The high page has only 20 legal entries. Explicit LUTs keep address
 // descriptors out of the BRAM blocks assigned to posterior samples.
 module neon_qc_phase_table #(parameter W=1,parameter [84*W-1:0] TABLE=0)(

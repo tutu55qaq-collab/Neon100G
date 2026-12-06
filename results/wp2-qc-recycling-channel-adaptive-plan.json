@@ -1,0 +1,23 @@
+{
+  "causal_priority": true,
+  "hardware_read_pipeline_clocks": 3,
+  "words": 255,
+  "raw_chunks_read_once": 1044480,
+  "late_chunks": 0,
+  "maximum_lateness_clocks": 0,
+  "overwritten_before_read": 0,
+  "peak_retained_input_chunks": 39713,
+  "physical_input_chunks": 57344,
+  "staging_peak_chunks": 7937,
+  "staging_peak_payload_bits": 507968,
+  "maximum_first_prefetch_lead_clocks": 571,
+  "prefix_window_clocks": 108,
+  "ready_lookahead_clocks": 96,
+  "source": "Causal per-bank software scheduler driven by received chunks and native word admission; no complete decoder throughput measurement",
+  "forced": false,
+  "schedule_sha256": "0314edf45754391d10f7a69f4cba1b5aba866ad8c56cf22ccac7bf7b5b2a0891",
+  "ingress_sha256": "b75103ce2769bcf59caf631139d849708f11a991b2a626722f3ae93fbbe6dbf0",
+  "admission_sha256": "7d7a62443c68985078e3faa02ffe60ef4549ce2de487e3994642551abf6a11cd",
+  "runner_sha256": "fb83e4717def2aa2d863fa1bddb6d20df15cee5df6fb19653117ff3848cccd3d",
+  "excludes": "physical request arbitration, local chunk staging and dispatch to the check pins"
+}

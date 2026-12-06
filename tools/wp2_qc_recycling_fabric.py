@@ -21,7 +21,24 @@ MASK = (1 << PERIOD) - 1
 PLAN = 'results/wp2-qc-recycling-fabric.json'
 
 
-def graph_paths(starts=START, rotations=ROTATION, lift_multiplier=35):
+def cyclic_graph(layer_order=None):
+    rows,edges=allocation()
+    if layer_order is None: return rows,edges
+    if sorted(layer_order)!=list(range(len(rows))): raise ValueError('Invalid receive layer order')
+    rows=[rows[i] for i in layer_order]
+    by_column=defaultdict(list)
+    for layer,row in enumerate(rows):
+        for pin,(column,shift) in enumerate(row): by_column[column].append((layer,pin,shift))
+    links=[]
+    for column,items in by_column.items():
+        for n,(to_layer,read_pin,shift) in enumerate(items):
+            source,write_pin,old_shift=items[n-1]
+            links.append(dict(column=column,producer=source,consumer=to_layer,read_edge=read_pin,
+                              write_edge=write_pin,shift=(shift-old_shift)%256))
+    return rows,links
+
+
+def graph_paths(starts=START, rotations=ROTATION, lift_multiplier=35,layer_order=None,visit_clocks=VISIT):
     times, lanes = [], []
     helper_residues = Counter()
     used = set()
@@ -48,7 +65,7 @@ def graph_paths(starts=START, rotations=ROTATION, lift_multiplier=35):
             row_lanes.append(role)
         times.append(row_times)
         lanes.append(row_lanes)
-    _, edges = allocation()
+    _, edges = cyclic_graph(layer_order)
     fields, spill = [], []
     for edge in edges:
         p, r, delta = edge['producer'], edge['consumer'], edge['shift']
@@ -56,7 +73,7 @@ def graph_paths(starts=START, rotations=ROTATION, lift_multiplier=35):
         for z in range(256):
             before = (z + delta) % 256
             w = times[p][before] + 8
-            t = times[r][z] + (VISIT if r <= p else 0)
+            t = times[r][z] + (visit_clocks if r <= p else 0)
             if w >= t:
                 raise ValueError('Current posterior is not ready at the dependent check')
             roles[lanes[r][z]].append((w,t,lanes[p][before],z))

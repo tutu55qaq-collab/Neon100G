@@ -1,6 +1,7 @@
 """Exercise physical posterior ports with synthesizable internal address generators."""
 from argparse import ArgumentParser
 import json
+from math import gcd
 import random
 
 from common import DEFAULT_BIN, ROOT, digest, run_synthesis, run_tool, stage
@@ -21,6 +22,23 @@ def literal(values,width):
 
 def address_instance(index,width,base,profile,array_rom=False):
     _,rows=recycle(profile)
+    if array_rom==4:
+        lo=min(profile);stride=gcd(PERIOD,lo)
+        if all(x in (lo,lo+PERIOD) for x in profile):
+            pos=[];neg=[];lower=[];upper=[]
+            for p,(region,epoch,n) in enumerate(rows):
+                q=(p+stride)%PERIOD
+                other,next_epoch,depth=rows[q]
+                if other!=region or depth!=n or (p<stride and epoch!=0):
+                    raise ValueError('Invalid regular address orbit')
+                step=((p+stride)//PERIOD+epoch-next_epoch)%n
+                pos.append(step);neg.append(step-n)
+                lower.append(base+region);upper.append(base+region+n)
+            params=dict(W=width,G=stride,POS=literal(pos,width+1),NEG=literal(neg,width+1),
+                        BASE=literal(lower,width),ENDPOINT=literal(upper,width))
+            args=',\n        '.join(f'.{k}({v})' for k,v in params.items())
+            return f'    wire [{width-1}:0] a{index};\n    neon_qc_orbit_step #(\n        {args}) address{index}(clk,rst,advance,phase,a{index});'
+        array_rom=2
     periods=sorted({n for _,_,n in rows})
     select=max(1,(len(periods)-1).bit_length())
     plus=[];wrap=[];limits=[];which=[]
@@ -119,7 +137,7 @@ def fixture(work,profiles):
 
 def main(mode,array_rom):
     allocate()
-    name='wp2-qc-recycling-control-'+{0:'',1:'array-',2:'logic-',3:'cursor-'}[array_rom]+mode
+    name='wp2-qc-recycling-control-'+{0:'',1:'array-',2:'logic-',3:'cursor-',4:'step-'}[array_rom]+mode
     tb='sim/tb_qc_recycling_control.sv'
     tcl='vivado/wp2_unit.tcl'
     files=RTL+[PLAN,'tools/wp2_qc_recycling_control.py','tools/wp2_qc_recycling_fabric.py','tools/wp2_qc_recycling_ports.py',
@@ -129,7 +147,7 @@ def main(mode,array_rom):
     profiles,units=design(work,array_rom)
     files=files+[GENERATED]
     record=dict(source='Vivado 2019.1 physical RAMs and internal phase/epoch/address control on eight 18-bit posterior streams',
-                allocated_ports=units,descriptor_mapping={0:'packed',1:'inferred word ROM',2:'explicit logic, orbit endpoints',3:'per-phase cursor metadata, lazy reset'}[array_rom],application_port_measured=False,
+                allocated_ports=units,descriptor_mapping={0:'packed',1:'inferred word ROM',2:'explicit logic, orbit endpoints',3:'per-phase cursor metadata, lazy reset',4:'signed incremental orbit cursors with explicit irregular-port fallback'}[array_rom],application_port_measured=False,
                 excludes='remaining RAMs, producer and consumer adapters, check logic and frame handling')
     if mode=='xsim':
         reads,pauses,resets=fixture(work,profiles)
@@ -155,6 +173,7 @@ if __name__=='__main__':
     parser.add_argument('--array-rom',action='store_true',help='select each precomputed descriptor by its seven-bit word address')
     parser.add_argument('--logic-rom',action='store_true',help='keep the phase descriptors in logic and share constant orbit endpoints')
     parser.add_argument('--cursor',action='store_true',help='store the 84 live address counters locally in distributed RAM')
+    parser.add_argument('--step',action='store_true',help='advance regular address orbits by their exact signed phase increments')
     args=parser.parse_args()
-    if sum((args.array_rom,args.logic_rom,args.cursor))>1: parser.error('choose one descriptor mapping')
-    main(args.mode,3 if args.cursor else 2 if args.logic_rom else int(args.array_rom))
+    if sum((args.array_rom,args.logic_rom,args.cursor,args.step))>1: parser.error('choose one descriptor mapping')
+    main(args.mode,4 if args.step else 3 if args.cursor else 2 if args.logic_rom else int(args.array_rom))

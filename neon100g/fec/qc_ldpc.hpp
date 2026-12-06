@@ -13,6 +13,7 @@ class QcBch {
     int max_iterations;
     int gain_eighths;
     int posterior_cap;
+    std::array<int,R> decode_rows;
     bool interleave_outer;
     int inner_position(int outer_position) const {
         return interleave_outer?(outer_position*257)%INNER_K:outer_position;
@@ -60,10 +61,19 @@ class QcBch {
     }
 public:
     static constexpr int N=C*Z, INNER_K=D*Z, OUTER_WORDS=(INNER_K+1022)/1023, K=INNER_K-20*OUTER_WORDS;
-    explicit QcBch(int iterations=6,bool interleave=false,int gain=6,bool clip=false,int cap=15):
+    explicit QcBch(int iterations=6,bool interleave=false,int gain=6,bool clip=false,int cap=15,
+                   const std::vector<int>& receive_order={}):
         max_iterations(iterations),gain_eighths(gain),posterior_cap(clip?cap:0),interleave_outer(interleave) {
         if(gain<1 || gain>8) throw std::invalid_argument("QC normalization must be between 1/8 and 1");
         if(clip && cap!=15 && cap!=31) throw std::invalid_argument("Invalid posterior cap");
+        std::iota(decode_rows.begin(),decode_rows.end(),0);
+        if(!receive_order.empty()) {
+            auto sorted=receive_order;
+            std::sort(sorted.begin(),sorted.end());
+            if(sorted.size()!=R || !std::equal(sorted.begin(),sorted.end(),decode_rows.begin()))
+                throw std::invalid_argument("Invalid receive layer permutation");
+            std::copy(receive_order.begin(),receive_order.end(),decode_rows.begin());
+        }
         make_graph();
     }
     void save_graph(const char* path) const {
@@ -107,7 +117,7 @@ public:
         decide();
         int iter=0;
         while(iter<max_iterations && (!early_stop || !valid(hard))) {
-            for(int r=0;r<R;++r) {
+            for(int r:decode_rows) {
                 const auto& row=layers[r];
                 for(int z=0;z<Z;++z) {
                     int first=32767,second=32767,arg=-1,sign=0;

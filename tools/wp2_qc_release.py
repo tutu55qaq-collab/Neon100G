@@ -14,6 +14,34 @@ def load_result(name):
     return json.loads(path.read_bytes()) if path.exists() else None
 
 
+def cyclic_evidence():
+    """Report physical and receiver subcircuits without substituting them for complete-image gates."""
+    out={}
+    for label,suffix,logs in (
+        ('physical_front','front-ooc',('route.rpt','utilization.rpt','internal-paths.txt')),
+        ('address_feedback','control-step-ooc',('route.rpt','utilization.rpt','internal-paths.txt')),
+        ('forced_ingress','reader-admitted-forced-xsim',('sim.txt','ingress.txt','requests.hex')),
+        ('adaptive_ingress','reader-admitted-adaptive-xsim',('sim.txt','ingress.txt','requests.hex')),
+        ('autonomous_reader','reader-ooc',('route.rpt','utilization.rpt','internal-paths.txt')),
+        ('paired_inner_feedback','inner-paired-independent-xsim',('sim.txt','events.hex')),
+        ('paired_inner_implementation','inner-paired-partitioned-ooc',('optimized-utilization.rpt','decision.txt')),
+        ('incremental_address_sample','inner-local-paired-partitioned-synth-cyclic_memory_0',('cyclic_memory_0.rpt',)),
+    ):
+        name='wp2-qc-recycling-'+suffix
+        record=load_result(name)
+        if record is None:
+            out[label]=dict(evidence=name,complete=False)
+            continue
+        for f in logs:
+            if digest(ROOT/'build'/name/f)!=record['evidence_sha256'][f]:
+                raise ValueError('Changed cyclic hardware evidence: '+name+'/'+f)
+        out[label]=dict(evidence=name,complete=True)
+        for k in ('checked_received_llrs','input_backpressure','ordered_word_releases','checked_posterior_updates',
+                  'metrics','register_paths','decision','layout','routed'):
+            if k in record: out[label][k]=record[k]
+    return out
+
+
 def rtl_identity(record):
     partitions = {"rtl/qc_lane_shell.sv", "rtl/qc_engine_shell.sv"}
     return {name: value for name, value in record["inputs_sha256"].items()
@@ -179,7 +207,7 @@ def archive(names):
                 continue
             add(ROOT / "results" / (name+".json"), "results/" + name + ".json")
             folder = ROOT / "build" / name
-            if name in ("wp2-qc-recycling-fabric","wp2-qc-recycling-paired-fabric"):
+            if name in ("wp2-qc-recycling-fabric","wp2-qc-recycling-paired-fabric") or re.fullmatch(r'wp2-qc-recycling-layer\d+-fabric',name):
                 add(folder/"layout.json",name+"/layout.json",receipt["layout_sha256"])
             # HDL and native text are portable. Full dcp and large binary
             # stimuli remain in their per-run directory, addressed by SHA-256.
@@ -255,7 +283,8 @@ def main(pack):
             verified_source_matches=same_sources,complete_receiver=False)
     output = dict(production_fec="QC-LDPC + 56 BCH(1023,1003) + 1 shortened BCH(824,804)",
                   column36=column,link29=forwarded,compact_link29_six_bit=compact,work_balanced_column36=balanced,
-                  buffered_main_compact_link29=buffered,prefetched_main_compact_link29=early,actual_hardware_test=False,optical_test=False,
+                  buffered_main_compact_link29=buffered,prefetched_main_compact_link29=early,
+                  cyclic267_subcircuits=cyclic_evidence(),actual_hardware_test=False,optical_test=False,
                   released=any(x['released'] for x in (column,forwarded,compact,balanced,buffered,early)))
     output["replay_against_real_traces"]=[replay_comparison(m) for m in [
         "link-sixbit-"+schedule+"-scatter-scan-9","forced-strict-"+schedule+"-255","strict-"+schedule+"-255",

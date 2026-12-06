@@ -1,0 +1,78 @@
+{
+  "source": "Independent paired software AWGN, unchanged encoder, receive-only permutation of the existing 29 layers",
+  "schedule_sha256": "a8265d08a123bbbbb95dbadf9893b7328cd2e42ebfde16b23df376c5f32d1e1e",
+  "original_baseline_sha256": "c56d9607a18edf09a4825d1acb9c247b8ad93eac4d365cd260fd83e614b78e29",
+  "points": [
+    {
+      "target_pre_fec": 0.0165,
+      "superframes": 1,
+      "totals": {
+        "frames": 512,
+        "words": 255,
+        "coded_bits": 16711680,
+        "application_bits": 14434304,
+        "hard_errors_before_quantization": 276387,
+        "hard_errors_after_quantization": 316336,
+        "known_application_errors": 0,
+        "invalid_words": 0,
+        "undetected_wrong_words": 0,
+        "delivered_frames": 512,
+        "delivered_application_errors": 0,
+        "crc_failed_frames": 0,
+        "corrupt_payload_frames_before_crc": 0,
+        "crc_missed_corrupt_payload_frames": 0,
+        "sequence_failed_frames": 0,
+        "frames_rejected_by_fec": 0
+      },
+      "rounds": {
+        "5": 67,
+        "6": 173,
+        "7": 15
+      },
+      "rejected": 0,
+      "observations": [
+        {
+          "seed": 28570723,
+          "counts": {
+            "frames": 512,
+            "words": 255,
+            "coded_bits": 16711680,
+            "application_bits": 14434304,
+            "hard_errors_before_quantization": 276387,
+            "hard_errors_after_quantization": 316336,
+            "known_application_errors": 0,
+            "invalid_words": 0,
+            "undetected_wrong_words": 0,
+            "delivered_frames": 512,
+            "delivered_application_errors": 0,
+            "crc_failed_frames": 0,
+            "corrupt_payload_frames_before_crc": 0,
+            "crc_missed_corrupt_payload_frames": 0,
+            "sequence_failed_frames": 0,
+            "frames_rejected_by_fec": 0
+          },
+          "passes": "566667666656666655665666566766665766666776665655656655675566666667656665666756666667566666655656666576666565766666656656665666666666666556566676667655666666666666665666665667655566556666555565656666556666665665655565565665665666556665665666755565666566666"
+        }
+      ],
+      "sixth_word_at_seed_28570723": 7
+    }
+  ],
+  "inputs_sha256": {
+    "tools/wp2_fec.cpp": "789438a35ab600ce0713a181786f1b601c78a5dd1871d956d2c284d3a600232d",
+    "neon100g/fec/bch.hpp": "08894c54fb1055384f450163c9c9f9627a63b3ccf39201c333a6b188d4fa0a60",
+    "neon100g/fec/product.hpp": "85a938eb2be7ffe2a5676097e84e98be5570fad713f26f30b5a2e653e0414d49",
+    "neon100g/fec/qc_ldpc.hpp": "8a5bcd7953b09ca6c07cf8c4b8e9ad45eafbb2f8f68b64dc3b3440e485092edc",
+    "neon100g/fec/syndrome_span.hpp": "5b12a76112d3ccf26b5a893575f6b7a3d56d6753ca845039a3382b26b53e7fb5",
+    "tools/wp2_qc_row_awgn.cpp": "18f140b466272970c95c7c6e9b4536d781972e7da54649736b490f0f19d7042f",
+    "tools/wp2_qc_row_awgn.py": "99e75b2faf160964d2c8ce487aac440ef9183242efd25f6ec4ba05d962bb857f"
+  },
+  "runner_sha256": "99e75b2faf160964d2c8ce487aac440ef9183242efd25f6ec4ba05d962bb857f",
+  "force_six": false,
+  "application_port_measured": false,
+  "fixture_sha256": {
+    "ordered.bin": "90c5251be1082529af52d8cceccd0461673a3fcc49e85ef9e08e6c8415f443d4",
+    "channel.bin": "8b753424ca5e28cc3f8efe9063b4010ffc2610c1a6c8b8c2737ccb7b9af13169",
+    "outer.bin": "cd0c5646677ef79943e69d73d6406804527a6d39ad37fda44da288741cc3a420",
+    "terminal.bin": "41cc05a582996f97dc1ef8a83c2bfe8a88e4dc103ecf6ce909d9e7142b600a85"
+  }
+}

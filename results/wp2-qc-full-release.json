@@ -387,6 +387,184 @@
     "same_xsim_and_implementation_rtl": false,
     "released": false
   },
+  "cyclic267_subcircuits": {
+    "physical_front": {
+      "evidence": "wp2-qc-recycling-front-ooc",
+      "complete": true,
+      "metrics": {
+        "wns_ns": 0.192,
+        "tns_ns": 0.0,
+        "setup_fail": 0,
+        "setup_endpoints": 10353,
+        "whs_ns": -0.078,
+        "ths_ns": -43.445,
+        "hold_fail": 901,
+        "hold_endpoints": 10353,
+        "wpws_ns": 0.9,
+        "tpws_ns": 0.0,
+        "pulse_fail": 0,
+        "pulse_endpoints": 2182,
+        "lut": 12043,
+        "ff": 2130,
+        "dsp": 0,
+        "bram36_equivalent": 12.0,
+        "uram": 28,
+        "routable_nets": 12684,
+        "routed_nets": 12684,
+        "route_errors": 0,
+        "physical_counts_slr0_to_slr3": {
+          "lut": [
+            0,
+            0,
+            0,
+            12043
+          ],
+          "ff": [
+            0,
+            0,
+            0,
+            2130
+          ],
+          "dsp": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "bram36_equivalent": [
+            0.0,
+            0.0,
+            0.0,
+            12.0
+          ],
+          "uram": [
+            0,
+            0,
+            0,
+            28
+          ]
+        },
+        "dsp_slr": "SLR3",
+        "drc_violations": 0,
+        "drc_by_rule": {}
+      },
+      "register_paths": {
+        "setup_slack_ns": "0.192",
+        "setup_from": "receiver_fifo/elastic_output.aligned_valid_reg/C",
+        "setup_to": "receiver_fifo/elastic_output.aligned_q_reg[1137]/CE",
+        "hold_slack_ns": "0.066",
+        "hold_from": "receiver_fifo/resident_reg[10]/C",
+        "hold_to": "receiver_fifo/resident_reg[10]/D"
+      }
+    },
+    "address_feedback": {
+      "evidence": "wp2-qc-recycling-control-step-ooc",
+      "complete": true,
+      "metrics": {
+        "wns_ns": 0.526,
+        "tns_ns": 0.0,
+        "setup_fail": 0,
+        "setup_endpoints": 2367,
+        "whs_ns": -0.079,
+        "ths_ns": -14.866,
+        "hold_fail": 357,
+        "hold_endpoints": 2367,
+        "wpws_ns": 0.9,
+        "tpws_ns": 0.0,
+        "pulse_fail": 0,
+        "pulse_endpoints": 959,
+        "lut": 343,
+        "ff": 943,
+        "dsp": 0,
+        "bram36_equivalent": 1.5,
+        "uram": 1,
+        "routable_nets": 1127,
+        "routed_nets": 1127,
+        "route_errors": 0,
+        "physical_counts_slr0_to_slr3": {
+          "lut": [
+            0,
+            0,
+            0,
+            343
+          ],
+          "ff": [
+            0,
+            0,
+            0,
+            943
+          ],
+          "dsp": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "bram36_equivalent": [
+            0.0,
+            0.0,
+            0.0,
+            1.5
+          ],
+          "uram": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        "dsp_slr": "SLR3",
+        "drc_violations": 0,
+        "drc_by_rule": {}
+      },
+      "register_paths": {
+        "setup_slack_ns": "0.526",
+        "setup_from": "ultra_bank/CLK",
+        "setup_to": "prior_reg[132]/D",
+        "hold_slack_ns": "0.065",
+        "hold_from": "address0/epoch_address.orbit_length[0].epoch_reg[2]/C",
+        "hold_to": "address0/epoch_address.orbit_length[0].epoch_reg[2]/D"
+      }
+    },
+    "forced_ingress": {
+      "evidence": "wp2-qc-recycling-reader-admitted-forced-xsim",
+      "complete": true,
+      "checked_received_llrs": 16711680,
+      "input_backpressure": 0,
+      "ordered_word_releases": 255
+    },
+    "adaptive_ingress": {
+      "evidence": "wp2-qc-recycling-reader-admitted-adaptive-xsim",
+      "complete": true,
+      "checked_received_llrs": 16711680,
+      "input_backpressure": 0,
+      "ordered_word_releases": 255
+    },
+    "autonomous_reader": {
+      "evidence": "wp2-qc-recycling-reader-ooc",
+      "complete": false
+    },
+    "paired_inner_feedback": {
+      "evidence": "wp2-qc-recycling-inner-paired-independent-xsim",
+      "complete": false
+    },
+    "paired_inner_implementation": {
+      "evidence": "wp2-qc-recycling-inner-paired-partitioned-ooc",
+      "complete": false
+    },
+    "incremental_address_sample": {
+      "evidence": "wp2-qc-recycling-inner-local-paired-partitioned-synth-cyclic_memory_0",
+      "complete": true,
+      "layout": {
+        "lut": 6549.0,
+        "lutram": 0.0,
+        "ff": 5300.0,
+        "uram": 0.0,
+        "bram36": 28.0,
+        "dsp": 0.0
+      }
+    }
+  },
   "actual_hardware_test": false,
   "optical_test": false,
   "released": false,

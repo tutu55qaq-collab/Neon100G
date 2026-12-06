@@ -53,10 +53,10 @@ def pair_streams(fields,occupied,slack=8):
     return packed,used
 
 
-def main():
-    fields,spill = graph_paths(**SCHEDULE)
+def main(schedule=SCHEDULE,name=NAME,pair_slack=8):
+    fields,spill = graph_paths(**schedule)
     ultra,taken = common_addresses(fields,slack=44)
-    paired,used = pair_streams(fields,taken)
+    paired,used = pair_streams(fields,taken,pair_slack)
     extra,assignment = exceptional_ports(spill)
     depths = {i:v['depth'] for i,v in enumerate(fields) if i not in used}
     depths.update({len(fields)+j:recycle(v)[0] for j,v in enumerate(extra)})
@@ -71,29 +71,47 @@ def main():
             used.add(i)
     if used!=set(range(2530)):
         raise ValueError('Incomplete set of real posterior fields')
-    layout = dict(schedule=SCHEDULE,ultra=ultra,paired=paired,blocks=blocks,exceptional=assignment)
-    path = ROOT/'build'/NAME/'layout.json'
+    layout = dict(schedule=schedule,ultra=ultra,paired=paired,blocks=blocks,exceptional=assignment)
+    path = ROOT/'build'/name/'layout.json'
     path.parent.mkdir(parents=True,exist_ok=True)
     write_plan(path,layout)
     sizes = Counter(b['primitive'] for b in blocks)
     bram = sizes['RAMB36E2']+(sizes['RAMB18E2']+len(paired))*.5
+    visit=schedule.get('visit_clocks',VISIT)
     result = dict(source='Complete per-phase 267-lane graph and physical storage allocation; capacity is a subtotal before receiver integration',
-                  layout_sha256=digest(path),graph_sha256=digest(ROOT/'results/wp2-qc-base.txt'),schedule=SCHEDULE,
+                  layout_sha256=digest(path),graph_sha256=digest(ROOT/'results/wp2-qc-base.txt'),schedule=schedule,
                   scalar_edges_per_three_words=3*830*256,paired_streams=2*len(paired),paired_ramb18=len(paired),
                   remaining_independent_address_ports=sum(len(b['ports']) for b in blocks),
                   independent_ramb18=sizes['RAMB18E2'],independent_ramb36=sizes['RAMB36E2'],
                   direct_posterior_uram=len(ultra),local_state_uram=141,
                   posterior_bram36=bram,with_front_backend_bram36=36+bram,with_front_uram=16+141+len(ultra),
-                  last_arithmetic_write_clock=max(SCHEDULE['starts'])+83+8,next_visit_clock=VISIT,
-                  clocks_for_stop_before_next_visit=VISIT-(max(SCHEDULE['starts'])+83+8),
+                  last_arithmetic_write_clock=max(schedule['starts'])+83+8,next_visit_clock=visit,
+                  clocks_for_stop_before_next_visit=visit-(max(schedule['starts'])+83+8),
                   paired_boundary_ff=sum(18*(w+r) for b in paired for _,w,r in b['fields']),
                   ultra_boundary_ff=sum(18*(w+r) for b in ultra for _,w,r in b['fields']),
                   source_sha256={p:digest(ROOT/p) for p in ('tools/wp2_qc_recycling_paired.py','tools/wp2_qc_recycling_fabric.py',
                         'tools/wp2_qc_recycling_ports.py','tools/wp2_qc_link_banks.py','tools/wp2_qc_segmented_ports.py')},
                   excludes='first-use LLR loader, stop decision, ordered hard payload, routed area/timing and application throughput')
-    write_plan(ROOT/PLAN,result)
+    if pair_slack!=8: result['maximum_pair_retiming_per_side']=pair_slack
+    write_plan(ROOT/'results'/(name+'.json'),result)
     print(json.dumps(result,indent=2))
 
 
+def permuted_schedule(epochs):
+    found=json.loads((ROOT/'results/wp2-qc-recycling-layer-permuted-search.json').read_bytes())
+    if found['matrix_sha256']!=digest(ROOT/'results/wp2-qc-base.txt') or epochs*84<=max(found['last_write'],found['minimum_wrap']):
+        raise ValueError('Invalid physical schedule or changed QC matrix')
+    return dict(starts=found['starts'],rotations=found['rotations'],lift_multiplier=found['lift_multiplier'],
+                layer_order=found['rows'],visit_clocks=epochs*84)
+
+
 if __name__=='__main__':
-    main()
+    from argparse import ArgumentParser
+    p=ArgumentParser();p.add_argument('--permuted-epochs',type=int,choices=(8,9,10))
+    p.add_argument('--pair-slack',type=int,default=8)
+    args=p.parse_args();epochs=args.permuted_epochs
+    if args.pair_slack<0 or args.pair_slack>=84: p.error('pair retiming must be within one issue period')
+    if epochs:
+        tag='' if args.pair_slack==8 else f'-delay{args.pair_slack}'
+        main(permuted_schedule(epochs),f'wp2-qc-recycling-layer{epochs}{tag}-fabric',args.pair_slack)
+    else: main()

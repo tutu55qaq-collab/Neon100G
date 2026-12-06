@@ -8,7 +8,10 @@
 #include <stdexcept>
 
 namespace {
-constexpr int checks=7424, pins=checks*29, words=3, turns=7, visit=1176;
+#ifndef NEON_QC_VISIT
+#define NEON_QC_VISIT 1176
+#endif
+constexpr int checks=7424, pins=checks*29, words=3, turns=7, visit=NEON_QC_VISIT;
 constexpr int empty=-1;
 using State=std::uint64_t;
 constexpr State invalid_state=~State(0);

@@ -40,11 +40,11 @@ module neon_qc_recycling_ultra #(parameter LOW=1,parameter [83:0] LONG_READ=0)(
         .INJECT_SBITERR_A(1'b0),.INJECT_DBITERR_A(1'b0),.INJECT_SBITERR_B(1'b0),.INJECT_DBITERR_B(1'b0));
 endmodule
 
-module neon_qc_recycling_check_state(input wire clk,run,input wire [10:0] cursor,
+module neon_qc_recycling_check_state #(parameter REVISIT=1176)(input wire clk,run,input wire [10:0] cursor,
     input wire [10145:0] next_states,output wire [10145:0] old_states);
     wire [10151:0] w={6'd0,next_states};
     wire [10151:0] q;
-    wire [10:0] prior_address=cursor-11'd1168;
+    wire [10:0] prior_address=cursor-(REVISIT-8);
     for(genvar k=0;k<141;k=k+1) begin: bank
         URAM288_BASE ram(.CLK(clk),.SLEEP(1'b0),
             .ADDR_A({12'd0,cursor}),.EN_A(run),.RDB_WR_A(1'b1),.DIN_A(w[72*k+:72]),.BWE_A(9'h1ff),.RST_A(1'b0),

@@ -12,13 +12,18 @@ from common import ROOT, digest, write_plan
 from wp2_compare import build
 from wp2_qc_full import get_vectors
 from wp2_qc_link_banks import allocation
-from wp2_qc_recycling_fabric import START, ROTATION, PERIOD, PLAN, exceptional_ports, graph_paths, main as allocate
+from wp2_qc_recycling_fabric import START, ROTATION, PERIOD, PLAN, cyclic_graph,exceptional_ports, graph_paths, main as allocate
 from wp2_qc_recycling_ports import fixed_write, recycle
 import wp2_qc_recycling_paired as paired_fabric
 
 
-def physical_layout(paired):
-    if paired:
+def physical_layout(paired,epochs=None):
+    if epochs:
+        name=f'wp2-qc-recycling-layer{epochs}-fabric';plan='results/'+name+'.json'
+        schedule=paired_fabric.permuted_schedule(epochs)
+        if not (ROOT/plan).is_file() or json.loads((ROOT/plan).read_bytes())['schedule']!=schedule:
+            paired_fabric.main(schedule,name)
+    elif paired:
         paired_fabric.main()
         name,plan=paired_fabric.NAME,paired_fabric.PLAN
     else:
@@ -41,7 +46,7 @@ def write_geometry(work,layout):
     profiles=[f['lag'] for f in fields]+extra
     shared_banks=layout['ultra']+layout.get('paired',[])
     retime={i:(late,early) for u in shared_banks for i,late,early in u['fields']}
-    rows,edges=allocation()
+    rows,edges=cyclic_graph(schedule.get('layer_order'))
     # Each logical pin gets its natural variable, physical read port and
     # read advance, physical write port and write delay, first/last-use bits.
     pins=array('i',[-1])*(7424*29*7)
@@ -60,7 +65,7 @@ def write_geometry(work,layout):
         for z in range(256):
             prev=(z+delta)%256
             w,src_role=location(p,prev);t,role=location(r,z)
-            roles[role].append((w+8,t+(1176 if r<=p else 0),src_role,z))
+            roles[role].append((w+8,t+(schedule.get('visit_clocks',1176) if r<=p else 0),src_role,z))
         for role,pairs in enumerate(roles):
             if role<3:
                 i=field_id[edge['column'],r,role]
@@ -104,16 +109,24 @@ def write_geometry(work,layout):
         clocks.tofile(f);pins.tofile(f)
 
 
-def main(paired=False):
-    if sys.byteorder!='little' or array('i').itemsize!=4: raise ValueError('Requires little-endian 32-bit integer fixture')
-    layout_file,plan=physical_layout(paired)
-    name='wp2-qc-recycling-'+('paired-' if paired else '')+'awgn'
-    driver='tools/wp2_qc_recycling_awgn.cpp'
-    sources,work,env,exe=build([driver],driver=driver)
-    write_geometry(work,json.loads(layout_file.read_bytes()))
+def received_fixture(epochs=None):
+    if epochs:
+        name='wp2-qc-recycling-layer-awgn-165-witness-vectors'
+        return ROOT/'build'/name,json.loads((ROOT/'results'/(name+'.json')).read_bytes())['fixture_sha256']
     baseline=json.loads((ROOT/'results/wp2-qc-fixed-compute-xsim.json').read_bytes())['receiver_fixture_sha256']
     folder=ROOT/'build/wp2-qc-strict7-sixbit-vectors'
     if not all((folder/k).is_file() and digest(folder/k)==h for k,h in baseline.items()): folder=get_vectors(True,True,True)
+    return folder,baseline
+
+
+def main(paired=False,epochs=None):
+    if sys.byteorder!='little' or array('i').itemsize!=4: raise ValueError('Requires little-endian 32-bit integer fixture')
+    layout_file,plan=physical_layout(paired,epochs)
+    name='wp2-qc-recycling-'+(f'layer{epochs}-' if epochs else 'paired-' if paired else '')+'awgn'
+    driver='tools/wp2_qc_recycling_awgn.cpp'
+    sources,work,env,exe=build([driver],driver=driver,flags=[f'-DNEON_QC_VISIT={84*epochs}'] if epochs else [])
+    write_geometry(work,json.loads(layout_file.read_bytes()))
+    folder,baseline=received_fixture(epochs)
     for k,h in baseline.items():
         if digest(folder/k)!=h: raise ValueError('Received samples differ from the frozen trace')
         shutil.copyfile(folder/k,work/k)
@@ -124,6 +137,7 @@ def main(paired=False):
                   inputs_sha256={p:digest(ROOT/p) for p in sources+[plan,'tools/wp2_qc_recycling_awgn.py','tools/wp2_qc_recycling_fabric.py','tools/wp2_qc_recycling_paired.py']},
                   excludes='hardware input loader, synthesized stop/output logic and full RTL application throughput')
     dest=ROOT/'build'/name;dest.mkdir(exist_ok=True,parents=True)
+    if epochs: result['word_revisit_clocks']=84*epochs
     for f in ('observed.json','geometry.bin'): shutil.copyfile(work/f,dest/f)
     write_plan(ROOT/'results'/(name+'.json'),result)
     print(json.dumps(result,indent=2))
@@ -131,4 +145,5 @@ def main(paired=False):
 
 if __name__=='__main__':
     cli=ArgumentParser(description=__doc__);cli.add_argument('--paired',action='store_true')
-    main(cli.parse_args().paired)
+    cli.add_argument('--permuted-epochs',type=int,choices=(8,9,10))
+    args=cli.parse_args();main(args.paired,args.permuted_epochs)

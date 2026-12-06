@@ -10,10 +10,10 @@ import subprocess
 from common import DEFAULT_BIN,ROOT,digest,stage,run_tool
 from wp2_compare import build
 from wp2_hardware import publish
-from wp2_qc_recycling_awgn import physical_layout,write_geometry
+from wp2_qc_recycling_awgn import physical_layout,received_fixture,write_geometry
 from wp2_qc_recycling_control import address_instance,literal
-from wp2_qc_recycling_fabric import PERIOD,graph_paths,exceptional_ports
-from wp2_qc_link_banks import allocation
+from wp2_qc_recycling_fabric import PERIOD,cyclic_graph,graph_paths,exceptional_ports
+from wp2_qc_recycling_front import chosen
 
 
 RTL=['rtl/qc_recycling_ram.sv','rtl/qc_recycling_address.sv','rtl/qc_recycling_checks.sv',
@@ -34,7 +34,8 @@ def mux(options,phase):
     return select(list(counts))
 
 
-def generate(work,layout,independent=False):
+def generate(work,layout,independent=False,local_memory=False):
+    short_banks=set(chosen(layout)) if local_memory else set()
     fields,spill=graph_paths(**layout.get('schedule',{}))
     extra,_=exceptional_ports(spill)
     profiles=[f['lag'] for f in fields]+extra
@@ -47,7 +48,7 @@ def generate(work,layout,independent=False):
     consumed=defaultdict(lambda:[None]*PERIOD)
     wrap=defaultdict(lambda:[False]*PERIOD)
     degrees=[[0]*PERIOD for _ in range(89)]
-    rows,_=allocation()
+    rows,_=cyclic_graph(layout.get('schedule',{}).get('layer_order'))
     column_degree=Counter(col for row in rows for col,_ in row)
     delays=set()
     def value(kind,source,depth):
@@ -89,6 +90,8 @@ module neon_qc_recycling_inner(input wire clk,rst,input wire [88:0] issue,first,
 """]
     if independent:
         lines[0]=lines[0].replace('[88:0] issue,first','[266:0] issue,first').replace('[88:0] retire','[266:0] retire').replace('[88:0] valid_q,first_q','[266:0] valid_q,first_q')
+    revisit=layout.get('schedule',{}).get('visit_clocks',1176)
+    if revisit!=1176: lines[0]=lines[0].replace('neon_qc_recycling_check_state state_return',f'neon_qc_recycling_check_state #(.REVISIT({revisit})) state_return')
     # Reuse one shift chain for all requests at successive depths of a source pin.
     max_delay=defaultdict(int)
     for kind,source,depth in delays: max_delay[kind,source]=max(max_delay[kind,source],depth)
@@ -105,7 +108,8 @@ module neon_qc_recycling_inner(input wire clk,rst,input wire [88:0] issue,first,
         if len(b['ports'])!=2: raise ValueError('Unassigned physical block port')
         ids=[]
         for i,base,_ in b['ports']:
-            lines.append(address_instance(i,width,base,profiles[i],2 if independent else 1));ids.append(i)
+            mapping=4 if local_memory else 2 if independent else 1
+            lines.append(address_instance(i,width,base,profiles[i],mapping));ids.append(i)
         a,bp=ids;module='neon_qc_recycling_ram' if width==10 else 'neon_qc_recycling_deep'
         lines.append(f'    {module} bram{j}(clk,run,a{a},a{bp},incoming[{a}],incoming[{bp}],previous[{a}],previous[{bp}]);')
     for j,u in enumerate(layout['ultra']+layout.get('paired',[])):
@@ -114,7 +118,7 @@ module neon_qc_recycling_inner(input wire clk,rst,input wire [88:0] issue,first,
         for p in range(PERIOD): read_high[(p+lo)%PERIOD]=(mask>>p)&1
         ids=[i for i,_,_ in u['fields']]
         n=4 if is_ultra else 2
-        macro='neon_qc_recycling_ultra' if is_ultra else 'neon_qc_recycling_pair_ram'
+        macro='neon_qc_recycling_wide_ram' if j in short_banks else 'neon_qc_recycling_ultra' if is_ultra else 'neon_qc_recycling_pair_ram'
         pack=','.join(reversed([f'incoming[{i}]' for i in ids]+["18'd0"]*(n-len(ids))))
         lines.append(f"    wire [{18*n-1}:0] u{j}; {macro} #(.LOW({lo}),.LONG_READ({literal(read_high,1)})) u_bank{j}(clk,run,phase,future_cursor,{{{pack}}},u{j});")
         for k,i in enumerate(ids): lines.append(f'    assign previous[{i}]=u{j}[{18*k}+:18];')
@@ -147,12 +151,11 @@ module neon_qc_recycling_inner(input wire clk,rst,input wire [88:0] issue,first,
     (work/TOP).write_bytes(('\n'.join(lines)+'\nendmodule\n').encode())
 
 
-def vectors(work,independent):
+def vectors(work,independent,epochs=None):
     driver='tools/wp2_qc_recycling_awgn.cpp'
-    _,compiler,env,exe=build([driver],driver=driver)
+    _,compiler,env,exe=build([driver],driver=driver,flags=[f'-DNEON_QC_VISIT={84*epochs}'] if epochs else [])
     shutil.copyfile(work/'geometry.bin',compiler/'geometry.bin')
-    fixture=json.loads((ROOT/'results/wp2-qc-fixed-compute-xsim.json').read_bytes())['receiver_fixture_sha256']
-    source=ROOT/'build/wp2-qc-strict7-sixbit-vectors'
+    source,fixture=received_fixture(epochs)
     for name,sha in fixture.items():
         if digest(source/name)!=sha: raise ValueError('Invalid frozen receive fixture')
         shutil.copyfile(source/name,compiler/name)
@@ -170,19 +173,21 @@ def vectors(work,independent):
     return fixture
 
 
-def main(mode,independent,paired=False):
-    layout_file,plan=physical_layout(paired)
-    name='wp2-qc-recycling-inner-'+('paired-' if paired else '')+('independent-' if independent else '')+mode
+def main(mode,independent,paired=False,local_memory=False,epochs=None):
+    layout_file,plan=physical_layout(paired,epochs)
+    name='wp2-qc-recycling-inner-'+(f'layer{epochs}-' if epochs else '')+('local-' if local_memory else '')+('paired-' if paired else '')+('independent-' if independent else '')+mode
     tb='sim/tb_qc_recycling_inner.sv'
     native_rtl=RTL+(['rtl/qc_recycling_pair_ram.sv'] if paired else [])
+    if local_memory: native_rtl+=['rtl/qc_recycling_wide_ram.sv']
     files=native_rtl+[tb,plan,'tools/wp2_qc_recycling_inner.py','tools/wp2_qc_recycling_awgn.cpp','tools/wp2_qc_recycling_awgn.py','tools/wp2_qc_recycling_paired.py',
         'tools/wp2_qc_recycling_fabric.py','tools/wp2_qc_recycling_control.py','results/wp2-qc-base.txt']
+    if local_memory: files+=['tools/wp2_qc_recycling_front.py']
     work=stage(name,files)
-    layout=json.loads(layout_file.read_bytes());write_geometry(work,layout);generate(work,layout,independent)
+    layout=json.loads(layout_file.read_bytes());write_geometry(work,layout);generate(work,layout,independent,local_memory)
     glbl=DEFAULT_BIN.parent/'data/verilog/src/glbl.v'
     run_tool(DEFAULT_BIN,'xvlog',['--sv',*native_rtl,TOP,tb,str(glbl)],work,'compile.txt')
     if mode=='compile': return
-    fixture=vectors(work,independent)
+    fixture=vectors(work,independent,epochs)
     bench='tb_qc_recycling_independent' if independent else 'tb_qc_recycling_inner'
     run_tool(DEFAULT_BIN,'xelab',['--mt','2','-L','unisims_ver','--timescale','1ns/1ps',bench,'glbl','-s','feedback'],work,'elab.txt')
     run_tool(DEFAULT_BIN,'xsim',['feedback','-R'],work,'sim.txt')
@@ -191,9 +196,9 @@ def main(mode,independent,paired=False):
     publish(name,work,files+[TOP],['compile.txt','elab.txt','sim.txt','events.hex','geometry.bin'],
         dict(source='Native XSim, 267 check lanes with all posterior and check-state banks connected on the frozen graph',
              seed=28570723,observed_words=[0,5,1],iterations_exercised_per_word=7,scalar_checks=155904,
-             checked_posterior_updates=4462080,posterior_uram=len(layout['ultra']),check_state_uram=141,
+             checked_posterior_updates=4462080,posterior_uram=len(layout['ultra'])-(12 if local_memory else 0),check_state_uram=141,
              posterior_ramb18=sum(b['primitive']=='RAMB18E2' for b in layout['blocks'])+len(layout.get('paired',[])),
-             posterior_ramb36=sum(b['primitive']=='RAMB36E2' for b in layout['blocks']),layout_sha256=digest(layout_file),
+             posterior_ramb36=sum(b['primitive']=='RAMB36E2' for b in layout['blocks'])+(12 if local_memory else 0),layout_sha256=digest(layout_file),
              word_start_visits=([0,2,1] if independent else [0,0,0]),local_status_per_word=independent,
              mismatches=0,external_operands='received channel samples on first use only',received_fixture_sha256=fixture,
              excludes='admission/initial LLR memory, stop scheduler, hard-decision egress, BCH, CRC and application rate'))
@@ -203,4 +208,7 @@ if __name__=='__main__':
     parser=ArgumentParser(description=__doc__);parser.add_argument('mode',choices=('compile','xsim'))
     parser.add_argument('--independent',action='store_true',help='stagger the three word lifetimes and use logic-only address descriptors')
     parser.add_argument('--paired',action='store_true',help='use shared 36-bit block-RAM words and the earlier final layer')
-    args=parser.parse_args();main(args.mode,args.independent or args.paired,args.paired)
+    parser.add_argument('--local-memory',action='store_true',help='exchange twelve short RAMs with the ingress and use incremental regular addresses')
+    parser.add_argument('--permuted-epochs',type=int,choices=(8,9,10))
+    args=parser.parse_args();local=bool(args.local_memory or args.permuted_epochs)
+    main(args.mode,args.independent or args.paired or local,args.paired or local,local,args.permuted_epochs)

@@ -1,6 +1,6 @@
 // A context returns to the same physical posterior and check-state cells
 // after 14 visits. Each of its three packed words has its own lifetime.
-module neon_qc_cyclic_admission #(parameter TAG_BITS=16)(
+module neon_qc_cyclic_admission #(parameter TAG_BITS=16,MAX_STARTS=3)(
     input wire clk,rst,advance,force_six,input wire [1:0] available_words,
     input wire [3:0] decision_group,input wire [2:0] decision_valid,inner_zero,outer_zero,
     input wire [3*TAG_BITS-1:0] decision_tags,
@@ -24,7 +24,7 @@ module neon_qc_cyclic_admission #(parameter TAG_BITS=16)(
             if(live[j][group_number] && !waiting[j][group_number]) begin
                 active[j]=1;tags[j*TAG_BITS+:TAG_BITS]=owner[j][group_number];
                 passes[3*j+:3]=count[j][group_number]+1'b1;
-            end else if(!live[j][group_number] && take_count<available_words &&
+            end else if(!live[j][group_number] && take_count<available_words && take_count<MAX_STARTS &&
                  (!force_six || (wheel_phase[0]==wheel_epoch[0] && j==wheel_epoch[2:1]))) begin
                 active[j]=1;first[j]=1;
                 tags[j*TAG_BITS+:TAG_BITS]=next_tag+take_count;

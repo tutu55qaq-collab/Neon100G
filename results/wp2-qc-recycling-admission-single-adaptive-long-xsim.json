@@ -1,0 +1,41 @@
+{
+  "source": "Vivado 2019.1 admission and independent stop-control XSim; syndrome flags replay independently decoded receive decisions",
+  "force_six": false,
+  "word_count": 16320,
+  "visited_groups": 33047,
+  "issued_word_iterations": 93926,
+  "retired_words": 16320,
+  "witness_seed": 28570723,
+  "witness_sixth_word_passes": 7,
+  "retired_once": true,
+  "issued_or_retired_tag_errors": 0,
+  "late_decisions": 0,
+  "stale_feedback_rejected": true,
+  "source_superframes": 64,
+  "source_cadence_sha256": "b75103ce2769bcf59caf631139d849708f11a991b2a626722f3ae93fbbe6dbf0",
+  "peak_waiting_llrs": 420032,
+  "peak_waiting_dp_symbols": 105008,
+  "fifo_dp_symbol_capacity": 57344,
+  "fits_stated_fifo_without_other_waiting_storage": false,
+  "max_admission_wait_clocks": 917,
+  "outer_zero_only_at_six_observed": 1013,
+  "decision_delay_after_final_arithmetic_clocks": 8,
+  "application_port_measured": false,
+  "excludes": "first-use data storage, on-chip syndrome calculation, BCH/CRC and full-rate payload output",
+  "max_new_words_per_visit": 1,
+  "inputs_sha256": {
+    "rtl/qc_cyclic_admission.sv": "a1e1440aa8b1da56c4a57f2a2b1324a70e1b2579315a75b5a8f0e4dcefef220a",
+    "sim/tb_qc_cyclic_admission.sv": "88d104527b36141941bc91669ed2ce224e2c3503a139b78a1915f1802f2c7b05",
+    "tools/wp2_qc_cyclic_admission.py": "f95bd0a3674f99205cbc7fcb3cd5478d9073d218944d6d9da21dd61b07393d84",
+    "results/wp2-qc-sixbit.json": "c56d9607a18edf09a4825d1acb9c247b8ad93eac4d365cd260fd83e614b78e29",
+    "results/wp2-qc-adaptive.json": "0110929985db609dae580927cba6c9f131c11425d6a286e9aa2786c1837d0258",
+    "results/wp2-qc-full-272-leading-strict-period25-oldest-adaptive-balance-255-xsim.json": "abdcd2e195fb72606a7089ec42fa8e609ecd0a53bd6ba97acb402d3b3d0b503f",
+    "results/wp2-qc-recycling-paired-fabric.json": "c9651838da7d88833463dc58ad4da185b9e00e3534f93a043de774238cbc9dce"
+  },
+  "evidence_sha256": {
+    "visits.txt": "64cb600b5e48ae78823f62e647635a30aad6a4aaeb4f27fb59f21390a7f32114",
+    "compile.txt": "9861e89738eaa29a1977dbfe08e9d0cc35b59a8331969c05330798242f5ad36a",
+    "elab.txt": "93d041e844ecdddfa35fa78c1991f46775357282053beca0a01aa7d475bcb855",
+    "sim.txt": "fbc9bf0fda926dd3e442ce67711c9632b3b08f33b1eb3248bdc7847e187966b0"
+  }
+}

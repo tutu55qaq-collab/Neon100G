@@ -236,8 +236,16 @@ CRC-32 对错误记录的漏检概率等于其错误多项式落入 CRC 核的�
 | 原逐位选择 | 914 | 1,048 | 1 | 1.5 | +0.413 / +0.067 ns |
 | 按字推断地址 ROM | 260 | 917 | 1 | 7 | +0.524 / +0.066 ns |
 | 显式 LUT 地址表 | 392 | 981 | 1 | 1.5 | +0.642 / +0.065 ns |
+| 按相位保存地址游标 | 454 | 917 | 1 | 1.5 | +0.573 / +0.068 ns |
+| 规则循环按相位增量递推 | 343 | 943 | 1 | 1.5 | +0.526 / +0.065 ns |
 
 按字推断多用了 5.5 个 BRAM36，超过存储小计余下的 1 个。独立码字版本采用显式 LUT 地址表。同一地址样本比原实现少 522 LUT，1,200 条网络全部布通，零路由错误。其 1,210,716 位 XSim 检查全部正确。该 OOC 的全路径保持为 −0.080 ns，表中保持值针对内部同步路径。[按字推断布线](../results/wp2-qc-recycling-control-array-ooc.json) · [显式 LUT 寻址 XSim](../results/wp2-qc-recycling-control-logic-xsim.json) · [显式 LUT 寻址布线](../results/wp2-qc-recycling-control-logic-ooc.json)
+
+按相位保存游标的版本在同样的暂停与复位序列中逐位通过，较显式 LUT 地址表增加了 62 个 LUT，减少 64 个 FF。后验数据仍存入原生 RAM。[游标 XSim](../results/wp2-qc-recycling-control-cursor-xsim.json) · [游标布局布线](../results/wp2-qc-recycling-control-cursor-ooc.json)
+
+配对布局剩余的 1,024 个独立地址口中，984 个可由固定相位增量递推，40 个辅助端口保留原地址表。相同物理样本的递推版比显式列表少 49 LUT、38 FF。原生 XSim 覆盖 558 次暂停和两次复位，逐位核对 1,210,716 位。完整阵列的节省量须以联合综合计量。[递推寻址 XSim](../results/wp2-qc-recycling-control-step-xsim.json) · [递推寻址 SLR3 布线](../results/wp2-qc-recycling-control-step-ooc.json)
+
+同一版的第一个 48 银行后验分区经 Vivado 综合，含实际算术输出到写口的选择和寻址，共 **6,549 LUT、5,300 FF、28 BRAM36 等效、0 URAM、0 DSP、0 LUTRAM**。递推版另已将十二个短后验银行换成 RAMB36E2，以便接入 28 URAM 的深入口。[分区网表与原生资源凭据](../results/wp2-qc-recycling-inner-local-paired-partitioned-synth-cyclic_memory_0.json)
 
 267 路按三枚码字并排计算时，各码字须能独立启动与复用。在指定 1.65% 超帧中，255 枚码字实际平均需要 5.772549 轮。按输入顺序每三枚同时退出，则每组要等最慢的码字，平均 6.188235 轮。即使每 84 拍无空档地执行三枚各一轮，业务速率上限也只有 **102.089 Gb/s**。RTL 已为三枚码字各自设置有效位与首轮位，测试向量在第 0、2、1 次访问分别投入三枚码字。[整链逐码字轮数摘要](../results/wp2-qc-full-272-leading-strict-period25-oldest-adaptive-balance-255-xsim.json) · [独立码字的 RTL 记分器](../sim/tb_qc_recycling_inner.sv)
 
@@ -259,6 +267,33 @@ CRC-32 对错误记录的漏检概率等于其错误多项式落入 CRC 核的�
 以上四组全部正确退休，未发生迟到判决。原 57,344 符号缓存比指定自适应窗口的峰值少 2,864 个符号。控制器试验对接的是判决重放，完整吞吐仍依赖软值装载、综合征计算和业务出口。[六轮指定窗口](../results/wp2-qc-recycling-admission-forced-xsim.json) · [七轮指定窗口](../results/wp2-qc-recycling-admission-adaptive-xsim.json) · [六轮长序列](../results/wp2-qc-recycling-admission-forced-long-xsim.json) · [七轮长序列](../results/wp2-qc-recycling-admission-adaptive-long-xsim.json)
 
 入口已按 28 个 URAM 银行、每银行 2,048 行实现，阵列可存 **229,376 个双偏振符号**。相应将 12 个延迟小于 512 拍的 72 位后验存储从 URAM 换到 BRAM36，与原 16 URAM 加 12 BRAM36 的入口互换资源。XSim 逐符号核对 1,538,168 个符号，64/120 拍停读与四次重复停顿后均按序交付，过载反例在满时拒收 1,747 拍。含读流水寄存器在内的峰值为 229,596 个符号。12 个替换后验银行用原生 RAMB36E2 另行逐位核对 3,226,752 位，零差异。首轮软值分发与最终硬判输出仍需计费。[入口和后验替换原生 XSim](../results/wp2-qc-recycling-front-xsim.json)
+
+28 个银行的前缓存连同 12 个替换后验银行已在 SLR3 完成布局布线，用 **12,043 LUT、2,130 FF、28 URAM、12 BRAM36、0 DSP**。12,684 条网络全部布通，内部建立 / 保持为 **+0.192 / +0.066 ns**，DRC 违规数为零。OOC 接口采用零延时约束，含接口的全路径保持最差为 −0.078 ns。以上为该单元的布局布线数据。[原生布线与时序](../results/wp2-qc-recycling-front-ooc.json)
+
+## 首轮接收软值的物理读口
+
+种子 28,570,723 的完整超帧含 255 枚内码字。28 个物理读口各用独立行地址，输入照常顺序写入，最老码字最后一次读取后才归还空间。每种模式均在 XSim 中将 1,044,480 个读回的 64 位块逐个与接收端量化 LLR 核对，共 16,711,680 个软值。四次运行的输入反压、物理同址冲突和样值差异均为零。
+
+| 首轮排列 | 迭代调度 | XSim 读回块数 | 调度中待消费数据峰值 | 最早需要时尚未就绪的块 |
+| --- | --- | ---: | ---: | ---: |
+| 原顺序 | 强制六轮 | 1,044,480 | 433,344 bit | 0 |
+| 原顺序 | 自适应七轮 | 1,044,480 | 507,968 bit | 0 |
+| 列内固定连线重排 | 强制六轮 | 1,044,480 | 328,384 bit | 0 |
+| 列内固定连线重排 | 自适应七轮 | 1,044,480 | 392,512 bit | 0 |
+
+按每列 256 个接收软值做 `z → 237z mod 256` 重排，含跨输入拍拼列和输出余量共四级流水。自适应窗口的首轮暂存峰值比原顺序少 **115,456 bit**。表中块数来自真实入口 RTL，暂存峰值来自因果读调度的软件逐拍统计。本次读地址由调度文件驱动，267 路运算输入引脚、片上仲裁器与业务出口另行验收。[原顺序六轮 XSim](../results/wp2-qc-recycling-channel-forced-xsim.json) · [原顺序七轮 XSim](../results/wp2-qc-recycling-channel-adaptive-xsim.json) · [重排六轮 XSim](../results/wp2-qc-recycling-channel-column-forced-xsim.json) · [重排七轮 XSim](../results/wp2-qc-recycling-channel-column-adaptive-xsim.json)
+
+随后把实际读地址的生成接回 RTL。28 个银行按相邻四个共用行地址，七个仲裁器各自保留活跃码字的读指针。每个仲裁器的 20,480 bit 只读表由固定校验矩阵的首次消费时刻生成。XSim 仅将实际码字启动数送到仲裁器，按每拍的读口有效位、地址、码字标签、列内位置与返回的接收软值逐项检查。六轮、七轮各读回 **16,711,680 个软值**，两次均正确归还 255 枚码字的空间，输入反压、同址冲突与比较差异均为零。[强制六轮原生 XSim](../results/wp2-qc-recycling-reader-forced-xsim.json) · [自适应七轮原生 XSim](../results/wp2-qc-recycling-reader-adaptive-xsim.json)
+
+共用行地址和提前预取会增加在读口之后等待消费的数据。上述硬件请求序列对应六轮 **460,800 bit**、七轮 **534,784 bit** 的暂存峰值。两次都达到各软值的首次消费期限。该暂存和 267 路计算输入的物理资源仍需纳入整核，入口的单元 XSim 尚不能产生业务端口速率。[六轮逐拍占用](../results/wp2-qc-recycling-channel-heads-forced.json) · [七轮逐拍占用](../results/wp2-qc-recycling-channel-heads-adaptive.json)
+
+再把启动控制接入实际接收软值计数，14 次访问的标签流水由硬件自行识别判决所属码字。强制六轮和自适应七轮各运行 **44,266 拍**，从输入计数到 255 次有序空间归还，全部地址、标签和 16,711,680 个软值正确。测试台向自适应控制提供真实接收机记录的内外综合征标志，读地址与启动信号均由 RTL 生成。[六轮准入和读口联合 XSim](../results/wp2-qc-recycling-reader-admitted-forced-xsim.json) · [七轮准入和读口联合 XSim](../results/wp2-qc-recycling-reader-admitted-adaptive-xsim.json)
+
+## 接收层顺序的实验对照
+
+保持线上码字、QC 校验矩阵和 57 个薄 BCH 分量，改变接收端访问 29 层的顺序。原顺序的 32,768 次排程搜索所得最早末次写回仍在第 1,163 拍。另对 4,096 个可变层序方案逐项搜索，所选方案在第 **652 拍**完成写回，独立枚举复核了全部 7,424 个提升校验和 212,480 条边。按九次访问、756 拍回到同一码字槽，留出 104 拍。物理端口分配小计为 **280 URAM、545.5 BRAM36 等效**。该项属于软件排程，完整实现资源和时序另需计量。[原顺序搜索](../results/wp2-qc-recycling-layer-natural-search.json) · [层序及独立边检查](../results/wp2-qc-recycling-layer-permuted-search.json) · [九次访问的端口分配](../results/wp2-qc-recycling-layer9-fabric.json)
+
+在同一个 1.65% 噪声种子 28,570,723 上，自适应模式正确交付 512/512 帧，第六枚码字用满七轮。强制六轮在相同接收软值上仅交付 508/512 帧，4 帧拒收，交付载荷零错。该变更保留为实验候选。36 银行原顺序整链的两项 XSim 记录继续单列。[自适应软件对照](../results/wp2-qc-recycling-layer-awgn-165-witness.json) · [强制六轮软件对照](../results/wp2-qc-recycling-layer-awgn-165-forced-witness.json)
 
 ## 复核入口
 
@@ -299,6 +334,11 @@ python tools/wp2_qc_cyclic_admission.py --long
 python tools/wp2_qc_cyclic_admission.py --long --forced
 python tools/wp2_qc_recycling_front.py xsim
 python tools/wp2_qc_recycling_front.py ooc
+python tools/wp2_qc_channel_reader.py xsim --forced
+python tools/wp2_qc_channel_reader.py xsim
+python tools/wp2_qc_channel_reader.py xsim --admitted --forced
+python tools/wp2_qc_channel_reader.py xsim --admitted
+python tools/wp2_qc_channel_reader.py ooc
 python tools/wp2_qc_lane.py xsim --six-bit --selected-carry
 python tools/wp2_qc_local_endpoints.py synth --sweeps 4
 python tools/wp2_qc_release.py --archive

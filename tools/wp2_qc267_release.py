@@ -109,6 +109,7 @@ def archive(status):
             'wp2-qc267-byte-syndromes-xsim','wp2-qc267-byte-syndromes-ooc',
             'wp2-qc267-column-probe-xsim','wp2-qc267-sixth-store-xsim','wp2-qc267-ingress-pairs-xsim','wp2-qc267-natural-full-compile',
             'wp2-qc267-quad-checks-xsim','wp2-qc267-quad-checks-synth',
+            'wp2-qc267-build-progress-20261206',
             'wp2-qc267-stream-checks-xsim','wp2-qc267-stream-checks-synth',
             'wp2-qc267-stream-terminal-g10-banked-xsim','wp2-qc267-stream-terminal-g10-banked-partitioned-xsim',
             'wp2-qc267-ticket-capacity-g10-t16-xsim','wp2-qc267-ticket-capacity-g10-t11-xsim',
@@ -137,6 +138,8 @@ def archive(status):
             out.writestr(key,content);manifest[key]=checksum
         add(ROOT/'results/wp2-qc267-release.json','release.json')
         add(ROOT/'docs/WP2-267路整核放行.md','WP2-267路整核放行.md')
+        full_report='Neon100G-阶段验收完整报告-2026-12-06.md'
+        add(ROOT/'docs'/full_report,full_report)
         add(ROOT/'sim/vectors/qc267-superframes.json','frozen-superframes.json')
         def add_reports(record,folder,prefix,receipt_key):
             data=json.loads(record.read_bytes())

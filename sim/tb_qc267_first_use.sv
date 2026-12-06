@@ -4,7 +4,11 @@ module tb_qc267_first_use #(parameter TRACE=0);
     reg clk=0,rst=1,put=0;always #1.6 clk=~clk;
     reg [6:0] pair_index=0,phase=0;reg [3:0] input_slot=0,visit_index=0;
     reg [1007:0] history=0;reg [2047:0] pair_data=0;wire [266:0] issue,first;wire [46457:0] channel;
+`ifdef QC267_FIRST_BOUNDARY
+    neon_qc267_test_first_boundary dut(clk,rst,put,pair_index,input_slot,pair_data,phase,visit_index,history,issue,first,channel);
+`else
     neon_qc267_first_use dut(clk,rst,put,pair_index,input_slot,pair_data,phase,visit_index,history,issue,first,channel);
+`endif
     integer pairs,events,read_count,due,unit_no,lane,compared=0,owner;
     integer trace_file,expected_words=3,clocks=1600;
     reg [28:0] pins;reg [115:0] llrs;reg [62:0] token;reg [3:0] nibble;

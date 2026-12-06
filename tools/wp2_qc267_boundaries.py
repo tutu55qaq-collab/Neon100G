@@ -12,10 +12,10 @@ from wp2_qc267_geometry import PHASE_FRONTS,bank_options,write_interfaces
 from wp2_qc_recycling_awgn import physical_layout,write_geometry
 
 
-def first_traffic(work,words,slots):
+def first_traffic(work,words,slots,warmup=0):
     from random import Random
     rng=Random(267)
-    puts={};grants={};last=[];tick=0
+    puts={};grants={};last=[];tick=warmup
     for word in range(words):
         for pair in range(128):
             if word%4==1: tick+=rng.randrange(4)
@@ -40,6 +40,30 @@ def first_traffic(work,words,slots):
     return allocated,dict(tag_base=14,slot_wraps=(14%slots+words-1)//slots,
         input_idle_cycles_before_last=last[-1]+1-len(puts),
         consecutive_visit_grants=sum(b[0]-a[0]==84 for a,b in zip(allocated,allocated[1:])))
+
+
+def first_vectors(work,raw,words,grants):
+    with (work/'pairs.hex').open('w') as target:
+        for pos in range(0,words*32768,256): target.write(raw[pos:pos+256][::-1].hex()+'\n')
+    with (work/'geometry.bin').open('rb') as f:
+        _,count=struct.unpack('<ii',f.read(8));f.seek(4*count*(1+3*84),1)
+        clocks=array('i');clocks.fromfile(f,2*7424)
+        pins=array('i');pins.fromfile(f,7*29*7424)
+    events=[];coverage=set()
+    for c in range(7424):
+        p=7*29*c;mask=0;values=[0]*words
+        for e in range(29):
+            v=pins[p+7*e]
+            if v>=0 and pins[p+7*e+5]==1:
+                if v in coverage: raise ValueError('Repeated first-use variable')
+                coverage.add(v);mask|=1<<e
+                for j in range(words): values[j]|=((raw[j*32768+v//2]>>(4*(v%2)))&15)<<(4*e)
+        if mask:
+            for j,(grant,lane) in enumerate(grants):
+                events.append((grant+84+clocks[2*c],clocks[2*c+1],lane,mask,values[j]))
+    if len(coverage)!=65536: raise ValueError('Missing first-use variable')
+    with (work/'first-pins.hex').open('w') as target:
+        for t,u,j,m,v in sorted(events): target.write(f'{t} {u} {j} {m:x} {v:x}\n')
 
 
 def run(kind,tiled=False,traffic=False,slots=16):
@@ -68,28 +92,7 @@ def run(kind,tiled=False,traffic=False,slots=16):
         words=35 if traffic else 3
         if traffic: grants,conditions=first_traffic(work,words,slots)
         else: grants,conditions=[(420+84*j,j) for j in range(3)],{}
-        with (work/'pairs.hex').open('w') as target:
-            for pos in range(0,words*32768,256): target.write(raw[pos:pos+256][::-1].hex()+'\n')
-        with (work/'geometry.bin').open('rb') as f:
-            _,count=struct.unpack('<ii',f.read(8));f.seek(4*count*(1+3*84),1)
-            clocks=array('i');clocks.fromfile(f,2*7424)
-            pins=array('i');pins.fromfile(f,7*29*7424)
-        events=[];coverage=set()
-        for c in range(7424):
-            p=7*29*c;mask=0;values=[0]*words
-            for e in range(29):
-                v=pins[p+7*e]
-                if v>=0 and pins[p+7*e+5]==1:
-                    if v in coverage: raise ValueError('Repeated first-use variable')
-                    coverage.add(v);mask|=1<<e
-                    for j in range(words):
-                        values[j]|=((raw[j*32768+v//2]>>(4*(v%2)))&15)<<(4*e)
-            if mask:
-                for j,(grant,lane) in enumerate(grants):
-                    events.append((grant+84+clocks[2*c],clocks[2*c+1],lane,mask,values[j]))
-        assert len(coverage)==65536
-        with (work/'first-pins.hex').open('w') as target:
-            for t,u,j,m,v in sorted(events): target.write(f'{t} {u} {j} {m:x} {v:x}\n')
+        first_vectors(work,raw,words,grants)
         marker=f'QC267_FIRST_PASS received_nibbles={65536*words} words={words}'
         counts=dict(checked_llrs=65536*words,received_words=words,all_first_use_variables=65536,
                     checked_pins='regular and both helper triplets',**conditions)

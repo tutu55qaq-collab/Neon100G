@@ -1,5 +1,6 @@
 """Resolve all physical modules of the exact received-data XSim production design."""
 import json
+import os
 from pathlib import Path
 import re
 import shutil
@@ -23,6 +24,60 @@ PARTS={
 }
 
 
+def peripheral_partition(receiver,top):
+    from common import stage
+    from wp2_hardware import publish
+    supported=('neon_qc267_hard_terminal','neon_qc267_local_probe','neon_qc267_natural_payload')
+    if top not in supported: raise ValueError('Choose a terminal, probe, or payload partition')
+    manifest=json.loads((receiver/'production.json').read_bytes())
+    if 'rtl/qc267_quad_stop.sv' not in manifest['files']: raise ValueError('Expected the dual-SLR sign-export receiver')
+    files=[TCL,'tools/wp2_qc267_impl.py'];name='wp2-qc267-part-'+top.removeprefix('neon_qc267_').replace('_','-')+'-synth'
+    work=stage(name,files)
+    paths=(receiver/(top+'.sources')).read_text().splitlines()
+    for p in [*paths,*(s for s in manifest['files'] if s.endswith(('.svh','.mem')))]:
+        if digest(receiver/p)!=manifest['files'][p]: raise ValueError('Candidate RTL changed: '+p)
+        (work/p).parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(receiver/p,work/p);files.append(p)
+    for p in (top+'.sources','vivado/internal-clock.xdc','production.json'):
+        shutil.copyfile(receiver/p,work/p);files.append(p)
+    # Used by the Tcl dispatcher to identify the top list for this source.
+    for p in ('rtl/qc267_hard_terminal.sv','rtl/qc267_quad_stop.sv'):
+        if p not in files:
+            shutil.copyfile(receiver/p,work/p);files.append(p)
+    native_mode=['one',top]
+    method='Vivado 2019.1 production OOC peripheral synthesis'
+    origin={}
+    previous=ROOT/'results/wp2-qc267-natural-payload-offset-pipe-ooc.json'
+    if top=='neon_qc267_natural_payload' and previous.is_file():
+        receipt=json.loads(previous.read_bytes())
+        rtl={p:h for p,h in receipt['inputs_sha256'].items() if p.startswith('rtl/')}
+        if (all(manifest['files'].get(p)==h for p,h in rtl.items()) and set(paths)<=rtl.keys() and
+                digest(receiver/'vivado/internal-clock.xdc')==receipt['inputs_sha256']['vivado/internal-clock.xdc']):
+            source=ROOT/'build'/previous.stem/'natural.dcp'
+            shutil.copyfile(source,work/'routed-backend.dcp')
+            h=digest(work/'routed-backend.dcp')
+            if h!=receipt['evidence_sha256']['natural.dcp']: raise ValueError('Changed routed backend checkpoint')
+            native_mode=['unplace_backend']
+            method='Vivado 2019.1 logical checkpoint extracted from the identical SLR2 routed BCH; placement and routing cleared'
+            name=name.removesuffix('-synth')+'-reused'
+            origin=dict(routed_component_sha256=h,source_receipt=previous.name)
+    logs=run_synthesis(work,TCL,native_mode)+['native.txt',top+'.rpt',top+'.dcp']
+    current=(receiver/'native.txt').read_text(errors='replace')
+    started=re.search(r'^Command: synth_design [^\n]*-top '+re.escape(top)+r'\b',current,re.M)
+    installed=False
+    if not started and not (receiver/(top+'.rpt')).exists() and not (receiver/(top+'.dcp')).exists():
+        # The sequential dispatcher skips only complete DCPs. Expose the
+        # closed report first and never replace a concurrently finished file.
+        try:
+            os.link(work/(top+'.rpt'),receiver/(top+'.rpt'))
+            os.link(work/(top+'.dcp'),receiver/(top+'.dcp'))
+            installed=True
+        except FileExistsError:
+            pass
+    publish(name,work,files,logs,dict(source=method,**origin,
+        production_sha256=manifest['rtl_sha256'],module=top,resources=utilization(work/(top+'.rpt')),
+        installed_in_waiting_receiver=installed))
+
+
 def routed_measurements(work,split):
     physical=read_metrics(work,(2,3) if split else (3,))
     regions=physical['physical_counts_slr0_to_slr3']
@@ -43,7 +98,12 @@ def routed_measurements(work,split):
         rows=re.findall(r'^\|\s*(SLR[23] (?:<->|->) SLR[23])\s*\|\s*([\d,]+)\s*\|',report,re.M)
         sll={k:int(v.replace(',','')) for k,v in rows}
         if set(sll)!={'SLR2 -> SLR3','SLR3 -> SLR2','SLR3 <-> SLR2'}: raise ValueError('Missing native SLL counts')
-        result.update(placement_slrs=[2,3],timing_by_slr_ns=by_path,physical_sll=sll,
+        packing={}
+        for direction in ('SLR2 -> SLR3','SLR3 -> SLR2'):
+            block=report.split('|   '+direction,1)[1].split('Using Both TX_REG and RX_REG',1)
+            uses=re.search(r'^\s*\|\s*([\d,]+)',block[1])
+            packing[direction]=int(uses[1].replace(',',''))
+        result.update(placement_slrs=[2,3],timing_by_slr_ns=by_path,physical_sll=sll,laguna_tx_rx_pairs=packing,
                       route_gate=(passed and all(by_path[k]>=tol for k,tol in required.items()) and
                                   regions['lut'][2]<=150000 and regions['uram'][2]<=320 and regions['bram36_equivalent'][2]<=545))
     return result
@@ -112,6 +172,28 @@ def resume_ooc(work,inner):
     manifest=json.loads((work/'production.json').read_bytes())
     for f,h in manifest['files'].items():
         if digest(work/f)!=h: raise ValueError('Frozen production file changed: '+f)
+    if (work/'rtl/qc267_quad_stop.sv').is_file():
+        names=['neon_qc267_'+n for n in ('first_use','ingress_pairs','hard_terminal','local_probe','natural_payload')]
+        evidence={}
+        for name in names:
+            dcp=work/(name+'.dcp');rpt=work/(name+'.rpt')
+            if not dcp.is_file(): continue
+            with ZipFile(dcp) as data:
+                if data.testzip() is not None or not rpt.is_file(): raise ValueError('Incomplete partition '+name)
+            evidence[name]=dict(checkpoint_sha256=digest(dcp),native_report_sha256=digest(rpt))
+        saved=work/'natural-resume.json'
+        if saved.exists():
+            old=json.loads(saved.read_bytes())
+            if any(evidence.get(k)!=v for k,v in old['completed'].items()): raise ValueError('A completed partition changed')
+        saved.write_text(json.dumps(dict(production_sha256=manifest['rtl_sha256'],completed=evidence),indent=2)+'\n')
+        if (work/'native.txt').is_file() and not (work/'native-parts-first-attempt.txt').is_file():
+            shutil.copyfile(work/'native.txt',work/'native-parts-first-attempt.txt')
+        for f in (TCL,'tools/wp2_qc267_impl.py'):
+            if digest(work/f)!=digest(ROOT/f):
+                previous=(work/f).with_suffix('.original'+Path(f).suffix)
+                if not previous.exists(): shutil.copyfile(work/f,previous)
+                shutil.copyfile(ROOT/f,work/f)
+        return implement(work,manifest['rtl_sha256'],inner,split=True)
     prior=work/'native-parts-first-attempt.txt'
     if not prior.exists():
         shutil.copyfile(work/'native.txt',prior)
@@ -176,6 +258,30 @@ def build_inner_checkpoint(work):
     (inner/'memory-count.txt').write_text(str(sum(m.startswith('cyclic_memory_') for m in modules))+'\n')
     synthesize_partitions(inner,modules,checkpoint_only=True)
     return inner
+
+
+def publish_boundaries(work):
+    from wp2_hardware import publish
+    manifest=json.loads((work/'production.json').read_bytes())
+    record=json.loads((work/'natural-resume.json').read_bytes())
+    if record['production_sha256']!=manifest['rtl_sha256'] or len(record['completed'])!=5:
+        raise ValueError('Expected five installed production boundary partitions')
+    rows={};logs=['production.json','natural-resume.json']
+    for name,hashes in record['completed'].items():
+        rpt=name+'.rpt'
+        if digest(work/rpt)!=hashes['native_report_sha256'] or digest(work/(name+'.dcp'))!=hashes['checkpoint_sha256']:
+            raise ValueError('Installed physical partition changed: '+name)
+        rows[name]=utilization(work/rpt);logs.append(rpt)
+    totals={k:sum(row[k] for row in rows.values()) for k in next(iter(rows.values()))}
+    backend='neon_qc267_natural_payload'
+    reused=ROOT/'results/wp2-qc267-part-natural-payload-reused.json'
+    origin=None
+    if reused.is_file() and json.loads(reused.read_bytes())['evidence_sha256'][backend+'.dcp']==record['completed'][backend]['checkpoint_sha256']:
+        origin=reused.stem
+    publish('wp2-qc267-boundary-partitions',work,[],logs,dict(
+        source='Vivado 2019.1 five actual SLR2 boundary checkpoints before full-receiver linking or placement',
+        production_sha256=manifest['rtl_sha256'],resources_by_partition=rows,sum_before_receiver_link=totals,
+        derived_from_routed_backend=origin,includes_receiver_shell=False))
 
 
 def implement(work,identity,inner,cache=None,wait_terminal=False,split=False):
@@ -260,14 +366,15 @@ def implement(work,identity,inner,cache=None,wait_terminal=False,split=False):
     except RuntimeError as exc:
         error=str(exc)
     files=build_inputs(work)+[TCL,'vivado/internal-clock.xdc','tools/wp2_qc267_impl.py']
+    files.extend(p for p in ('vivado/qc267_parts-original.tcl','tools/wp2_qc267_impl.original.py') if (work/p).is_file())
     if (work/'stream-terminal-parts.json').is_file():
         files+=['tools/wp2_qc267_stream_parts.py','vivado/qc267_stream_terminal_parts.tcl']
     possible=['native-parts.txt','native.txt','production.json','reused-peripherals.json','native-parts-first-attempt.txt','native-verdict-default737.txt',
-              'terminal-partition-proof.json','stream-terminal-parts.json','native-stream-terminal.txt',
+              'terminal-partition-proof.json','stream-terminal-parts.json','native-stream-terminal.txt','natural-resume.json',
               'stream-terminal-hierarchy.rpt','neon_qc267_bch_banks.rpt','neon_qc267_stream_checks.rpt',
               'linked-utilization.rpt','linked-hierarchy.rpt',
               'optimized-utilization.rpt','hierarchy.rpt','decision.txt','pblock-demand.rpt','boundary-demand.rpt',
-              'slr2-pblock-demand.rpt','slr3-pblock-demand.rpt','internal-paths.txt','slr-paths.txt',
+              'slr2-pblock-demand.rpt','slr3-pblock-demand.rpt','internal-paths.txt','slr-paths.txt','sll-registers.txt',
               'internal-setup.rpt','internal-hold.rpt','route.rpt','timing.rpt','drc.rpt','utilization.rpt',
               'linked-receiver.dcp','routed-receiver.dcp']+[m+'.rpt' for m in parts]+[
                   f'slr{a}-slr{b}-{kind}.rpt' for a in (2,3) for b in (2,3) for kind in ('setup','hold')]
@@ -282,3 +389,14 @@ def implement(work,identity,inner,cache=None,wait_terminal=False,split=False):
         record.update(routed_measurements(work,split))
     publish_receiver('wp2-qc267-full-ooc',work,files,logs,record)
     if error: raise RuntimeError(error)
+
+
+if __name__=='__main__':
+    import argparse
+    parser=argparse.ArgumentParser(description='Synthesize a named peripheral of an existing frozen production run.')
+    parser.add_argument('receiver',type=Path);parser.add_argument('top',nargs='?')
+    parser.add_argument('--audit-boundaries',action='store_true')
+    args=parser.parse_args()
+    if args.audit_boundaries: publish_boundaries(args.receiver)
+    elif args.top: peripheral_partition(args.receiver,args.top)
+    else: parser.error('Specify the partition top or --audit-boundaries')

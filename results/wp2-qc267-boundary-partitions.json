@@ -1,0 +1,66 @@
+{
+  "source": "Vivado 2019.1 five actual SLR2 boundary checkpoints before full-receiver linking or placement",
+  "production_sha256": "daa809c1538b6af140b82ceb0bad5e384f013dfe90ed56713987f65407f9f513",
+  "resources_by_partition": {
+    "neon_qc267_first_use": {
+      "lut": 23772.0,
+      "lutram": 0.0,
+      "ff": 14597.0,
+      "uram": 40.0,
+      "bram36": 18.0,
+      "dsp": 0.0
+    },
+    "neon_qc267_ingress_pairs": {
+      "lut": 23468.0,
+      "lutram": 1032.0,
+      "ff": 24073.0,
+      "uram": 28.0,
+      "bram36": 0.0,
+      "dsp": 0.0
+    },
+    "neon_qc267_hard_terminal": {
+      "lut": 59550.0,
+      "lutram": 312.0,
+      "ff": 47537.0,
+      "uram": 32.0,
+      "bram36": 74.0,
+      "dsp": 0.0
+    },
+    "neon_qc267_local_probe": {
+      "lut": 19252.0,
+      "lutram": 0.0,
+      "ff": 21113.0,
+      "uram": 0.0,
+      "bram36": 30.0,
+      "dsp": 0.0
+    },
+    "neon_qc267_natural_payload": {
+      "lut": 23803.0,
+      "lutram": 320.0,
+      "ff": 18156.0,
+      "uram": 0.0,
+      "bram36": 83.0,
+      "dsp": 0.0
+    }
+  },
+  "sum_before_receiver_link": {
+    "lut": 149845.0,
+    "lutram": 1664.0,
+    "ff": 125476.0,
+    "uram": 100.0,
+    "bram36": 205.0,
+    "dsp": 0.0
+  },
+  "derived_from_routed_backend": "wp2-qc267-part-natural-payload-reused",
+  "includes_receiver_shell": false,
+  "inputs_sha256": {},
+  "evidence_sha256": {
+    "production.json": "807df877fbde605ae584534a06c9bb702c0d3c8d49a57e73278d7df5d152aa0b",
+    "natural-resume.json": "370a8fe97a2b04d18abbbcc6ca8ce53117b74ee3160bb1a63360ac5323c733dd",
+    "neon_qc267_first_use.rpt": "261abd950df801a21ea639af4d210f65686fd1804fc7e9e5c4e07c10e5f06277",
+    "neon_qc267_ingress_pairs.rpt": "8029319785ef09a2fdfe9f38e40c0878c5614938bdc0c6b9109113f4f4c261d2",
+    "neon_qc267_hard_terminal.rpt": "c6e4c8049d5bd35802c0def8cc70d2c39f6e9c9a958ecfe52877bbcf719b259a",
+    "neon_qc267_local_probe.rpt": "2bef3dba65a17977a6c5fe974ea328009c86fffca303d41282f890eed6986899",
+    "neon_qc267_natural_payload.rpt": "94b0b0e4b667a10941f34107fde4dcc6f0eb03495d88d8f478fd2a677f7adbe1"
+  }
+}

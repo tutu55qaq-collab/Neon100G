@@ -101,7 +101,7 @@ def archive(status):
             'wp2-qc267-natural-bch-single-patch-xsim','wp2-qc267-natural-bch-single-patch-ooc',
             'wp2-qc267-natural-payload-xsim','wp2-qc267-natural-payload-ooc',
             'wp2-qc267-natural-payload-offset-pipe-xsim','wp2-qc267-natural-payload-offset-pipe-ooc',
-            'wp2-qc267-sign-boundary-xsim','wp2-qc267-core-partitions-synth',
+            'wp2-qc267-sign-boundary-xsim','wp2-qc267-first-boundary-xsim','wp2-qc267-core-partitions-synth','wp2-qc267-boundary-partitions',
             'wp2-qc267-final-sign-store-xsim','wp2-qc267-final-sign-store-ooc','wp2-qc267-posterior-payload-xsim',
             'wp2-qc267-byte-syndromes-xsim','wp2-qc267-byte-syndromes-ooc',
             'wp2-qc267-column-probe-xsim','wp2-qc267-sixth-store-xsim','wp2-qc267-ingress-pairs-xsim','wp2-qc267-natural-full-compile',
@@ -123,6 +123,7 @@ def archive(status):
             'wp2-qc-recycling-inner-layer12-pinned-local-paired-partitioned-ooc']
     directory=ROOT/'build/wp2-delivery'
     names.extend(p.stem for p in sorted((ROOT/'results').glob('wp2-qc267-linked-*.json')))
+    names.extend(p.stem for p in sorted((ROOT/'results').glob('wp2-qc267-part-*.json')))
     names.extend(p.stem for p in sorted((ROOT/'results').glob('wp2-qc-recycling-inner-layer10-*-tapped-*.json')))
     directory.mkdir(parents=True,exist_ok=True)
     path=directory/'WP2-QC-267-原生证据.zip'
@@ -143,7 +144,7 @@ def archive(status):
             add(record,receipt_key)
             for f,h in data['evidence_sha256'].items():
                 if folder.name=='wp2-qc267-archived-original' or Path(f).suffix in ('.rpt','.json') or f.startswith(('native-before-resume-','native-rtd-after-')) or f in ('sim.txt','elab.txt','compile.txt','case.txt',
-                        'word-times.txt','frame-times.txt','passes.txt','received-app.bin','internal-paths.txt','slr-paths.txt','native.txt','native-parts.txt','decision.txt',
+                        'word-times.txt','frame-times.txt','passes.txt','received-app.bin','internal-paths.txt','slr-paths.txt','sll-registers.txt','native.txt','native-parts.txt','decision.txt',
                         'native-parts-first-attempt.txt','native-verdict.txt','native-verdict-default737.txt',
                         'native-verdict-first-link.txt','native-stream-terminal.txt',
                         'first-use-ff.txt','ring-uram.txt','uram-registers.txt'):

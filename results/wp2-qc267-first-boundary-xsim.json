@@ -1,0 +1,36 @@
+{
+  "source": "XSim from natural received column pairs and controller grants through the actual 8-slot first-use banks and two-stage SLR return to 267 CNU input pins",
+  "production_sha256": "daa809c1538b6af140b82ceb0bad5e384f013dfe90ed56713987f65407f9f513",
+  "words": 35,
+  "checked_llrs": 2293760,
+  "mismatches": 0,
+  "includes_inner_decode": false,
+  "tag_base": 14,
+  "slot_wraps": 5,
+  "input_idle_cycles_before_last": 2656,
+  "consecutive_visit_grants": 11,
+  "inputs_sha256": {
+    "sim/tb_qc267_first_use.sv": "40e6f4c7efba2d5a67b99210aab58ce2e353ffefb29483ee04d4f978d0940308",
+    "sim/qc267_test_first_boundary.sv": "f39d752d47568ff516cacf24c69d1541b1b907e9ca844950b19808d4044b7f95",
+    "tools/wp2_qc267_sign_boundary.py": "71e7b1f21d355cc47fcf6b8f3f983addb1e258e9680df5c43d958bd93a74cdad",
+    "tools/wp2_qc267_boundaries.py": "4ef708cb3ba5a481b93f46a64858e4385f12e8bc42eb02fa8f5e5a2d3ec3a678",
+    "sim/vectors/qc267-superframes.json": "a58472d9b90a8e3a0be5e62ce5293e1d6ccf4e51638d9b5500cf5ed3cd042f51",
+    "rtl/qc_cyclic_admission.sv": "8b2909ea6983b3860064d175f6474311d556ec2756193808e5e4d6905a9304b4",
+    "rtl/qc267_control.sv": "35fb37314d545ade404f750bfa89c293c5ef706c8a6f9eeb74531a199b13b1c2",
+    "rtl/qc267_tile_ingress.sv": "d4cbbee304265f32f39c456c40df550ad2569260c7227a7fde645493c5706a72",
+    "rtl/qc267_phase_ingress.sv": "be8bd212181e1bf21482f1897bad6f5fb2d711ec13e75ea6e1b9763c71152039",
+    "rtl/qc267_first_use.sv": "d64b37fbc8585acaacae59050533dd52147f505401dcfa8a09a62db3d9005c3b",
+    "rtl/qc267_receiver.sv": "3bde49ffdbc33feb0007b324ef4df7f7f4db6a00f44c4262d393aae82ef6a94f",
+    "rtl/qc267_sign_export.svh": "847bdae450768b2c37d06a33fa1c8a1bfdd1c9a1c78120732805139914f88ac2",
+    "rtl/external_stubs.sv": "3f9ce4e764a90f266b38d031f4869447706bce2541bf75bf21259e23cafe5117"
+  },
+  "evidence_sha256": {
+    "sim.txt": "d5b4e9aeee046207d22ebf00bba689ecbc87e2f50e219181827a0c22072a66eb",
+    "elab.txt": "598bc119b0c4169378ac40b68a5ae630c1b4d6c51f59f91c9696ca10c8428e2e",
+    "compile.txt": "79c127cb712646b7152034e549872e0b2ab34739f16652f01ae28f58ed3f87b2",
+    "pairs.hex": "e5669676d6f15ae6df50bf11a6aadd1d845459643d959a2a06feb38344ad1c6a",
+    "geometry.bin": "4e609967d53147813b41fc600197fe06a88be49b4848c67c2290bb8529f30917",
+    "first-pins.hex": "148d4ee975574d5a826d51b5905e0368ff6bd3de1fb32ebeb67282f21314d3fa",
+    "first-traffic.hex": "609a9fc55597d32302afce440618f90890fbb70df4283a5801821a8733d0c62a"
+  }
+}

@@ -19,7 +19,27 @@ proc list_file {name} {
     return $data
 }
 proc start_project {part} {create_project -in_memory -part $part}
-if {$mode eq "parts"} {
+if {$mode eq "unplace_backend"} {
+    open_checkpoint routed-backend.dcp
+    if {[llength [get_ports -quiet natural_bits*]]!=512 || [llength [get_ports -quiet payload*]]!=512 ||
+        [llength [get_ports -quiet {decision crc_ok seq_ok fec_ok out_last}]]!=5} {
+        error "Wrong routed BCH interface"
+    }
+    route_design -unroute
+    place_design -unplace
+    foreach inherited [get_pblocks -quiet *] {delete_pblocks $inherited}
+    set fixed [get_cells -quiet -hier -filter {IS_PRIMITIVE && REF_NAME != VCC && REF_NAME != GND && LOC != ""}]
+    if {[llength $fixed]} {error "Physical sites remain on the logical BCH checkpoint"}
+    report_utilization -file neon_qc267_natural_payload.rpt
+    write_checkpoint -force neon_qc267_natural_payload.dcp
+    exit
+}
+if {$mode eq "one"} {
+    set selected [lindex $argv 1]
+    if {$selected ni $tops} {error "Unknown receiver partition $selected"}
+    set tops [list $selected]
+}
+if {$mode in {one parts}} {
     foreach top $tops {
         if {[file exists $top.dcp]} {continue}
         start_project $part
@@ -33,6 +53,7 @@ if {$mode eq "parts"} {
         file rename -force $top.partial.dcp $top.dcp
         close_project
     }
+    if {$mode eq "one"} {exit}
     start_project $part
     read_verilog -sv [list_file receiver.sources]
     read_xdc vivado/internal-clock.xdc
@@ -90,6 +111,14 @@ if {$core_only} {
     add_cells_to_pblock $region $right
     add_cells_to_pblock $adjacent $left
     set_property IS_SOFT 0 [list $region $adjacent]
+    # On UltraScale+ a directly connected launch/capture FF pair can use
+    # Laguna TX_REG -> RX_REG. Let placement choose a legal site near its loads.
+    set sll_expr {REF_NAME =~ FD* && (NAME =~ sign_tx_reg* || NAME =~ sign_rx_reg* || NAME =~ input_tx_reg* || NAME =~ input_rx_reg* || NAME =~ ctl_tx_reg* || NAME =~ ctl_rx_reg* || NAME =~ return_tx_reg* || NAME =~ return_rx_reg*)}
+    set slr_endpoints [filter $atoms $sll_expr]
+    set_property USER_SLL_REG TRUE $slr_endpoints
+    set f [open sll-registers.txt w]
+    puts $f "requested [llength $slr_endpoints]"
+    close $f
     report_utilization -pblocks $adjacent -file slr2-pblock-demand.rpt
     report_utilization -pblocks $region -file slr3-pblock-demand.rpt
     set core_lut [demand slr3-pblock-demand.rpt {CLB LUTs}]
@@ -109,7 +138,10 @@ if {$core_only} {
 }
 set boundary_over 0
 if {$core_only} {
-    set boundary_over [expr {[demand slr2-pblock-demand.rpt {CLB LUTs}]>150000 ||
+    # Approximately 150k is a planning allowance. Measure placed LUT packing
+    # before judging it. The four planned FDE groups use 134180 LUT at the
+    # measured per-group count.
+    set boundary_over [expr {[demand slr2-pblock-demand.rpt {CLB LUTs}]>362880-134180 ||
         [demand slr2-pblock-demand.rpt URAM]>320 || [demand slr2-pblock-demand.rpt {Block RAM Tile}]>545}]
 }
 if {$core_lut>$core_limit || $core_uram>292 || $core_bram>600 || [demand $report DSPs]>0 || $boundary_over} {
@@ -167,6 +199,13 @@ if {$core_lut>$core_limit || $core_uram>292 || $core_bram>600 || [demand $report
     }
     close $f
     if {$core_only} {
+        set f [open sll-registers.txt a]
+        foreach prefix {sign_tx sign_rx input_tx input_rx ctl_tx ctl_rx return_tx return_rx} {
+            set ff [get_cells -quiet -hier -filter "REF_NAME =~ FD* && NAME =~ ${prefix}_reg*"]
+            set laguna [filter $ff {LOC =~ LAGUNA_*}]
+            puts $f "$prefix [llength $ff] [llength $laguna]"
+        }
+        close $f
         # Use physical sites after routing so timing includes replicated
         # registers, distributed memories and both directed SLL paths.
         foreach n {2 3} {

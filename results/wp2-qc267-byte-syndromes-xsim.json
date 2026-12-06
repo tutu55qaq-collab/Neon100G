@@ -1,0 +1,22 @@
+{
+  "source": "Native XSim, independently calculated natural GF(1024) S1/S3 on all 57 rotated eight-bit lanes",
+  "words": 35,
+  "constituents": 1995,
+  "syndrome_bits": 39900,
+  "mismatches": 0,
+  "inputs_sha256": {
+    "rtl/qc267_byte_syndromes.sv": "06ef6acec165e30dc4a39207f66a2fcfc99f0db6f5e497d67bf5b76c9d2aebdd",
+    "sim/tb_qc267_byte_syndromes.sv": "7f73ddec150e0e5ce6331d74dc908d18e36c0ec3e6201c53db6490934c5cf806",
+    "tools/wp2_qc267_byte_syndromes.py": "fabbff127b64abe4c19de6ff59ff8ee11386f4cab4d3cd37e12990569c43ca20",
+    "vivado/qc267_natural_bch.tcl": "fdb1259a9f65b6877caedf36d5c6a69cfd8d95b79b844d8f77bdc8026b27e505",
+    "vivado/internal-clock.xdc": "38b522959d798ae06d2ddf00ac8347206895bc8a32b5e643c7d54771b106cf13",
+    "rtl/qc267_byte_gf.svh": "45394fb8d94e2685e1b45ce35d05f4ea0061a9aa24873de03016cb146ff1e4c3"
+  },
+  "evidence_sha256": {
+    "compile.txt": "cf56078ae70b6d803ec2bf73733b8a5e05cb5869c85d2dd04d805b4d246c0744",
+    "elab.txt": "0b1bf9fd46f0dbfed834215b422d7deeb7c9070931915b9031b4f4016afa9f1a",
+    "sim.txt": "9dcb1191268b7dd60939c3fc61cf8cf12d0e4adc06a189f324c65d1f4647d9f8",
+    "pieces.hex": "0c5bae4bdb60420d02c33d4ae360c3af180ddc794381d9e668e62b88fe3dd03c",
+    "syndromes.hex": "2a0b1c1c5e3061f3586d580d7953e6e498022514c5f6130c42a5fba38da5d0fb"
+  }
+}

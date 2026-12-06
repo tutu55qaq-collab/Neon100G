@@ -1,0 +1,34 @@
+{
+  "source": "Native XSim from 512-bit natural-order hard inputs to 57 simultaneous BCH bytes",
+  "geometry": {
+    "banks": 32,
+    "ticket_halves": 2,
+    "logical_tickets": 16,
+    "prefetch_cycles": 3,
+    "scan_cycles": 128,
+    "valid_bits": 58112,
+    "exception_bytes": 42
+  },
+  "words": 35,
+  "checked_natural_positions": 2033920,
+  "checked_output_bytes": 255360,
+  "held_output_clocks": 419,
+  "input_idle_clocks": 314,
+  "mismatches": 0,
+  "application_port_measured": false,
+  "inputs_sha256": {
+    "rtl/qc267_natural_bch.sv": "26604793b0e13e783b9fc47d8c5e2117794729f1e1d4ab81f930ca1faa00f79c",
+    "sim/tb_qc267_natural_bch.sv": "e835c03d600b341c764ffa1492a737d2a91741c1cde2b0d44aacc629e43fcd29",
+    "vivado/qc267_natural_bch.tcl": "fdb1259a9f65b6877caedf36d5c6a69cfd8d95b79b844d8f77bdc8026b27e505",
+    "vivado/internal-clock.xdc": "38b522959d798ae06d2ddf00ac8347206895bc8a32b5e643c7d54771b106cf13",
+    "tools/wp2_qc267_natural_bch.py": "cba2703e9a9518ffe8127600674e6b9c5e6265a2d6a6c26f9b151849f2e2d89e",
+    "rtl/qc267_natural_tables.svh": "2b5d1a1b65a0e3e7b6377673c929694a241336ace9f2b4f1ed6c452686d9d5fe"
+  },
+  "evidence_sha256": {
+    "compile.txt": "926f2ec5901e566bb1257ef045e16ab3edfdc3e686f07c127a0428293016663d",
+    "elab.txt": "506be22c384d749a2ceb2848fbd362e1777236e817ef962477bd90996f435bb3",
+    "sim.txt": "0b2334eaa3e12d5e14f8d9e8fdccd0d9adf376f78a852a1b683b582b626b7472",
+    "natural.hex": "37c835f1f4c989d165846cf62e7c075f0b941e45f267cfe7ae0bce98654ac3c4",
+    "striped.hex": "75327ea6d983132fb5c3597328b8d36641e6c8da94825c5f77d9d44ef004c357"
+  }
+}

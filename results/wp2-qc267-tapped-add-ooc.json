@@ -1,0 +1,55 @@
+{
+  "source": "Native SLR3 place and route of four independent registered signed updates with a common minimum pair",
+  "physical": {
+    "original": {
+      "resources": {
+        "lut": 20.0,
+        "lutram": 0.0,
+        "ff": 70.0,
+        "uram": 0.0,
+        "bram36": 0.0,
+        "dsp": 0.0
+      },
+      "internal_ns": {
+        "setup": 2.085,
+        "hold": 0.067
+      },
+      "loop_reported": false
+    },
+    "tapped": {
+      "resources": {
+        "lut": 18.0,
+        "lutram": 0.0,
+        "ff": 70.0,
+        "uram": 0.0,
+        "bram36": 0.0,
+        "dsp": 0.0
+      },
+      "internal_ns": {
+        "setup": 1.864,
+        "hold": 0.084
+      },
+      "loop_reported": false
+    }
+  },
+  "inputs_sha256": {
+    "rtl/qc267_tapped_add.sv": "96fa720df70a76efcaa7ef8fbc18b1f64d759d0de4c90c2129a9985100b486d9",
+    "rtl/qc_min_sum_lane.sv": "32e370cebb3f89f59f4aa91e4f22096145442220e8561610d780b55ec9f8fce1",
+    "tools/wp2_qc267_tapped_add.py": "bdfb4480800a0f778de6a27f0531769f49882f85e5fee4eb10ef8423979a311a",
+    "sim/tb_qc267_tapped_add.sv": "fb54fbfd5a22ea174d8bdd24fb6f15a2e546275a469e0e915869c644ae42943b",
+    "vivado/qc267_tapped_add.tcl": "4e0ec516e29e6841760ad6a5d1224e8b8576ebefc77771d18287ae7471553be7",
+    "vivado/internal-clock.xdc": "38b522959d798ae06d2ddf00ac8347206895bc8a32b5e643c7d54771b106cf13",
+    "rtl/qc267_adders.sv": "1a427581b7ce584ef788fc8f50fe8e4f980aca58f966127e1cad01ab2bbfb08d"
+  },
+  "evidence_sha256": {
+    "native.txt": "b6641eab8c01cf43042589ae0dfc3d92278c6cc14d9eda0e4a5a154948a28935",
+    "original.rpt": "27124a3776564347a22196f624342b9fc95036230765592dbcba9c476601fd77",
+    "original-route.rpt": "68442e3cf1f1399bd5f2add1bf4af6178015134e82168f2caddc343ed8fa7b8a",
+    "original-drc.rpt": "756d2379756caaf8ba47d98a3eb9ab7ffe568f6fa74e4ee52823aa12ee6b3401",
+    "original-internal.txt": "a5855cd59c4c05e7c5026a06105140b801a54d7f23cf29cba0423436336f51b7",
+    "tapped.rpt": "099d07a3756883594ef979e28eb305a98b3c0f8b8d9fad4db9fb42b87cd912b8",
+    "tapped-route.rpt": "e916844dca5365d446c8a6a1d019f43dbbf4282b1a61ee06c9526df5fd219fb0",
+    "tapped-drc.rpt": "2dec6b757d7fe1143bd99be189eaa060edef3a1a30e85a61165ab666048df78c",
+    "tapped-internal.txt": "ac07bf3dd5a1e8c1a1d4bcd66e2cb4ea0bc7d64d24c838b8147d503314fb323c"
+  }
+}

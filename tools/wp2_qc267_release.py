@@ -74,14 +74,17 @@ def physical():
         result['native_decision']=data['decision']
         result['result']='refit_required'
     if data['decision']=='routed':
-        actual=read_metrics(folder)
+        split=data.get('placement_slrs')==[2,3]
+        actual=read_metrics(folder,(2,3) if split else (3,))
+        regions=actual['physical_counts_slr0_to_slr3']
         slack={k:float(v) for k,v in (line.split() for line in (folder/'internal-paths.txt').read_text().splitlines())}
         result.update(routed=actual,internal_slack_ns=slack)
-        pass_base=(actual['dsp']==0 and actual['uram']<=292 and actual['bram36_equivalent']<=600 and
+        pass_base=(actual['dsp']==0 and regions['uram'][3]<=292 and regions['bram36_equivalent'][3]<=600 and
                    slack['setup']>=.100 and slack['hold']>=.020 and actual['route_errors']==0 and
                    actual['routable_nets']==actual['routed_nets'])
-        result['passed']=pass_base and actual['lut']<=265000
-        if pass_base and 265000<actual['lut']<=275000:
+        result['passed']=pass_base and regions['lut'][3]<=(255000 if split else 265000)
+        if split: result['placement_slrs']=[2,3]
+        if not split and pass_base and 265000<actual['lut']<=275000:
             result['result']='needs native SLR3 total including two FDE groups and 16 frontend lanes'
     return result
 
@@ -96,6 +99,13 @@ def archive(status):
             *[f'wp2-qc267-first-use-{v}-synth' for v in PHASE_FRONTS if v!='phase'],
             'wp2-qc267-rank-synth','wp2-qc267-rank-xsim',
             'wp2-qc267-rank-carry-synth','wp2-qc267-rank-carry-xsim',
+            'wp2-qc267-tapped-add-xsim','wp2-qc267-tapped-add-ooc',
+            'wp2-qc267-archived-original','wp2-qc267-natural-bch-xsim','wp2-qc267-natural-bch-ooc',
+            'wp2-qc267-natural-bch-block-rom-xsim','wp2-qc267-natural-bch-block-rom-ooc',
+            'wp2-qc267-natural-bch-single-patch-xsim','wp2-qc267-natural-bch-single-patch-ooc',
+            'wp2-qc267-natural-payload-xsim','wp2-qc267-natural-payload-ooc',
+            'wp2-qc267-final-sign-store-xsim','wp2-qc267-final-sign-store-ooc','wp2-qc267-posterior-payload-xsim',
+            'wp2-qc267-byte-syndromes-xsim','wp2-qc267-byte-syndromes-ooc',
             'wp2-qc267-stream-checks-xsim','wp2-qc267-stream-checks-synth',
             'wp2-qc267-stream-terminal-g10-banked-xsim','wp2-qc267-stream-terminal-g10-banked-partitioned-xsim',
             'wp2-qc267-ticket-capacity-g10-t16-xsim','wp2-qc267-ticket-capacity-g10-t11-xsim',
@@ -111,6 +121,8 @@ def archive(status):
             'wp2-qc-recycling-inner-layer12-pinned-local-paired-independent-terminal-xsim',
             'wp2-qc-recycling-inner-layer12-pinned-local-paired-partitioned-ooc']
     directory=ROOT/'build/wp2-delivery'
+    names.extend(p.stem for p in sorted((ROOT/'results').glob('wp2-qc267-linked-*.json')))
+    names.extend(p.stem for p in sorted((ROOT/'results').glob('wp2-qc-recycling-inner-layer10-*-tapped-*.json')))
     directory.mkdir(parents=True,exist_ok=True)
     path=directory/'WP2-QC-267-原生证据.zip'
     manifest={}
@@ -123,18 +135,28 @@ def archive(status):
         add(ROOT/'results/wp2-qc267-release.json','release.json')
         add(ROOT/'docs/WP2-267路整核放行.md','WP2-267路整核放行.md')
         add(ROOT/'sim/vectors/qc267-superframes.json','frozen-superframes.json')
-        for name in names:
-            record=ROOT/'results'/(name+'.json')
-            if not record.exists(): continue
-            data=json.loads(record.read_bytes());folder=ROOT/'build'/name
-            add(record,'receipts/'+record.name)
+        def add_reports(record,folder,prefix,receipt_key):
+            data=json.loads(record.read_bytes())
+            add(record,receipt_key)
             for f,h in data['evidence_sha256'].items():
-                if Path(f).suffix in ('.rpt','.json') or f in ('sim.txt','elab.txt','compile.txt','case.txt',
+                if folder.name=='wp2-qc267-archived-original' or Path(f).suffix in ('.rpt','.json') or f.startswith(('native-before-resume-','native-rtd-after-')) or f in ('sim.txt','elab.txt','compile.txt','case.txt',
                         'word-times.txt','frame-times.txt','passes.txt','received-app.bin','internal-paths.txt','native.txt','native-parts.txt','decision.txt',
                         'native-parts-first-attempt.txt','native-verdict.txt','native-verdict-default737.txt',
                         'native-verdict-first-link.txt','native-stream-terminal.txt',
                         'first-use-ff.txt','ring-uram.txt','uram-registers.txt'):
-                    add(folder/f,name+'/'+f,h)
+                    add(folder/f,prefix+'/'+f,h)
+        for name in names:
+            record=ROOT/'results'/(name+'.json')
+            if record.is_file():
+                add_reports(record,ROOT/'build'/name,name,'receipts/'+record.name)
+        revisions=ROOT/'build/wp2-qc267-revisions'
+        for record in sorted(revisions.glob('*/*/receipt.json')):
+            folder=record.parent
+            if folder.name not in names: continue
+            if identity(folder,json.loads(record.read_bytes()))!=folder.parent.name:
+                raise ValueError('Mismatched archived receiver: '+str(folder))
+            prefix='revisions/'+folder.relative_to(revisions).as_posix()
+            add_reports(record,folder,prefix,prefix+'/receipt.json')
         out.writestr('sha256.json',json.dumps(manifest,indent=2)+'\n')
     path.with_suffix('.tmp').replace(path)
     with ZipFile(path) as out:

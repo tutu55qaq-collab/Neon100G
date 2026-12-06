@@ -3,6 +3,7 @@ from argparse import ArgumentParser
 from array import array
 from collections import Counter, defaultdict
 import json
+import re
 import shutil
 import struct
 import subprocess
@@ -22,6 +23,17 @@ RTL=['rtl/qc_recycling_ram.sv','rtl/qc_recycling_address.sv','rtl/qc_recycling_c
 TOP='rtl/qc_recycling_inner.sv'
 
 
+def map_tapped_updates(work):
+    target=work/'rtl/qc_min_sum_lane.sv'
+    alternate=(work/'rtl/qc267_tapped_add.sv').read_text()
+    body=re.search(r'^module neon_qc267_tapped_add\b[\s\S]*?\bendmodule\b',alternate,re.M)
+    if not body: raise ValueError('Missing validated six/seven-bit carry implementation')
+    selected=body[0].replace('module neon_qc267_tapped_add','module neon_qc_selected_add',1)
+    source,count=re.subn(r'^module neon_qc_selected_add\b[\s\S]*?\bendmodule\b',lambda _:selected,target.read_text(),flags=re.M)
+    if count!=1: raise ValueError('Expected one signed-update implementation')
+    target.write_text(source)
+
+
 def mux(options,phase):
     counts=Counter(x for x in options if x is not None)
     if not counts: return "18'd0"
@@ -35,7 +47,7 @@ def mux(options,phase):
     return select(list(counts))
 
 
-def generate(work,layout,independent=False,local_memory=False,joint_orbits=False,carry_rank=False):
+def generate(work,layout,independent=False,local_memory=False,joint_orbits=False,carry_rank=False,carry_writes=False):
     short_banks=set(chosen(layout)) if local_memory else set()
     fields,spill=graph_paths(**layout.get('schedule',{}))
     extra,_=exceptional_layout(spill,layout.get('schedule',{}),layout.get('pinned_helper_reads',False))
@@ -104,8 +116,21 @@ module neon_qc_recycling_inner(input wire clk,rst,input wire [88:0] issue,first,
             label=f'{kind}_{source}_{d}'
             lines.append(f'    (* shreg_extract="no" *) reg [17:0] {label};always @(posedge clk) {label}<={before};')
             before=label
+    binary=[i for i,entries in sorted(produced.items()) if len(set(entries)-{None})==2]
+    # Five CARRY8s implement eighteen independent selects. Distribute the
+    # bounded population across the fabric rather than spending every carry
+    # site in the first few memory partitions.
+    selected=set(binary[n*len(binary)//1024] for n in range(1024)) if carry_writes and len(binary)>=1024 else set(binary) if carry_writes else set()
+    placements=[]
     for i in range(len(profiles)):
-        lines.append(f'    assign incoming[{i}]={mux(produced[i],"write_phase")};')
+        expression=mux(produced[i],"write_phase")
+        if i in selected:
+            choose=re.fullmatch(r'\((at_phase\(84\'h[0-9a-f]+,write_phase\))\?([^?]+):((?:updated\[\d+\+:18\]|wr_\d+_\d+))\)',expression)
+            if not choose: raise ValueError('Unexpected binary data route '+str(i)+': '+expression)
+            placements.append(f'    wire [17:0] selected{i};neon_qc267_carry_select #(.WIDTH(18)) route_write{i}({choose[1]},{choose[3]},{choose[2]},selected{i});')
+            expression=f'selected{i}'
+        lines.append(f'    assign incoming[{i}]={expression};')
+    lines.extend(placements)
     for j,b in enumerate(layout['blocks']):
         width=10 if b['primitive']=='RAMB18E2' else 11
         if len(b['ports'])!=2: raise ValueError('Unassigned physical block port')
@@ -221,7 +246,7 @@ def check_terminal(work,epochs):
     if digest(work/'physical-app.bin')!=digest(work/'terminal-app.bin'): raise ValueError('Changed actual handshaken payload')
 
 
-def main(mode,independent,paired=False,local_memory=False,epochs=None,pinned=False,terminal=False,joint_orbits=False,pair_slack=8,carry_rank=False):
+def main(mode,independent,paired=False,local_memory=False,epochs=None,pinned=False,terminal=False,joint_orbits=False,pair_slack=8,carry_rank=False,tapped_updates=False,carry_writes=False):
     layout_file,plan=physical_layout(paired,epochs,pinned,pair_slack)
     delay='' if pair_slack==8 else f'delay{pair_slack}-'
     name='wp2-qc-recycling-inner-'+(f'layer{epochs}-' if epochs else '')+delay+('pinned-' if pinned else '')+('joint-' if joint_orbits else '')+('carry-' if carry_rank else '')+('local-' if local_memory else '')+('paired-' if paired else '')+('independent-' if independent else '')+('terminal-' if terminal else '')+mode
@@ -234,8 +259,13 @@ def main(mode,independent,paired=False,local_memory=False,epochs=None,pinned=Fal
         'tools/wp2_qc_recycling_fabric.py','tools/wp2_qc_recycling_control.py','results/wp2-qc-base.txt']
     if local_memory: files+=['tools/wp2_qc_recycling_front.py']
     if terminal: files+=BACKEND_RTL+['sim/qc_sample_terminal.sv']
+    if tapped_updates:
+        name=name.replace('carry-','carry-tapped-')
+        files+=['rtl/qc267_tapped_add.sv']
+    if carry_writes: name=name.replace('tapped-','tapped-routes-')
     work=stage(name,files)
-    layout=json.loads(layout_file.read_bytes());write_geometry(work,layout);generate(work,layout,independent,local_memory,joint_orbits,carry_rank)
+    if tapped_updates: map_tapped_updates(work)
+    layout=json.loads(layout_file.read_bytes());write_geometry(work,layout);generate(work,layout,independent,local_memory,joint_orbits,carry_rank,carry_writes)
     if mode=='prepare':
         print(work,flush=True)
         return
@@ -279,7 +309,11 @@ if __name__=='__main__':
     parser.add_argument('--pin-helper',action='store_true')
     parser.add_argument('--joint-orbits',action='store_true')
     parser.add_argument('--carry-rank',action='store_true')
+    parser.add_argument('--tapped-updates',action='store_true',help='use the validated spare carry taps for all signed check updates')
     parser.add_argument('--pair-slack',type=int,default=8,help='maximum local port retiming on each side in clocks')
     parser.add_argument('--terminal',action='store_true',help='sample real final pins; pass the first two received words through BCH, CRC and the application port')
-    args=parser.parse_args();local=bool(args.local_memory or args.permuted_epochs or args.joint_orbits)
-    main(args.mode,args.independent or args.paired or local or args.terminal,args.paired or local,local,args.permuted_epochs,args.pin_helper,args.terminal,args.joint_orbits,args.pair_slack,args.carry_rank)
+    parser.add_argument('--carry-writes',action='store_true',help='use at most 5120 additional carry sites for fixed binary posterior routes')
+    args=parser.parse_args()
+    if args.carry_writes: args.tapped_updates=True
+    local=bool(args.local_memory or args.permuted_epochs or args.joint_orbits)
+    main(args.mode,args.independent or args.paired or local or args.terminal,args.paired or local,local,args.permuted_epochs,args.pin_helper,args.terminal,args.joint_orbits,args.pair_slack,args.carry_rank or args.tapped_updates,args.tapped_updates,args.carry_writes)

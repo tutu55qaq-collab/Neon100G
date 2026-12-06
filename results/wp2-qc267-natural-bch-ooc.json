@@ -1,0 +1,42 @@
+{
+  "source": "Vivado 2019.1 SLR2 place and route of the complete 16-slot natural-order gatherer",
+  "geometry": {
+    "banks": 32,
+    "ticket_halves": 2,
+    "logical_tickets": 16,
+    "prefetch_cycles": 3,
+    "scan_cycles": 128,
+    "valid_bits": 58112,
+    "exception_bytes": 42
+  },
+  "resources": {
+    "lut": 8147.0,
+    "lutram": 336.0,
+    "ff": 5434.0,
+    "uram": 0.0,
+    "bram36": 32.0,
+    "dsp": 0.0
+  },
+  "internal_ns": {
+    "setup": "0.345",
+    "hold": "0.062"
+  },
+  "application_port_measured": false,
+  "inputs_sha256": {
+    "rtl/qc267_natural_bch.sv": "26604793b0e13e783b9fc47d8c5e2117794729f1e1d4ab81f930ca1faa00f79c",
+    "sim/tb_qc267_natural_bch.sv": "e835c03d600b341c764ffa1492a737d2a91741c1cde2b0d44aacc629e43fcd29",
+    "vivado/qc267_natural_bch.tcl": "fdb1259a9f65b6877caedf36d5c6a69cfd8d95b79b844d8f77bdc8026b27e505",
+    "vivado/internal-clock.xdc": "38b522959d798ae06d2ddf00ac8347206895bc8a32b5e643c7d54771b106cf13",
+    "tools/wp2_qc267_natural_bch.py": "cba2703e9a9518ffe8127600674e6b9c5e6265a2d6a6c26f9b151849f2e2d89e",
+    "rtl/qc267_natural_tables.svh": "2b5d1a1b65a0e3e7b6377673c929694a241336ace9f2b4f1ed6c452686d9d5fe"
+  },
+  "evidence_sha256": {
+    "native.txt": "fc3f9aa024704a3c0281f186d0685b2eb964f7b75d72cc9ebdd0bddcec57e818",
+    "utilization.rpt": "3b598de8efc56d20b7920a881f882b1ee56593591a9b4a33cd73a1fad90ec13d",
+    "route.rpt": "7547f5553227f0c956945838b45605ca7e90f62c36a8d5c278e5f91453d02290",
+    "timing.rpt": "0b4fc8466cbc3240c6e2aa8fe46460c2c347f36a1b4f37b25c932299a3d71bb0",
+    "internal-paths.txt": "382360549910e0b601a13e0f8c72614c7a8cf16a0d4374da1f2727162b4b0835",
+    "drc.rpt": "817a4aab970e5a7031581eecccbc959379324097c791237c2eb7190a7823870f",
+    "natural.dcp": "e3482e383f6d86596840cc229a3e1c65f6532280134803e074e9beb097d2d94e"
+  }
+}

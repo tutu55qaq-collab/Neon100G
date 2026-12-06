@@ -8,7 +8,7 @@ struct RowReceiver:QcBch {
     bool forced,capture;
     uint8_t stop_flags=0;
     Bits outer_bits;
-    RowReceiver(const std::vector<int>& rows,bool six,bool keep):QcBch(six?6:7,true,6,true,31,rows),forced(six),capture(keep) {}
+    RowReceiver(const std::vector<int>& rows,bool six,bool keep,int cap):QcBch(six?6:7,true,6,true,cap,rows),forced(six),capture(keep) {}
     DecodeResult decode(const Soft& samples) {return QcBch::decode(samples,capture?&outer_bits:nullptr,!forced,1,&stop_flags);}
 };
 
@@ -18,7 +18,9 @@ int main(int argc,char** argv) {
     while(f>>row) rows.push_back(row);
     if(rows.size()!=29) return 2;
     bool capture=argc==5 && std::string(argv[4])=="capture";
-    RowReceiver receiver(rows,std::stoi(argv[3])!=0,capture);
+    bool clip15=argc==5 && std::string(argv[4])=="clip15";
+    if(argc==5 && !capture && !clip15) return 2;
+    RowReceiver receiver(rows,std::stoi(argv[3])!=0,capture,clip15?15:31);
     std::ofstream passes("passes.bin",std::ios::binary);
     std::ofstream flags("stop-flags.bin",std::ios::binary);
     std::ofstream channel,outer,terminal;

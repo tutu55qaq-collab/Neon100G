@@ -1,0 +1,39 @@
+{
+  "source": "Native XSim from scalar final check-update pins through live tagged BRAM to two natural columns",
+  "words": 24,
+  "checked_bits": 1572864,
+  "natural_bit_mismatches": 0,
+  "geometry": {
+    "columns": 256,
+    "word_lanes": 3,
+    "tickets_per_lane": 16,
+    "banks_per_stripe": 14,
+    "max_local_alignment": 5,
+    "normal_bits_per_column": 252,
+    "quarter_end_bits": 4
+  },
+  "inputs_sha256": {
+    "rtl/qc267_sign_store.sv": "7e661c65cdf8660c8938dc60ace50e812c9f4977327b7826ddf44014376fda14",
+    "sim/tb_qc267_sign_store.sv": "b24b99d1c24b66d3efd13f351aed1cb95b0cda0eb5115b46f824ad8da21328f4",
+    "vivado/qc267_natural_bch.tcl": "fdb1259a9f65b6877caedf36d5c6a69cfd8d95b79b844d8f77bdc8026b27e505",
+    "vivado/internal-clock.xdc": "38b522959d798ae06d2ddf00ac8347206895bc8a32b5e643c7d54771b106cf13",
+    "tools/wp2_qc267_sign_store.py": "1a13f9517bc11ba4e94b5991ba3fe1605b4c5b4e33922a0c23e661c621cccc25",
+    "tools/wp2_qc267_stream_checks.py": "ce21a5ac55ac672319917daf16c0ff409d7ec17115e383774913c9df79f5a1e1",
+    "tools/wp2_qc267_natural_bch.py": "a2f4db1dc2ac8217f34656c75c40c3fff4ca93c93d18442a1103794eba1430db",
+    "tools/wp2_qc267_geometry.py": "1c9010cdc38e994300347f40e9202cf4e0e4e1d5e77ce05f97f030fa106cd723",
+    "tools/wp2_qc_recycling_awgn.py": "cd7e96e95411b75d6d7f4ce32e0d4a3461a43f488080eae4d8f0b32c3c999ae4",
+    "tools/wp2_qc_recycling_fabric.py": "f76ba9cd3c193e5c7c1df87ed713162405131fa69cd857074ab66b5ab5408046",
+    "results/wp2-qc-base.txt": "727cc50cef95733e434111894f64acb3ea6708b21bb4e900da9a9a72de627a82",
+    "sim/vectors/qc267-superframes.json": "a58472d9b90a8e3a0be5e62ce5293e1d6ccf4e51638d9b5500cf5ed3cd042f51",
+    "rtl/qc267_sign_layout.svh": "7ca491832251dc2e28a41c3cecff196182ad70d1399c4cba7fbfc1bc0b5bbed9"
+  },
+  "evidence_sha256": {
+    "compile.txt": "b250bf906d205394084a85bc52efdc6631c7da8c7c00c84a40e9afdb89b19037",
+    "elab.txt": "0ffabb9d0bfff60ef19b218577f3bf68dc35548c8a4d99e4d753c32600db118d",
+    "sim.txt": "ff9ac86dc3acfbed7270959cf5a8ceab473334aeac9d96e52d63252e184d9fa6",
+    "pins.hex": "1c958e08985cf5c1fda3e8499137ee7595b73858edb884f0c9649a833ac93f58",
+    "columns.hex": "18a0d0fb74a6d74c1ab6fbb8ae1ee27b5439f9a47b833ec7778b9d19d378c86f",
+    "requests.txt": "337a5e56d6a27d52097aa1bf603ea6d2afc2ffa80d023a8d6e1cfae486e25f65",
+    "geometry.bin": "4e609967d53147813b41fc600197fe06a88be49b4848c67c2290bb8529f30917"
+  }
+}

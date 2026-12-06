@@ -131,7 +131,7 @@ def await_terminal(work,cache,paths):
     shutil.copyfile(proof,work/'terminal-partition-proof.json')
 
 
-def implement(work,identity,inner,cache=None,wait_terminal=False):
+def implement(work,identity,inner,cache=None,wait_terminal=False,split=False):
     if inner is None or not inner.is_dir(): raise ValueError('Specify the native pinned 12-visit inner directory')
     core_files=[*CORE,'rtl/qc_recycling_pair_ram.sv','rtl/qc_recycling_wide_ram.sv',TOP]
     if (work/'rtl/qc267_joint_orbit.sv').is_file(): core_files.append('rtl/qc267_joint_orbit.sv')
@@ -181,7 +181,7 @@ def implement(work,identity,inner,cache=None,wait_terminal=False):
     if digest(work/'frozen-inner.dcp')!=checkpoint_sha: raise ValueError('Changed checkpoint while copying')
     error=None
     try:
-        run_synthesis(work,TCL,['link'])
+        run_synthesis(work,TCL,['link','split'] if split else ['link'])
     except RuntimeError as exc:
         error=str(exc)
     files=build_inputs(work)+[TCL,'vivado/internal-clock.xdc','tools/wp2_qc267_impl.py']
@@ -191,21 +191,23 @@ def implement(work,identity,inner,cache=None,wait_terminal=False):
               'terminal-partition-proof.json','stream-terminal-parts.json','native-stream-terminal.txt',
               'stream-terminal-hierarchy.rpt','neon_qc267_bch_banks.rpt','neon_qc267_stream_checks.rpt',
               'linked-utilization.rpt','linked-hierarchy.rpt',
-              'optimized-utilization.rpt','hierarchy.rpt','decision.txt','pblock-demand.rpt','internal-paths.txt',
+              'optimized-utilization.rpt','hierarchy.rpt','decision.txt','pblock-demand.rpt','boundary-demand.rpt',
+              'slr2-pblock-demand.rpt','slr3-pblock-demand.rpt','internal-paths.txt',
               'internal-setup.rpt','internal-hold.rpt','route.rpt','timing.rpt','drc.rpt','utilization.rpt',
               'linked-receiver.dcp','routed-receiver.dcp']+[m+'.rpt' for m in PARTS]
     logs=[f for f in possible if (work/f).is_file()]
     status=(work/'decision.txt').read_text().strip() if (work/'decision.txt').is_file() else 'native_error'
     record=dict(source='Vivado 2019.1 complete linked 267-lane QC+BCH production receiver, including real stop and ordered payload',
         production_sha256=identity,inner_checkpoint_sha256=checkpoint_sha,part='xcvu13p-flga2577-2-i',
-        clock_ns=3.2,decision=status,route_gate=False,tool_error=error,
+        clock_ns=3.2,placement_slrs=[2,3] if split else [3],decision=status,route_gate=False,tool_error=error,
         matched_reachable_inner_modules=sorted(production),files_with_only_unreferenced_differences=unused_source_differences,
         utilization={p:utilization(work/p) for p in ('linked-utilization.rpt','optimized-utilization.rpt') if p in logs})
     if status=='routed':
-        phys=read_metrics(work)
+        phys=read_metrics(work,(2,3) if split else (3,))
         slack=dict(line.split() for line in (work/'internal-paths.txt').read_text().splitlines())
-        record.update(routed=phys,internal_slack_ns=slack,route_gate=(phys['lut']<=265000 and phys['dsp']==0 and
-            phys['uram']<=292 and phys['bram36_equivalent']<=600 and phys['routable_nets']==phys['routed_nets'] and
+        region=phys['physical_counts_slr0_to_slr3']
+        record.update(routed=phys,internal_slack_ns=slack,route_gate=(region['lut'][3]<=(255000 if split else 265000) and phys['dsp']==0 and
+            region['uram'][3]<=292 and region['bram36_equivalent'][3]<=600 and phys['routable_nets']==phys['routed_nets'] and
             phys['route_errors']==0 and float(slack['setup'])>=.100 and float(slack['hold'])>=.020))
     publish_receiver('wp2-qc267-full-ooc',work,files,logs,record)
     if error: raise RuntimeError(error)

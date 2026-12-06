@@ -1,0 +1,122 @@
+{
+  "source": "Native linked 267-lane receiver and two intentionally stopped native XSim runs",
+  "production_sha256": "96fdbee6602ebd9f2f7048818636b92f29b783120ac1d989a667a3a066b2c949",
+  "linked": {
+    "lut": 603263.0,
+    "lutram": 4480.0,
+    "ff": 1489047.0,
+    "uram": 292.0,
+    "bram36": 664.5,
+    "dsp": 0.0
+  },
+  "cases": {
+    "forced": {
+      "completed_frames": 11,
+      "known_bytes_at_last_handshake": 38764,
+      "captured_prefix_bytes": 36864,
+      "captured_prefix_errors": 0,
+      "ordered_words": [
+        [
+          0,
+          6385,
+          6
+        ],
+        [
+          1,
+          6553,
+          6
+        ],
+        [
+          2,
+          6721,
+          6
+        ],
+        [
+          3,
+          6889,
+          6
+        ],
+        [
+          4,
+          7057,
+          6
+        ],
+        [
+          5,
+          7225,
+          6
+        ]
+      ],
+      "complete_superframe": false
+    },
+    "adaptive": {
+      "completed_frames": 10,
+      "known_bytes_at_last_handshake": 35240,
+      "captured_prefix_bytes": 32768,
+      "captured_prefix_errors": 0,
+      "ordered_words": [
+        [
+          0,
+          5377,
+          5
+        ],
+        [
+          1,
+          6553,
+          6
+        ],
+        [
+          2,
+          6721,
+          6
+        ],
+        [
+          3,
+          6889,
+          6
+        ],
+        [
+          4,
+          7057,
+          6
+        ],
+        [
+          5,
+          8233,
+          7
+        ]
+      ],
+      "complete_superframe": false
+    }
+  },
+  "seed": 28570723,
+  "linked_checkpoint_sha256": "3945347ef4268357d36251c10f435735f3a29a32e2242a3f0eac4c93de6e08ea",
+  "routed": false,
+  "full_rate_qualified": false,
+  "same_digest_release": false,
+  "inputs_sha256": {
+    "tools/wp2_qc267_stopped_baseline.py": "07b9e6b5ee9ae10ddae7f607e589e17ec7d315b1226e7e2e78ae5801474ed64a",
+    "sim/tb_qc267_receiver.sv": "d5c40d3942f48a8c2706884d672b191979a530208374fa8bdae746cb5f0ba215",
+    "sim/vectors/qc267-superframes.json": "a58472d9b90a8e3a0be5e62ce5293e1d6ccf4e51638d9b5500cf5ed3cd042f51"
+  },
+  "evidence_sha256": {
+    "forced-sim.txt": "ed137da2aa77b441b7ae293db9a8abb4b7ef38dc96fa829f3d1a00f353b269f6",
+    "forced-word-times.txt": "d80d8bdcb63c767ad945375c0b2cd7c7bc2aa071f6f273482b930d26b985ca10",
+    "forced-frame-times.txt": "6e29624a0722b58c6ebee4fb87fd6cb5f864d16831a3382138e1cfda73facc2d",
+    "forced-received-app.bin": "4acc2632b801d5d5be7c5bcbc13cd80e17e0c123911c496289295fbf13add006",
+    "forced-case.txt": "8a39fa6e2e85ac497134daa8c1916128c6cc0b27287646f7fdac12bb7c33b011",
+    "forced-production.json": "a405845dfd489ac9295564f8ae798f6d44804b2c69e125cf3385e37d1e0a3230",
+    "adaptive-sim.txt": "acb28d754fb3e21eac8f9ed0c755bf7299aa44b60ef189c4622b8c7b6257b8b7",
+    "adaptive-word-times.txt": "3de640bc39254afa68b5a408fc4f2326d0587b8872918e93524f17deffc212f8",
+    "adaptive-frame-times.txt": "31ec774df1eb6dee184c436d1e120cbd218dc568af20cc01745b96bd0db84ac4",
+    "adaptive-received-app.bin": "ccb40be7ca107fe193a25d693c1717f4dc42f179fe0cf263ad11a183aafbe111",
+    "adaptive-case.txt": "120f3420473a69d3db63e0e8134029999d0651c9e67859f9dee89f3f451f6021",
+    "adaptive-production.json": "a405845dfd489ac9295564f8ae798f6d44804b2c69e125cf3385e37d1e0a3230",
+    "original-native.txt": "2efc06c8613dabdddd3368b54b14284610f214f19be066ecdd31e379800eef2f",
+    "original-linked-utilization.rpt": "a6f19baff4eb4d13637538658c23c90f0420441ca44cfa44f5f143cb7a57770f",
+    "original-linked-hierarchy.rpt": "ddca6354fa15fd876607dadff456bb38be1e9f6a080d56420027571f5fc56f64",
+    "original-production.json": "a405845dfd489ac9295564f8ae798f6d44804b2c69e125cf3385e37d1e0a3230",
+    "stopped.json": "02d22f1b84703d98781ad4fd133673159f5dbe6532b2a0f281f17c76afb80b65",
+    "seventh-round-witness.json": "3fe19e7b4e1faf597fb6025300d32101278ef093ffc6cff40bfa52bef7b951a5"
+  }
+}

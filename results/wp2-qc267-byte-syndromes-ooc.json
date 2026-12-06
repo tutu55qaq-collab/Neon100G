@@ -1,0 +1,33 @@
+{
+  "source": "Vivado 2019.1 SLR2 routed 57-lane eight-bit BCH syndrome engine with serialized GF output",
+  "resources": {
+    "lut": 3762.0,
+    "lutram": 0.0,
+    "ff": 5624.0,
+    "uram": 0.0,
+    "bram36": 0.0,
+    "dsp": 0.0
+  },
+  "internal_ns": {
+    "setup": "0.569",
+    "hold": "0.063"
+  },
+  "inputs_sha256": {
+    "rtl/qc267_byte_syndromes.sv": "06ef6acec165e30dc4a39207f66a2fcfc99f0db6f5e497d67bf5b76c9d2aebdd",
+    "sim/tb_qc267_byte_syndromes.sv": "7f73ddec150e0e5ce6331d74dc908d18e36c0ec3e6201c53db6490934c5cf806",
+    "tools/wp2_qc267_byte_syndromes.py": "fabbff127b64abe4c19de6ff59ff8ee11386f4cab4d3cd37e12990569c43ca20",
+    "vivado/qc267_natural_bch.tcl": "086494bc3a7230d58022c0a51753992371c42a05c5f0877e4e66ed7a0cc1c36f",
+    "vivado/internal-clock.xdc": "38b522959d798ae06d2ddf00ac8347206895bc8a32b5e643c7d54771b106cf13",
+    "rtl/qc267_byte_gf.svh": "45394fb8d94e2685e1b45ce35d05f4ea0061a9aa24873de03016cb146ff1e4c3"
+  },
+  "evidence_sha256": {
+    "native.txt": "71290f424d4d27884e3fd74f92463b60bb6162d9406d3b5899d7b119fd050ed0",
+    "synthesized.rpt": "c58f180aa189a56bfe179fa5d98a083243a4343e2355b279982459fcfcb29d66",
+    "utilization.rpt": "0d79d13987a281c884c6ababb496e7df47bd4474c0ce2f8c9a7cf2d865fee770",
+    "route.rpt": "e9f93f0d23061422f23159eba4ef26fdbc8c43474bf6f155b5994c4c23b30b6f",
+    "timing.rpt": "253fbe6a38145b7e1a6d5301bc9264e0c84078b243c39c0ac21dfb08b64b3098",
+    "drc.rpt": "26cc7127cc5c335462c34cb4e3861dff0885a9e7a3a8419887d870b88dac3340",
+    "internal-paths.txt": "a97f909c7632bbaa06d30f784314ac607220b1ddd18f2e30ffbd34fad08dce21",
+    "natural.dcp": "ef68113c162db50db3e551bb6c62752421e5d0abe5bf745eff0370c101fda8cb"
+  }
+}

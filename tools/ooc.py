@@ -6,7 +6,7 @@ import re
 import shutil
 from common import DEFAULT_BIN, GROUP_RTL, MIXED_RTL, ROOT, digest, run_tool, stage
 
-def read_metrics(work):
+def read_metrics(work, allowed_slrs=(3,)):
     timing = (work / "timing.rpt").read_text(errors="replace")
     pattern = (r"WNS\(ns\)\s+TNS\(ns\)[^\n]*\n\s*[-\s]+\n\s*"
                r"([-\d.]+)\s+([-\d.]+)\s+(\d+)\s+(\d+)\s+"
@@ -41,11 +41,11 @@ def read_metrics(work):
             raise ValueError(f"Missing per-SLR counts for {label}")
         number = float if key=="bram36_equivalent" else int
         values = [number(x.replace(",","")) for x in counts]
-        if values != [0,0,0,metrics[key]]:
-            raise ValueError(f"{label} distribution differs from the SLR3 constraint: {values}")
+        if sum(values)!=metrics[key] or any(value for i,value in enumerate(values) if i not in allowed_slrs):
+            raise ValueError(f"{label} distribution outside SLRs {allowed_slrs}: {values}")
         regions[key] = values
     metrics["physical_counts_slr0_to_slr3"] = regions
-    metrics["dsp_slr"] = "SLR3"
+    metrics["dsp_slr"] = "SLR3" if allowed_slrs==(3,) else [i for i,n in enumerate(regions['dsp']) if n]
     drc = (work / "drc.rpt").read_text(errors="replace")
     total = re.search(r"Violations found:\s*([\d,]+)", drc)
     rules = re.findall(r"^\|\s*([A-Z][\w-]*-\d+)\s*\|\s*([^|]+?)\s*\|[^|]+\|\s*([\d,]+)\s*\|", drc, re.M)

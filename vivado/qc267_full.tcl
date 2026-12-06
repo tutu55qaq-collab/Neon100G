@@ -2,6 +2,7 @@ if {[version -short] ne "2019.1"} {error "Expected Vivado 2019.1"}
 set part xcvu13p-flga2577-2-i
 set_param general.maxThreads 2
 set mode [lindex $argv 0]
+set split [expr {[lindex $argv 1] eq "split"}]
 set tops {neon_qc267_first_use neon_qc267_final_signs neon_qc267_retirement neon_qc_parallel_payload}
 set cells {input_banks terminal ordered backend}
 proc list_file {name} {
@@ -53,8 +54,18 @@ proc demand {report label} {
     return [string map {, ""} $v]
 }
 set report optimized-utilization.rpt
-if {[demand $report {CLB LUTs}]>275000 || [demand $report URAM]>292 ||
-    [demand $report {Block RAM Tile}]>600 || [demand $report DSPs]>0} {
+set core_lut [demand $report {CLB LUTs}]
+set core_uram [demand $report URAM]
+set core_bram [demand $report {Block RAM Tile}]
+if {$split} {
+    set boundary [get_cells -quiet {input_banks backend aligner}]
+    if {[llength $boundary]!=3} {error "Incomplete SLR2 boundary roots: $boundary"}
+    report_utilization -cells $boundary -file boundary-demand.rpt
+    set core_lut [expr {$core_lut-[demand boundary-demand.rpt {CLB LUTs}]}]
+    set core_uram [expr {$core_uram-[demand boundary-demand.rpt URAM]}]
+    set core_bram [expr {$core_bram-[demand boundary-demand.rpt {Block RAM Tile}]}]
+}
+if {$core_lut>($split ? 255000 : 275000) || $core_uram>292 || $core_bram>600 || [demand $report DSPs]>0} {
     set status "refit_required"
 } else {
     # The inner DCP can carry its standalone constraint into the new cell.
@@ -63,7 +74,22 @@ if {[demand $report {CLB LUTs}]>275000 || [demand $report URAM]>292 ||
     create_pblock qc267_slr3
     set region [get_pblocks qc267_slr3]
     resize_pblock $region -add {CLOCKREGION_X0Y12:CLOCKREGION_X7Y15}
-    add_cells_to_pblock $region [get_cells -hier -filter {IS_PRIMITIVE && REF_NAME != VCC && REF_NAME != GND}]
+    set atoms [get_cells -hier -filter {IS_PRIMITIVE && REF_NAME != VCC && REF_NAME != GND}]
+    if {$split} {
+        create_pblock qc267_slr2
+        set adjacent [get_pblocks qc267_slr2]
+        resize_pblock $adjacent -add {CLOCKREGION_X0Y8:CLOCKREGION_X7Y11}
+        set left [filter $atoms {NAME =~ input_banks/* || NAME =~ backend/* || NAME =~ aligner/*}]
+        set right [filter $atoms {NAME !~ input_banks/* && NAME !~ backend/* && NAME !~ aligner/*}]
+        if {![llength $left] || ![llength $right] || [llength $atoms]!=[llength $left]+[llength $right]} {
+            error "Incomplete or overlapping physical assignment"
+        }
+        add_cells_to_pblock $adjacent $left
+        add_cells_to_pblock $region $right
+        set_property IS_SOFT 0 $adjacent
+        report_utilization -pblocks $adjacent -file slr2-pblock-demand.rpt
+        report_utilization -pblocks $region -file slr3-pblock-demand.rpt
+    } else {add_cells_to_pblock $region $atoms}
     set_property IS_SOFT 0 $region
     report_utilization -pblocks $region -file pblock-demand.rpt
     set_clock_uncertainty -hold 0.050 [get_clocks compute]

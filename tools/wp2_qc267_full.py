@@ -12,7 +12,7 @@ from wp2_hardware import publish
 from wp2_qc267_geometry import PHASE_FRONTS,write_interfaces
 from wp2_qc_parallel import RTL as BACK
 from wp2_qc_recycling_awgn import physical_layout, write_geometry
-from wp2_qc_recycling_inner import RTL as CORE, TOP, generate
+from wp2_qc_recycling_inner import RTL as CORE, TOP, generate, map_tapped_updates
 
 
 GENERATED = [TOP,'rtl/qc267_first_use.sv','rtl/qc267_final_signs.sv']
@@ -44,6 +44,7 @@ def build_inputs(work):
     extra=['tools/wp2_qc267_tiles.py'] if (work/'tools/wp2_qc267_tiles.py').exists() else []
     if (work/'tools/wp2_qc267_stream_checks.py').exists(): extra.append('tools/wp2_qc267_stream_checks.py')
     if (work/'tools/wp2_qc267_bch_banks.py').exists(): extra.append('tools/wp2_qc267_bch_banks.py')
+    if (work/'rtl/qc267_tapped_add.sv').exists(): extra.append('rtl/qc267_tapped_add.sv')
     return [*manifest['files'],*GENERATOR,*extra]
 
 
@@ -62,11 +63,11 @@ def publish_receiver(name,work,files,logs,result):
     publish(name,work,files,logs,result)
 
 
-def sources(work,front='capture',joint_orbits=False,groups=12,slots=16,pair_slack=8,carry_rank=False,stream_checks=False,banked_hard=False):
+def sources(work,front='capture',joint_orbits=False,groups=12,slots=16,pair_slack=8,carry_rank=False,stream_checks=False,banked_hard=False,carry_writes=False):
     layout_file, _ = physical_layout(True,groups,True,pair_slack)
     layout = json.loads(layout_file.read_bytes())
     write_geometry(work,layout)
-    generate(work,layout,independent=True,local_memory=True,joint_orbits=joint_orbits,carry_rank=carry_rank)
+    generate(work,layout,independent=True,local_memory=True,joint_orbits=joint_orbits,carry_rank=carry_rank,carry_writes=carry_writes)
     geometry = write_interfaces(work,layout['schedule'],tiled=False if front=='capture' else front,
                                 slots=slots,stream_checks=stream_checks,banked_hard=banked_hard)
     if groups!=12 or slots!=16:
@@ -130,7 +131,9 @@ def simulate(work,identity,case,words):
     measured={k:int(v) for k,v in re.findall(r'(\w+)=(\d+)',match[1])}
     if digest(work/'app.bin')!=digest(work/'received-app.bin'): raise ValueError('Application SHA mismatch')
     rate=2.5*measured['window_bytes']/measured['window_cycles']
-    release=(words==255 and measured['frames']==512 and measured['stalls']==0 and rate>=104)
+    expected_frames=min(512,words*56972//(3536*8))
+    functional=(measured['frames']==expected_frames and measured['stalls']==0 and rate>=104)
+    release=words==255 and functional
     logs=['compile.txt','elab.txt','sim.txt','case.txt','app.bin','ingress.txt','received-app.bin',
           'word-times.txt','frame-times.txt','passes.txt','production.json']
     if (work/'elaboration.json').is_file(): logs.append('elaboration.json')
@@ -138,8 +141,9 @@ def simulate(work,identity,case,words):
         production_sha256=identity,frozen_source=stimulus,seed=28570723,pre_fec_target=.0165 if adaptive else .016,
         measured=measured,steady_gbps=rate,input_window_gbps=2.5*measured['bytes']/measured['input_ticks'],
         first_to_last_app_gbps=2.5*measured['bytes']/(measured['ticks']-measured['first_app']),
-        reset_to_last_gbps=2.5*measured['bytes']/measured['ticks'],known_byte_errors=0,gate_pass=release))
-    return words!=255 or release
+        reset_to_last_gbps=2.5*measured['bytes']/measured['ticks'],known_byte_errors=0,gate_pass=release,
+        short_window_pass=(functional if words==16 else None)))
+    return functional if words in (16,255) else True
 
 
 def run_cases(work,identity,selection,words):
@@ -170,16 +174,21 @@ def main():
     parser.add_argument('--inner',type=Path,help='identical pinned partition build for native checkpoint linking')
     parser.add_argument('--joint-orbits',action='store_true',help='encode regular posterior port increments jointly')
     parser.add_argument('--carry-rank',action='store_true',help='use dedicated carry taps to select the two normalized minima')
+    parser.add_argument('--tapped-updates',action='store_true',help='include both the carry minimum tree and six/seven-bit tapped signed updates')
     parser.add_argument('--stream-checks',action='store_true',help='reduce QC syndromes at the final edge updates and share the sixth-pass BCH probe')
     parser.add_argument('--banked-hard',action='store_true',help='gather the 57 BCH groups in local dual-port sign banks')
     parser.add_argument('--groups',type=int,choices=(10,11,12),default=12,help='number of independent feedback visits before reusing a physical context')
     parser.add_argument('--input-slots',type=int,choices=(8,16),default=16,help='whole received words retained in the first-use banks')
     parser.add_argument('--pair-slack',type=int,default=8,choices=range(84),metavar='0..83')
     parser.add_argument('--parts-cache',type=Path,help='previous completed native receiver partitions with their production manifest')
+    parser.add_argument('--slr2-boundary',action='store_true',help='place the ingress banks and checked BCH output in SLR2, and the remaining receiver in SLR3')
+    parser.add_argument('--carry-writes',action='store_true',help='map the bounded binary posterior write routes in both native flows')
     parser.add_argument('--wait-terminal-cache',action='store_true',help='wait for a matching terminal partition already being synthesized in the specified cache')
     parser.add_argument('--resume-ooc',type=Path,help='resume the frozen full-link job after terminal partition recovery')
     parser.add_argument('--resume-sim',type=Path,help='reuse a completed elaboration of this exact production RTL and testbench')
     args=parser.parse_args()
+    if args.carry_writes: args.tapped_updates=True
+    if args.tapped_updates: args.carry_rank=True
     if args.banked_hard: args.stream_checks=True
     if args.wait_terminal_cache and (args.mode!='ooc' or not args.parts_cache):
         parser.error('A pending terminal partition requires OOC and --parts-cache')
@@ -207,14 +216,16 @@ def main():
     if args.stream_checks: extra+=['tools/wp2_qc267_stream_checks.py']
     if args.banked_hard: extra+=['tools/wp2_qc267_bch_banks.py']
     if args.banked_hard and args.mode=='ooc': extra+=['tools/wp2_qc267_stream_parts.py','vivado/qc267_stream_terminal_parts.tcl']
+    if args.tapped_updates: extra+=['rtl/qc267_tapped_add.sv']
     rtl=design_files(args.front,args.joint_orbits,args.carry_rank,args.stream_checks)
     work=stage(f'wp2-qc267-{args.mode}-{args.case}-{args.words}',rtl+GENERATOR+[BENCH,*extra])
-    identity=sources(work,args.front,args.joint_orbits,args.groups,args.input_slots,args.pair_slack,args.carry_rank,args.stream_checks,args.banked_hard)
+    if args.tapped_updates: map_tapped_updates(work)
+    identity=sources(work,args.front,args.joint_orbits,args.groups,args.input_slots,args.pair_slack,args.carry_rank,args.stream_checks,args.banked_hard,args.carry_writes)
     print(f'267-lane production SHA256 {identity}',flush=True)
     if args.mode=='prepare': return
     if args.mode=='ooc':
         from wp2_qc267_impl import implement
-        implement(work,identity,args.inner,args.parts_cache,args.wait_terminal_cache)
+        implement(work,identity,args.inner,args.parts_cache,args.wait_terminal_cache,split=args.slr2_boundary)
         return
     files=[p for p in json.loads((work/'production.json').read_bytes())['files'] if p.endswith('.sv')]
     glbl=DEFAULT_BIN.parent/'data/verilog/src/glbl.v'

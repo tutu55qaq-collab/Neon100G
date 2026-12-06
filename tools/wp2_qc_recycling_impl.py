@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import re
 import shutil
+from zipfile import ZipFile
 
 from common import DEFAULT_BIN, ROOT, digest, run_synthesis, run_tool, stage
 from ooc import read_metrics
@@ -78,6 +79,9 @@ def partition(work,packed=False):
     unit = TRIPLET.search(source).start()
     header = source[:start]
     selects = dict((int(i), expr) for i, expr in re.findall(r'    assign incoming\[(\d+)\]=(.*);', source[start:addr]))
+    selected_routes={int(i):line for line,i in re.findall(r'^(    wire \[17:0\] selected(\d+);neon_qc267_carry_select .*?;)$',source[start:addr],re.M)}
+    if set(selected_routes)!={i for i,expr in selects.items() if expr==f'selected{i}'}:
+        raise ValueError('Missing a selected write path')
     port_count=int(re.search(r'previous\[0:(\d+)\]',header)[1])+1
     if port_count not in (2530,2548) or set(selects) != set(range(port_count)):
         raise ValueError('Incomplete physical posterior writes')
@@ -115,7 +119,8 @@ def partition(work,packed=False):
         if set(ids)!=write_ids:
             raise ValueError('Mismatch between bank write and read fields')
         covered.extend(ids)
-        equations = ''.join(f'    wire [17:0] in{i}={selects[i]};\n' for i in ids)
+        equations = ''.join(selected_routes[i]+'\n' for i in ids if i in selected_routes)
+        equations += ''.join(f'    wire [17:0] in{i}={selects[i]};\n' for i in ids)
         equations, origin = split_bus(equations,WRITE_SOURCE,'from_checks')
         body = re.sub(r'incoming\[(\d+)\]',lambda m:'in'+m[1],body)
         index = {v:j for j,v in enumerate(ids)}
@@ -151,7 +156,47 @@ def partition(work,packed=False):
     return modules, shell
 
 
-def main(snapshot,mode,cache,sample=None,compatible=(),packed=False):
+def recover_partitions(generated,previous,files,modules):
+    driver='tools/wp2_qc_recycling_impl.py'
+    for f in files:
+        if f!=driver and digest(generated/f)!=digest(previous/f):
+            raise ValueError('Cannot resume changed partition inputs: '+f)
+    evidence={}
+    for m in modules:
+        dcp=previous/(m+'.dcp')
+        if not dcp.is_file(): continue
+        with ZipFile(dcp) as archive:
+            if archive.testzip() is not None: raise ValueError('Incomplete partition: '+m)
+        evidence[m]=dict(checkpoint_sha256=digest(dcp),report_sha256=digest(previous/(m+'.rpt')))
+    number=1
+    while (previous/f'native-before-resume-{number}.txt').exists(): number+=1
+    shutil.copyfile(previous/'native.txt',previous/f'native-before-resume-{number}.txt')
+    shutil.copyfile(generated/driver,previous/driver)
+    print(f'Resuming {len(evidence)} verified checkpoints out of {len(modules)} in {previous}',flush=True)
+    return evidence
+
+
+def synthesize_partitions(work,modules):
+    # On Windows, 2019.1 can append a slash to its RTD temporary path
+    # after each in-memory project. A fresh invocation resets the path.
+    logs=[]
+    while True:
+        before=sum((work/(m+'.dcp')).is_file() for m in modules)
+        try:
+            return logs+run_synthesis(work,TCL,[])
+        except RuntimeError:
+            failed=work/'native.txt'
+            body=failed.read_text(errors='replace')
+            after=sum((work/(m+'.dcp')).is_file() for m in modules)
+            if after<=before or '[Synth 8-787]' not in body or 'realtime/tmp//' not in body:
+                raise
+            log=f'native-rtd-after-{after}-parts.txt'
+            shutil.copyfile(failed,work/log)
+            logs.append(log)
+            print(f'Vivado RTD path failed after {after} complete partitions. Continuing with a fresh process.',flush=True)
+
+
+def main(snapshot,mode,cache,sample=None,compatible=(),packed=False,resume=None):
     snapshot = Path(snapshot)
     paired_rtl = 'rtl/qc_recycling_pair_ram.sv'
     paired = (snapshot/paired_rtl).is_file()
@@ -169,12 +214,14 @@ def main(snapshot,mode,cache,sample=None,compatible=(),packed=False):
     if joint: variant+='joint-'
     carry=(snapshot/'rtl/qc267_min_merge.sv').is_file()
     if carry: variant+='carry-'
+    if 'localparam P=8-W;' in (snapshot/'rtl/qc_min_sum_lane.sv').read_text(): variant+='tapped-'
+    if ')) route_write' in (snapshot/TOP).read_text(): variant+='routes-'
     if packed: variant+='dual-'
     name = 'wp2-qc-recycling-inner-'+variant+('local-' if local_memory else '')+('paired-' if paired else '')+'partitioned-'+mode
     if sample is not None: name+='-'+sample
     bench = 'sim/tb_qc_recycling_inner.sv'
     files = ['tools/wp2_qc_recycling_impl.py',TCL,'vivado/internal-clock.xdc']
-    work = stage(name,files)
+    work = stage(('qc267-route-'+(sample or mode)) if 'routes-' in variant else name,files)
     native_rtl = RTL+([paired_rtl] if paired else [])+([wide_rtl] if local_memory else [])
     if joint: native_rtl+=['rtl/qc267_joint_orbit.sv']
     if carry: native_rtl+=['rtl/qc267_min_merge.sv']
@@ -255,15 +302,20 @@ def main(snapshot,mode,cache,sample=None,compatible=(),packed=False):
                 if m not in prior or closure(prior,m)!=closure(design,m): continue
                 for suffix in ('.rpt','.dcp'): shutil.copyfile(source/(m+suffix),work/(m+suffix))
                 evidence[m]=dict(checkpoint_sha256=digest(checkpoint),report_sha256=digest(source/(m+'.rpt')))
-    retries = run_synthesis(work,TCL,[])
+    if resume:
+        previous=Path(resume)
+        evidence=recover_partitions(work,previous,files,modules)
+        work=previous
+    retries = synthesize_partitions(work,modules)
     logs = [m+'.rpt' for m in modules]+['native.txt','linked.rpt','optimized-utilization.rpt','hierarchy.rpt','inner.dcp','decision.txt']
+    if resume: logs.extend(sorted(p.name for p in work.glob('native-before-resume-*.txt')))
     metrics = utilization(work/'optimized-utilization.rpt')
     decision = (work/'decision.txt').read_text().strip()
     record = dict(source='Vivado 2019.1 linked complete 267-lane inner RTL, including dynamic physical addresses, muxes, check states and posterior feedback',
                   partition_count=len(modules),resolved_all_physical_partitions=True,shared_with_flat_xsim_sha256=digest(work/TOP),
                   layout=metrics,physical_clock_ns=3.2,decision=decision,routed=decision=='routed',application_port_measured=False,
                   excludes='received-channel admission memory, stop and ordered hard-decision output, front FIFO, BCH, CRC and application interface')
-    if compatible: record['reused_native_partitions']=evidence
+    if compatible or resume: record['reused_native_partitions']=evidence
     if packed:
         record['flat_reference_sha256']=record.pop('shared_with_flat_xsim_sha256')
         record['explicit_dual_selects']=True
@@ -278,8 +330,11 @@ if __name__=='__main__':
     parser.add_argument('mode',choices=('compile','xsim','ooc','synth'))
     parser.add_argument('snapshot',help='frozen independent-word run containing the generated original RTL')
     parser.add_argument('--cache',help='resume completed physical partitions of an identical build')
+    parser.add_argument('--resume',type=Path,help='continue a failed native OOC in its existing directory after checking all source and checkpoint hashes')
     parser.add_argument('--sample',help='synthesize a named physical partition with its real connections')
     parser.add_argument('--compatible',action='append',default=[],help='reuse only identical transitive module definitions from this native partition directory')
     parser.add_argument('--dual-selects',action='store_true',help='map eligible adjacent pairs of 2:1 muxes into a single LUT6_2')
     args = parser.parse_args()
-    main(args.snapshot,args.mode,args.cache,args.sample,args.compatible,args.dual_selects)
+    if args.resume and (args.mode!='ooc' or args.cache or args.sample or args.compatible):
+        parser.error('--resume requires a complete OOC run without other partition caches')
+    main(args.snapshot,args.mode,args.cache,args.sample,args.compatible,args.dual_selects,args.resume)

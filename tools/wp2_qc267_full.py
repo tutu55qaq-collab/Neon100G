@@ -87,7 +87,26 @@ def simulate(work,identity,case,words):
         measured=measured,steady_gbps=rate,input_window_gbps=2.5*measured['bytes']/measured['input_ticks'],
         first_to_last_app_gbps=2.5*measured['bytes']/(measured['ticks']-measured['first_app']),
         reset_to_last_gbps=2.5*measured['bytes']/measured['ticks'],known_byte_errors=0,gate_pass=release))
-    if words==255 and not release: raise RuntimeError(f'Full-speed gate failed: {rate:.6f} Gb/s, {measured["stalls"]} stalls')
+    return words!=255 or release
+
+
+def run_cases(work,identity,selection,words):
+    failed=[]
+    for case in (('forced','adaptive') if selection=='both' else (selection,)):
+        for previous in ('sim.txt','received-app.bin','frame-times.txt','word-times.txt'):
+            (work/previous).unlink(missing_ok=True)
+        try:
+            if not simulate(work,identity,case,words): failed.append(case+' missed the full-speed gate')
+        except (RuntimeError,ValueError) as exc:
+            failed.append(case+': '+str(exc))
+            logs=[n for n in ('production.json','compile.txt','elab.txt','sim.txt','case.txt','frame-times.txt',
+                              'word-times.txt','received-app.bin') if (work/n).is_file()]
+            frame_table=work/'frame-times.txt'
+            publish(f'wp2-qc267-full-{case}-{words}-xsim',work,DESIGN+GENERATED+GENERATOR+[BENCH],logs,
+                    dict(source='Incomplete native XSim regression of the production 267-lane RTL',
+                         production_sha256=identity,gate_pass=False,reason=str(exc),
+                         observed_frame_handshakes=len(frame_table.read_text().splitlines()) if frame_table.exists() else 0))
+    if failed: raise RuntimeError('\n'.join(failed))
 
 
 def main():
@@ -96,8 +115,19 @@ def main():
     parser.add_argument('--words',type=int,default=255,choices=range(6,256),metavar='6..255')
     parser.add_argument('--case',choices=('forced','adaptive','both'),default='both')
     parser.add_argument('--inner',type=Path,help='identical pinned partition build for native checkpoint linking')
+    parser.add_argument('--resume-sim',type=Path,help='reuse a completed elaboration of this exact production RTL and testbench')
     args=parser.parse_args()
-    extra=['vivado/qc267_full.tcl','vivado/internal-clock.xdc'] if args.mode=='ooc' else []
+    if args.resume_sim:
+        if args.mode!='xsim': parser.error('--resume-sim applies to XSim')
+        work=args.resume_sim
+        manifest=json.loads((work/'production.json').read_bytes())
+        for f,h in manifest['files'].items():
+            if digest(work/f)!=h or (f in DESIGN and digest(ROOT/f)!=h): raise ValueError('Changed snapshot RTL: '+f)
+        same_bench=digest(work/BENCH)==digest(ROOT/BENCH)
+        if not same_bench or not (work/'xsim.dir/receiver/xsimk.exe').is_file():
+            raise ValueError('Missing matching native XSim snapshot')
+        return run_cases(work,manifest['rtl_sha256'],args.case,args.words)
+    extra=['vivado/qc267_full.tcl','vivado/internal-clock.xdc','tools/wp2_qc267_impl.py'] if args.mode=='ooc' else []
     work=stage(f'wp2-qc267-{args.mode}-{args.case}-{args.words}',DESIGN+GENERATOR+[BENCH,*extra])
     identity=sources(work)
     print(f'267-lane production SHA256 {identity}',flush=True)
@@ -112,8 +142,7 @@ def main():
     if args.mode=='compile': return
     run_tool(DEFAULT_BIN,'xelab',['--mt','2','-L','unisims_ver','--timescale','1ns/1ps',
                                  'tb_qc267_receiver','glbl','-s','receiver'],work,'elab.txt')
-    for case in (('forced','adaptive') if args.case=='both' else (args.case,)):
-        simulate(work,identity,case,args.words)
+    run_cases(work,identity,args.case,args.words)
 
 
 if __name__=='__main__':

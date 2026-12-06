@@ -1,0 +1,96 @@
+"""Isolate first-use slot alignment and every lifted on-chip QC syndrome bit."""
+import argparse
+from array import array
+from hashlib import sha256
+import json
+import struct
+from zipfile import ZipFile
+
+from common import DEFAULT_BIN,ROOT,digest,run_tool,stage
+from wp2_hardware import publish
+from wp2_qc267_geometry import write_interfaces
+from wp2_qc_recycling_awgn import physical_layout,write_geometry
+
+
+def run(kind):
+    plan=ROOT/'sim/vectors/qc267-superframes.json'
+    manifest=json.loads(plan.read_bytes())
+    archive=plan.with_suffix('.zip')
+    if digest(archive)!=manifest['bundle_sha256']: raise ValueError('Changed frozen Q4 superframe')
+    with ZipFile(archive) as z: raw=z.read('adaptive-q4.bin')
+    if sha256(raw).hexdigest()!=manifest['files']['adaptive-q4.bin']['sha256']: raise ValueError('Changed soft values')
+    name='wp2-qc267-'+kind+'-xsim';bench='tb_qc267_'+kind
+    files=['sim/'+bench+'.sv','tools/wp2_qc267_boundaries.py','sim/vectors/qc267-superframes.json','results/wp2-qc-base.txt']
+    if kind=='first_use': files+=['rtl/qc267_control.sv','rtl/qc267_first_bank.sv','tools/wp2_qc267_geometry.py']
+    elif kind=='syndrome': files+=['rtl/qc267_syndrome.sv','rtl/qc_matrix_geometry.svh']
+    else: files+=['rtl/qc267_retirement.sv']
+    work=stage(name,files);extra=[]
+    if kind=='first_use':
+        layout_path,_=physical_layout(True,12,True);layout=json.loads(layout_path.read_bytes())
+        write_geometry(work,layout);write_interfaces(work,layout['schedule'])
+        files+=['rtl/qc267_first_use.sv']
+        with (work/'pairs.hex').open('w') as target:
+            for pos in range(0,3*32768,256): target.write(raw[pos:pos+256][::-1].hex()+'\n')
+        with (work/'geometry.bin').open('rb') as f:
+            _,count=struct.unpack('<ii',f.read(8));f.seek(4*count*(1+3*84),1)
+            clocks=array('i');clocks.fromfile(f,2*7424)
+            pins=array('i');pins.fromfile(f,7*29*7424)
+        events=[];coverage=set()
+        for c in range(7424):
+            p=7*29*c;mask=0;values=[0,0,0]
+            for e in range(29):
+                v=pins[p+7*e]
+                if v>=0 and pins[p+7*e+5]==1:
+                    if v in coverage: raise ValueError('Repeated first-use variable')
+                    coverage.add(v);mask|=1<<e
+                    for j in range(3):
+                        values[j]|=((raw[j*32768+v//2]>>(4*(v%2)))&15)<<(4*e)
+            if mask:
+                for j in range(3): events.append((420+84*(j+1)+clocks[2*c],clocks[2*c+1],j,mask,values[j]))
+        assert len(coverage)==65536
+        with (work/'first-pins.hex').open('w') as target:
+            for t,u,j,m,v in sorted(events): target.write(f'{t} {u} {j} {m:x} {v:x}\n')
+        marker='QC267_FIRST_PASS received_nibbles=196608 words=3'
+        counts=dict(checked_llrs=196608,received_words=3,all_first_use_variables=65536,checked_pins='regular and both helper triplets')
+        extra=['geometry.bin','pairs.hex','first-pins.hex']
+    elif kind=='syndrome':
+        rows=[[(int(k.split(':')[0]),int(k.split(':')[1])) for k in line.split()] for line in
+              (work/'results/wp2-qc-base.txt').read_text().splitlines() if line and not line.startswith('#')]
+        mask=(1<<256)-1
+        with (work/'slices.hex').open('w') as sin,(work/'syndromes.hex').open('w') as expected:
+            for w in range(5):
+                values=[0]*256
+                if w==1: values[255]=1<<247
+                if w>1:
+                    start=(w-2)*32768
+                    for c in range(256):
+                        data=raw[start+128*c:start+128*(c+1)]
+                        values[c]=sum(((data[z//2]>>(4*(z%2)+3))&1)<<z for z in range(256))
+                parity=[]
+                for row in rows:
+                    value=0
+                    for col,s in row: value^=((values[col]>>s)|(values[col]<<(256-s)))&mask
+                    parity.append(value)
+                for k in range(15):
+                    sin.write(f"{sum(((v>>(32*(k%8)))&0xffffffff)<<(32*c) for c,v in enumerate(values)):x}\n")
+                for k in range(8):
+                    expected.write(f"{sum(((v>>(32*k))&0xffffffff)<<(32*r) for r,v in enumerate(parity)):x}\n")
+        marker='QC267_SYNDROME_PASS words=5 phases=40 checked_bits=37120'
+        counts=dict(checked_syndrome_bits=37120,words=5,clean_words=1,single_error_words=1,received_hard_words=3)
+        extra=['slices.hex','syndromes.hex']
+    else:
+        marker='QC267_RETIREMENT_PASS words=96 groups=5472'
+        counts=dict(words=96,handshaken_groups=5472,retirement_order='descending within each triplet',
+                    input_ticket_full_exercised=True,output_backpressure_exercised=True)
+    rtl=[f for f in files if f.startswith('rtl/') and f.endswith('.sv')]
+    run_tool(DEFAULT_BIN,'xvlog',['--sv',*rtl,'sim/'+bench+'.sv'],work,'compile.txt')
+    run_tool(DEFAULT_BIN,'xelab',['--mt','2','--timescale','1ns/1ps',bench,'-s','boundary'],work,'elab.txt')
+    run_tool(DEFAULT_BIN,'xsim',['boundary','-R'],work,'sim.txt')
+    if marker not in (work/'sim.txt').read_text(errors='replace'): raise RuntimeError((work/'sim.txt').read_text()[-1200:])
+    publish(name,work,files,['compile.txt','elab.txt','sim.txt',*extra],
+            dict(source='Vivado 2019.1 native XSim component regression',boundary=kind,measured=counts,application_port_measured=False))
+
+
+if __name__=='__main__':
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('kind',choices=('first_use','syndrome','retirement'))
+    run(p.parse_args().kind)

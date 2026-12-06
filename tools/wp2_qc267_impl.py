@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 import shutil
 import time
+from zipfile import ZipFile,BadZipFile
 
 from common import digest, run_synthesis
 from ooc import read_metrics
@@ -44,9 +45,13 @@ def implement(work,identity,inner):
     run_synthesis(work,TCL,['parts'])
     shutil.copyfile(work/'native.txt',work/'native-parts.txt')
     print('Receiver wrapper and all four peripherals synthesized. Waiting for matching frozen inner checkpoint.',flush=True)
-    while not (inner/'decision.txt').is_file():
-        time.sleep(10)
     original=inner/'inner.dcp'
+    while True:
+        try:
+            with ZipFile(original) as checkpoint:
+                if checkpoint.testzip() is None: break
+        except (FileNotFoundError,BadZipFile,PermissionError): pass
+        time.sleep(10)
     shutil.copyfile(original,work/'frozen-inner.dcp')
     checkpoint_sha=digest(original)
     if digest(work/'frozen-inner.dcp')!=checkpoint_sha: raise ValueError('Changed checkpoint while copying')
@@ -55,7 +60,7 @@ def implement(work,identity,inner):
         run_synthesis(work,TCL,['link'])
     except RuntimeError as exc:
         error=str(exc)
-    files=DESIGN+GENERATED+GENERATOR+[TCL,'vivado/internal-clock.xdc']
+    files=DESIGN+GENERATED+GENERATOR+[TCL,'vivado/internal-clock.xdc','tools/wp2_qc267_impl.py']
     possible=['native-parts.txt','native.txt','production.json','linked-utilization.rpt','linked-hierarchy.rpt',
               'optimized-utilization.rpt','hierarchy.rpt','decision.txt','pblock-demand.rpt','internal-paths.txt',
               'internal-setup.rpt','internal-hold.rpt','route.rpt','timing.rpt','drc.rpt','utilization.rpt',

@@ -1,0 +1,88 @@
+{
+  "source": "Vivado 2019.1 SLR3 column permutation and 28 physically indexed ingress banks",
+  "physical_chunks": 57344,
+  "physical_dp_symbols": 229376,
+  "metrics": {
+    "wns_ns": -1.124,
+    "tns_ns": -14.227,
+    "setup_fail": 64,
+    "setup_endpoints": 27820,
+    "whs_ns": -0.079,
+    "ths_ns": -47.979,
+    "hold_fail": 1357,
+    "hold_endpoints": 27820,
+    "wpws_ns": 0.9,
+    "tpws_ns": 0.0,
+    "pulse_fail": 0,
+    "pulse_endpoints": 12449,
+    "lut": 12682,
+    "ff": 12421,
+    "dsp": 0,
+    "bram36_equivalent": 0.0,
+    "uram": 28,
+    "routable_nets": 19149,
+    "routed_nets": 19149,
+    "route_errors": 0,
+    "physical_counts_slr0_to_slr3": {
+      "lut": [
+        0,
+        0,
+        0,
+        12682
+      ],
+      "ff": [
+        0,
+        0,
+        0,
+        12421
+      ],
+      "dsp": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "bram36_equivalent": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "uram": [
+        0,
+        0,
+        0,
+        28
+      ]
+    },
+    "dsp_slr": "SLR3",
+    "drc_violations": 0,
+    "drc_by_rule": {}
+  },
+  "register_paths": {
+    "setup_slack_ns": "-1.124",
+    "setup_from": "permutation/offset_reg[0]_rep__5/C",
+    "setup_to": "permutation/low_shift_reg[672]/D",
+    "hold_slack_ns": "0.062",
+    "hold_from": "permutation/columns_reg[1228]/C",
+    "hold_to": "permutation/out_data_reg[1484]/D"
+  },
+  "excludes": "on-chip request arbitration, staging, arithmetic lanes, BCH and business output",
+  "inputs_sha256": {
+    "rtl/llr_rate_fifo.sv": "5258a1285ccc4e3630ff39e68bd04e1bcb48c09ced10a281ffcd7b93e13cb3b1",
+    "rtl/qc_cyclic_channel.sv": "6c815912006f196d5d7bc3194d0cb303adbe05e9de4b4d77cf35737671076f45",
+    "rtl/qc_column_reorder.sv": "c525b2ad9e8970a56e228ee8898fce5aecbd4064efab9e0d9d2b9e9c1374e59a",
+    "vivado/wp2_unit.tcl": "5ca5528d52f288286494ae1d0b8f352af6afd87b878bdaf3a0c6dfb08facd664",
+    "vivado/group.xdc": "df8cad0fb6e62fa196aa4d45305f7dd91bb1a168f73d0f5fe20f74e008a89d47",
+    "tools/wp2_qc_channel_reads.py": "d1dda372f358c59de20ae2cb1aed6516167b9ab139cb8ee300974583a23709ba"
+  },
+  "evidence_sha256": {
+    "native.txt": "d75d46d35447e5f98e1c3278e4ddbc95a15e6a7c8e53f1687d9da536f09a9b45",
+    "utilization.rpt": "245da1afff0ccdc4f6f5d16a73bfab16195e5842224715239f6dd9fa3c20fd52",
+    "route.rpt": "29abf4ff6ec652007ef677b16e64231a7bb7915a86d4dddb75aa5049e721c1b0",
+    "timing.rpt": "7ee5f34af56f602d212d09b5841ea00253e55c316e74c95aa7d67c3d8c1e4e65",
+    "unit.dcp": "80038841672d8fee8e4d6a84dc0ca50cbbd99d098435078170b12eb2a7c75f7d",
+    "drc.rpt": "fa8169d39b56f3cb94694b848df3a506bf85c59bd3c177f011977a0d09516aa0",
+    "internal-paths.txt": "1b84c375a58629a8bb478195364566351de645156333e915b25d1b87a4d78405"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "source": "Vivado 2019.1 native XSim component regression",
+  "boundary": "syndrome",
+  "measured": {
+    "checked_syndrome_bits": 37120,
+    "words": 5,
+    "clean_words": 1,
+    "single_error_words": 1,
+    "received_hard_words": 3
+  },
+  "application_port_measured": false,
+  "inputs_sha256": {
+    "sim/tb_qc267_syndrome.sv": "47a0c85ed7090b974a9ff8cba2c25e2bf2b4c55aba55383008b5c11d9826862f",
+    "tools/wp2_qc267_boundaries.py": "e4ac7ef147b93b2ea0fb9cbdf6328650e335add80356cde7fb040aebc30f6427",
+    "sim/vectors/qc267-superframes.json": "a58472d9b90a8e3a0be5e62ce5293e1d6ccf4e51638d9b5500cf5ed3cd042f51",
+    "results/wp2-qc-base.txt": "727cc50cef95733e434111894f64acb3ea6708b21bb4e900da9a9a72de627a82",
+    "rtl/qc267_syndrome.sv": "edab0ff19f31fad1914ca4794941783d1134a219459d2e6a43f70c82bb1ad471",
+    "rtl/qc_matrix_geometry.svh": "166f496f654f5f39ec952d4d3841e7e2ac8e03bbbc37609dae1023b8caa40a47"
+  },
+  "evidence_sha256": {
+    "compile.txt": "46341abd489281aa53b1a9247b749ce6fcd31fa228c5629d799c2c22183df70f",
+    "elab.txt": "b8d1b0a671601dbe25f412103f2f88385d2b73f551ad6c8276c559b94561e750",
+    "sim.txt": "4d2aaa3b5ec644c04e4e615a770cf937094bc93ddd5c1ed4ac4fc806d8d322bf",
+    "slices.hex": "54ce12271e31c70af6ab478dc4f326a870abe5ca3702d327dcd77e80f0117eeb",
+    "syndromes.hex": "4b57f033889114fcc4aa9b50ee60a69e15a5ba00a1e5ecb61279c1f557a74f89"
+  }
+}

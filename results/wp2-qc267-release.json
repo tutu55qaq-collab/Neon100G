@@ -1,0 +1,23 @@
+{
+  "lanes": 267,
+  "part": "xcvu13p-flga2577-2-i",
+  "clock_mhz": 312.5,
+  "forced_six": {
+    "result": "pending",
+    "evidence": "wp2-qc267-full-forced-255-xsim",
+    "passed": false
+  },
+  "adaptive_seven": {
+    "result": "pending",
+    "evidence": "wp2-qc267-full-adaptive-255-xsim",
+    "passed": false
+  },
+  "slr3_ooc": {
+    "result": "pending",
+    "evidence": "wp2-qc267-full-ooc",
+    "passed": false
+  },
+  "same_production_design": false,
+  "wp2_released": false,
+  "long_ber_test": "WP6 optical measurement"
+}

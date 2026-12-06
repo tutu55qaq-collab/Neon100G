@@ -1,0 +1,24 @@
+{
+  "source": "Vivado 2019.1 native XSim component regression",
+  "boundary": "retirement",
+  "measured": {
+    "words": 96,
+    "handshaken_groups": 5472,
+    "retirement_order": "descending within each triplet",
+    "input_ticket_full_exercised": true,
+    "output_backpressure_exercised": true
+  },
+  "application_port_measured": false,
+  "inputs_sha256": {
+    "sim/tb_qc267_retirement.sv": "288a18543dbc4fc6b0ce48dfbcab1ef7776c4689e4a5c243142b2faacbed30ca",
+    "tools/wp2_qc267_boundaries.py": "5ff231bd28f5efdefac74dd7561a048246ce25921d12a49a997348e7ad1fe3de",
+    "sim/vectors/qc267-superframes.json": "a58472d9b90a8e3a0be5e62ce5293e1d6ccf4e51638d9b5500cf5ed3cd042f51",
+    "results/wp2-qc-base.txt": "727cc50cef95733e434111894f64acb3ea6708b21bb4e900da9a9a72de627a82",
+    "rtl/qc267_retirement.sv": "737e1dbac6611ea1ae2455292e2723dbd8f06cfaa56bfdc07792d690a1c5b084"
+  },
+  "evidence_sha256": {
+    "compile.txt": "adeccf7e5bbc2d5583abd7b0104ec17296024b5000ff7c6fbd40dbaff613e5f3",
+    "elab.txt": "1fb0318a76ec445ddeee4094de9b0483e16ed180018458b81f1eaf1714cea508",
+    "sim.txt": "73279dc2b9c5fa69db4157ac665401ac78b432f54bcf3df9a4505563494e171c"
+  }
+}

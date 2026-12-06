@@ -192,13 +192,14 @@ def phase_lookup(name, wire, entries, indexed):
             f'    wire [8:0] {wire}={name}[9*phase+:9];']
 
 
-def phase_connections(first, starts, rotations, mult, helper, lead, nibble, hdata, direct=False, streamed=False, folded=False, mapped=False, diagonal=False, striped=False, indexed=False, fine=False):
+def phase_connections(first, starts, rotations, mult, helper, lead, nibble, hdata, direct=False, streamed=False, folded=False, mapped=False, diagonal=False, striped=False, indexed=False, fine=False, slots=16):
     columns={};offsets={};banks=7 if folded else 14;stripes=56//banks
+    memory_width=',.ADDR_BITS(9)' if slots==8 else ''
     stripes_of={c:c%stripes for c in first};row_of={c:c//4 for c in first}
-    if striped: slots,stripes_of,row_of=striped_slots(first,starts,rotations,mult,lead)
-    else: slots=scheduled_slots(first,starts,rotations,mult,lead,banks) if direct else {}
+    if striped: sites_by_column,stripes_of,row_of=striped_slots(first,starts,rotations,mult,lead)
+    else: sites_by_column=scheduled_slots(first,starts,rotations,mult,lead,banks) if direct else {}
     for c,(r,e,shift) in first.items():
-        owner,u=slots[c] if direct else divmod(c//4,11)
+        owner,u=sites_by_column[c] if direct else divmod(c//4,11)
         pre,rotation,begin,offsets[c]=orientation(lead+starts[r],owner,u,rotations[r]+mult*shift,banks)
         quarter_bias=stripes_of[c]//2 if striped else 0
         descriptor=(rotation-64*quarter_bias)%256|((begin%63)//9<<8)|((begin//63-quarter_bias)%4<<11)
@@ -271,7 +272,7 @@ def phase_connections(first, starts, rotations, mult, helper, lead, nibble, hdat
             length=max(delays.values())-1
             lines += [*phase_lookup(f'HS{stripe}',f'hr{stripe}',desc,indexed),
                       *([] if striped else [f'    wire [{16*(length+1)-1}:0] tap{stripe};']),
-                      f"    neon_qc267_helper_store #(.LAST({length})) hs{stripe}(clk,wr && pair_q[0]==1'b{stripe//2},"
+                      f"    neon_qc267_helper_store #(.LAST({length}){memory_width}) hs{stripe}(clk,wr && pair_q[0]==1'b{stripe//2},"
                       f'{{slot_q,pair_q[6:1]}},{{age_slot[hr{stripe}[8:6]],hr{stripe}[5:0]}},helpers[{stripe%2}],tap{stripe});']
         if folded:
             choose=f"(wr && pair_q[0]==1'b{(stripe//2)%2})"
@@ -303,7 +304,7 @@ def phase_connections(first, starts, rotations, mult, helper, lead, nibble, hdat
                 lines+= [*phase_lookup(f'ROM{stripe}_{b}',f'loc{stripe}_{b}',words,indexed),
                          f'    assign physical_addr{stripe}[{10*b}+:10]={{age_slot[loc{stripe}_{b}[8:6]],loc{stripe}_{b}[5:0]}};']
             data=f'write_data{stripe}' if folded or striped else f'chunks[{stripe%2}]'
-            lines.append(f'    neon_qc267_phase_bank #(.ULTRA({int(banks*stripe+b<40)})) mem{stripe}_{b}'
+            lines.append(f'    neon_qc267_phase_bank #(.ULTRA({int(banks*stripe+b<40)}){memory_width}) mem{stripe}_{b}'
                          f'(clk,{wen},{wa},physical_addr{stripe}[{10*b}+:10],{data}[{72*b}+:72],raw{stripe}[{72*b}+:72]);')
             if b>=11 and not direct:
                 lines.append(f"    assign address{stripe}[{10*b}+:10]=10'b0;")

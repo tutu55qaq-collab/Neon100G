@@ -1,0 +1,56 @@
+{
+  "source": "Native XSim of buffer credits, actual admission, ordered retirement and BCH/CRC consumer with replayed stop decisions",
+  "production_throughput_evidence": false,
+  "groups": 10,
+  "tickets_per_bank": 11,
+  "cases": [
+    {
+      "mode": "forced",
+      "peak_by_lane": [
+        11,
+        11,
+        11
+      ],
+      "stalled_input_clocks": 0,
+      "visits_without_ticket": 0
+    },
+    {
+      "mode": "adaptive",
+      "peak_by_lane": [
+        11,
+        11,
+        11
+      ],
+      "stalled_input_clocks": 6025,
+      "visits_without_ticket": 163
+    }
+  ],
+  "inputs_sha256": {
+    "rtl/qc267_retirement.sv": "e28df67851c1cac36803f794f10d2f3e32635a31ca9b41dbc5fd7123b8a53953",
+    "rtl/qc267_receiver.sv": "0aae7bf910d9ea87105d8401284c966fd9c3824caac98a2082f5ba44d3cd0485",
+    "rtl/qc267_control.sv": "35fb37314d545ade404f750bfa89c293c5ef706c8a6f9eeb74531a199b13b1c2",
+    "rtl/qc_cyclic_admission.sv": "8b2909ea6983b3860064d175f6474311d556ec2756193808e5e4d6905a9304b4",
+    "rtl/qc_pair_buffer.sv": "a63ff8aebdd477c3e060efb420658754652385719847665455c7d6768481b98f",
+    "rtl/qc_outer_bch.sv": "cf1c3eb50ec79d18c93a9dc379114de99449ede268dc5cbf74b9bd011a4ba4e1",
+    "rtl/qc_outer_masks.svh": "eafc878ccda30054c614ed3a2f3a6f8e13a3ff4994d29144e24382011c07824f",
+    "rtl/qc_outer_log.mem": "ae53e7790d5245889f389b1d846f5d366f3374beb3752020ac9978eb9b4b945e",
+    "rtl/qc_outer_roots.mem": "0e5ad9f3b2ef18f33c888e2c04804ce4a59880c951cc3f479004156bec22a5d1",
+    "rtl/fec_paired_payload.sv": "48162520789f4cca5e18e27a83f6c5cbf319e47b2b329970a39e3be2102c2f91",
+    "rtl/qc_parallel_payload.sv": "91bc0ec122a2c2c775276de241cfb3c651b405a1487b08668e5d38f4d30e275f",
+    "rtl/fec_crc_masks.svh": "0b0ccf177cd209f64012169700d30f8962e571fa8748697b75e23b14bd97f5d6",
+    "rtl/fec_frame_check.sv": "d526dcf1c1b4e395d1857e3e8a5cc9b26fb6d974b235ef945750dcf32d745e40",
+    "rtl/fec_payload.sv": "5bd0fca7880b30ff7df96e5dbe0b47f7d6855a15a82693a88450fb7e2a55a813",
+    "sim/tb_qc267_ticket_capacity.sv": "99b94017236537904012b57fd91af4c17f65234e19a91872a5d6cd87e168e74c",
+    "tools/wp2_qc267_ticket_capacity.py": "3b0d72784420d04ca6b4b49e3ad855e49b6ac05688e22338f3da725b3fd267c8",
+    "sim/vectors/qc267-superframes.json": "a58472d9b90a8e3a0be5e62ce5293e1d6ccf4e51638d9b5500cf5ed3cd042f51",
+    "results/wp2-qc-parallel-payload-local-xsim.json": "156fd9baa068c8ce3668fe16c6cdc44547958beb1656acde9cc21b725b7755a5",
+    "sim/ticket_parameters.svh": "bbc8e031be2710394f48c898c9dcfdd25f4e3d2ffca2e30791196eab3efe96fd"
+  },
+  "evidence_sha256": {
+    "compile.txt": "9089939e8c3ec59a1f4822c57817875487c35e55a1d12d10fe94e2957b90c060",
+    "elab.txt": "a2b9160d407c7f18b48bf8071a8fc15507d9579a0347504978927efacaf8d716",
+    "sim.txt": "941dbe61d74f1b6118a7872012ae88faa5b57f8cc9a62b7f26ed1fd17d12f3c4",
+    "rounds.hex": "e76d37c2fa151ac075fc99038f429d26832f27973e135749998f1954217f4671",
+    "received-bch.hex": "2af67d55080f76e5244a4328810fef033436930f770ff559494bc0b12a6bdfdb"
+  }
+}

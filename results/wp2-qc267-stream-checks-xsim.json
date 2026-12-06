@@ -1,0 +1,32 @@
+{
+  "source": "Native XSim, staggered final sign pins compared against the independent natural-order parity matrix",
+  "first_phase_offset": 738,
+  "geometry": {
+    "final_sign_streams": 826,
+    "short_taps": 3829,
+    "shared_phase_masks": 538,
+    "result_latency_clocks": 2
+  },
+  "words": 24,
+  "cohorts": 8,
+  "checked_syndrome_bits": 178176,
+  "mismatches": 0,
+  "inputs_sha256": {
+    "tools/wp2_qc267_stream_checks.py": "5d8e83756966dfb22ca389d277093e52b2c3200d0e73edb570cf8a89c03d2161",
+    "tools/wp2_qc267_geometry.py": "521e6c9ebf62dbb2f404a3a1af429e36e9463fcebeddad0057c95a71c51dab9c",
+    "tools/wp2_qc_recycling_awgn.py": "b656e5a7ea0288f594f5022115279c4fc9103aedbc1474309006b1518af258f2",
+    "tools/wp2_qc_recycling_fabric.py": "f76ba9cd3c193e5c7c1df87ed713162405131fa69cd857074ab66b5ab5408046",
+    "results/wp2-qc-base.txt": "727cc50cef95733e434111894f64acb3ea6708b21bb4e900da9a9a72de627a82",
+    "rtl/qc267_tile_ingress.sv": "d4cbbee304265f32f39c456c40df550ad2569260c7227a7fde645493c5706a72",
+    "sim/tb_qc267_stream_checks.sv": "c45313e7dbdce4932beb4e8bde52322a305a5253fd25d371be6280f3c69b28b5",
+    "sim/vectors/qc267-superframes.json": "a58472d9b90a8e3a0be5e62ce5293e1d6ccf4e51638d9b5500cf5ed3cd042f51",
+    "rtl/qc267_stream_checks.sv": "359448966df8019ab60db8b0c86062c169ff75a4c56c5ec079a2890646a8efc4"
+  },
+  "evidence_sha256": {
+    "compile.txt": "1626c53091f3a2d7549b912ed5c6d002c445f125393701dabbf14df491912d39",
+    "elab.txt": "0a8c8ac49f64ea8e624943524f40aecb57d330a992b1ce0bf0fbce6104334c7d",
+    "sim.txt": "2c00cc7c61df2f06d2d289895603686cfd75534d67c8d172c136fa22406ce028",
+    "stream.hex": "bd5e7d9fdc228be5d28844a97c4e7098ae7f8948c3505cfa711a56392b308f61",
+    "geometry.bin": "b48ce3e355b20bfa297f0d0df6c3c1441d2d713fc4e5949428bbeca980cfc82b"
+  }
+}

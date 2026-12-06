@@ -1,7 +1,7 @@
 // The storage read and the initial-channel sample take place on issue.
 // The updated posterior and the next compressed state are stable seven
 // clocks later, ready for the storage write on the eighth edge.
-module neon_qc_recycling_triplet #(parameter [28:0] CAP_EDGES=29'h1fffffff)(
+module neon_qc_recycling_triplet #(parameter [28:0] CAP_EDGES=29'h1fffffff,parameter CARRY_RANK=0)(
     input wire clk,rst,input wire [2:0] valid,first,input wire degree29,input wire [521:0] post_in,
     input wire [113:0] prior,output reg [2:0] retire,output reg [521:0] post_out,
     output reg [113:0] next_state
@@ -16,7 +16,7 @@ module neon_qc_recycling_triplet #(parameter [28:0] CAP_EDGES=29'h1fffffff)(
             always @(posedge clk) post_out[18*e+6*word+:6]<=updated[7*e+:6];
         end
         neon_qc_state_unpack expand(prior[38*word+:38],degree29,old_state);
-        neon_qc_min_sum_lane #(.EXPLICIT_CARRY(3),.POSTERIOR_CAP(31),.CAP_EDGES(CAP_EDGES))
+        neon_qc_min_sum_lane #(.EXPLICIT_CARRY(3),.POSTERIOR_CAP(31),.CAP_EDGES(CAP_EDGES),.CARRY_RANK(CARRY_RANK))
             check(clk,rst,valid[word],degree29,input_values,first[word]?40'd0:old_state,done[word],updated,new_state);
         neon_qc_state_pack compact(new_state,compressed);
         always @(posedge clk) next_state[38*word+:38]<=compressed;

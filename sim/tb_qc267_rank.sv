@@ -5,7 +5,11 @@ module tb_qc267_rank;
     reg [86:0] values=0;
     reg [10:0] child_a,child_b;
     wire [10:0] node,old_result,compact;
+`ifdef QC267_CARRY_MERGE
+    neon_qc267_carry_merge merge_node(child_a,child_b,node);
+`else
     neon_qc267_min_merge merge_node(child_a,child_b,node);
+`endif
     neon_qc267_rank_original original(clk,values,old_result);
     neon_qc267_rank_compact modified(clk,values,compact);
     reg [10:0] expected[0:2];

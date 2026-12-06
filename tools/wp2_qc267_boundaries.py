@@ -12,7 +12,7 @@ from wp2_qc267_geometry import PHASE_FRONTS,bank_options,write_interfaces
 from wp2_qc_recycling_awgn import physical_layout,write_geometry
 
 
-def first_traffic(work,words):
+def first_traffic(work,words,slots):
     from random import Random
     rng=Random(267)
     puts={};grants={};last=[];tick=0
@@ -37,12 +37,12 @@ def first_traffic(work,words):
         for t in range(limit):
             pair,slot=puts.get(t,(0,0))
             f.write(f'{int(t in puts):x} {pair:x} {slot:x} {grants.get(t,0):x}\n')
-    return allocated,dict(tag_base=14,slot_wraps=(14+words-1)//16,
+    return allocated,dict(tag_base=14,slot_wraps=(14%slots+words-1)//slots,
         input_idle_cycles_before_last=last[-1]+1-len(puts),
         consecutive_visit_grants=sum(b[0]-a[0]==84 for a,b in zip(allocated,allocated[1:])))
 
 
-def run(kind,tiled=False,traffic=False):
+def run(kind,tiled=False,traffic=False,slots=16):
     plan=ROOT/'sim/vectors/qc267-superframes.json'
     manifest=json.loads(plan.read_bytes())
     archive=plan.with_suffix('.zip')
@@ -50,6 +50,7 @@ def run(kind,tiled=False,traffic=False):
     with ZipFile(archive) as z: raw=z.read('adaptive-q4.bin')
     if sha256(raw).hexdigest()!=manifest['files']['adaptive-q4.bin']['sha256']: raise ValueError('Changed soft values')
     variant='-'+tiled if isinstance(tiled,str) else '-tiled' if tiled else ''
+    if slots!=16: variant+=f'-slots{slots}'
     name='wp2-qc267-'+kind+variant+('-traffic' if traffic else '')+'-xsim';bench='tb_qc267_'+kind
     files=['sim/'+bench+'.sv','tools/wp2_qc267_boundaries.py','sim/vectors/qc267-superframes.json','results/wp2-qc-base.txt']
     if kind=='first_use':
@@ -62,10 +63,10 @@ def run(kind,tiled=False,traffic=False):
     work=stage(name,files);extra=[]
     if kind=='first_use':
         layout_path,_=physical_layout(True,12,True);layout=json.loads(layout_path.read_bytes())
-        write_geometry(work,layout);write_interfaces(work,layout['schedule'],tiled=tiled)
+        write_geometry(work,layout);write_interfaces(work,layout['schedule'],tiled=tiled,slots=slots)
         files+=['rtl/qc267_first_use.sv']
         words=35 if traffic else 3
-        if traffic: grants,conditions=first_traffic(work,words)
+        if traffic: grants,conditions=first_traffic(work,words,slots)
         else: grants,conditions=[(420+84*j,j) for j in range(3)],{}
         with (work/'pairs.hex').open('w') as target:
             for pos in range(0,words*32768,256): target.write(raw[pos:pos+256][::-1].hex()+'\n')
@@ -140,7 +141,8 @@ if __name__=='__main__':
     impl.add_argument('--tiled',action='store_true')
     bank_options(impl)
     p.add_argument('--traffic',action='store_true')
+    p.add_argument('--input-slots',type=int,choices=(8,16),default=16)
     args=p.parse_args()
     variant=args.bank_geometry or args.tiled
-    if (variant or args.traffic) and args.kind!='first_use': p.error('Bank options apply to first_use')
-    run(args.kind,variant,args.traffic)
+    if (variant or args.traffic or args.input_slots!=16) and args.kind!='first_use': p.error('Bank options apply to first_use')
+    run(args.kind,variant,args.traffic,args.input_slots)

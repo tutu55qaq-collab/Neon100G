@@ -34,7 +34,11 @@ def column_groups(first):
     return groups
 
 
-def write_interfaces(work, schedule, tiled=False):
+def write_interfaces(work, schedule, tiled=False, lead=LEAD, slots=16, stream_checks=False, banked_hard=False):
+    if lead%84 or lead<84: raise ValueError('First-use prefetch requires a previous complete visit on the inner phase origin')
+    if banked_hard and not stream_checks: raise ValueError('The banked hard output uses the streaming QC stop')
+    if slots not in (8,16) or slots==8 and tiled not in PHASE_FRONTS:
+        raise ValueError('Eight resident slots require the banked first-use interface')
     rows, _ = cyclic_graph(schedule['layer_order'])
     starts, rotations = schedule['starts'], schedule['rotations']
     mult = schedule['lift_multiplier']
@@ -61,7 +65,7 @@ def write_interfaces(work, schedule, tiled=False):
     endfunction''']
     for r, start in enumerate(starts):
         lines.extend([
-            f'    neon_qc267_layer_control #(.OFFSET({LEAD+start})) row{r}(phase,visit_index,history,now[{r}],ahead[{r}],ph[{r}],next_ph[{r}]);',
+            f'    neon_qc267_layer_control #(.OFFSET({lead+start})) row{r}(phase,visit_index,history,now[{r}],ahead[{r}],ph[{r}],next_ph[{r}]);',
             f'    assign tag[{r}]=ahead[{r}][3] ? ahead[{r}][6+:4] : ahead[{r}][4] ? ahead[{r}][22+:4] : ahead[{r}][38+:4];',
             f'    assign helper_cycle[{r}]=(ph[{r}]==20 || ph[{r}]==41 || ph[{r}]==62 || ph[{r}]==83);'])
         for u in range(3*r, 3*r+3):
@@ -70,11 +74,11 @@ def write_interfaces(work, schedule, tiled=False):
     hdata = defaultdict(dict)
     if tiled:
         from wp2_qc267_tiles import phase_connections,tile_connections
-        args=(first,starts,rotations,mult,helper,LEAD,nibble,hdata)
+        args=(first,starts,rotations,mult,helper,lead,nibble,hdata)
         if tiled in PHASE_FRONTS:
             lines.extend(phase_connections(*args,direct=tiled!='phase',streamed=tiled not in ('phase','scheduled'),
                                            folded=tiled=='folded',mapped=tiled=='mapped',diagonal=tiled in ('diagonal','striped','indexed','fine'),
-                                           striped=tiled in ('striped','indexed','fine'),indexed=tiled in ('indexed','fine'),fine=tiled=='fine'))
+                                           striped=tiled in ('striped','indexed','fine'),indexed=tiled in ('indexed','fine'),fine=tiled=='fine',slots=slots))
         else: lines.extend(tile_connections(*args))
     for n, group in enumerate(() if tiled else groups):
         r = first[group[0]][0]
@@ -112,18 +116,53 @@ def write_interfaces(work, schedule, tiled=False):
             operand = f'extend_llr({nibble[u,e]})' if (u,e) in nibble else "18'd0"
             lines.append(f'    assign channel[{522*u+18*e}+:18]={operand};')
     (work/'rtl/qc267_first_use.sv').write_text('\n'.join(lines)+'\nendmodule\n',encoding='ascii')
-    snap = LEAD + max(starts) + 84 + 8 + 1
+    snap = lead + max(starts) + 84 + 8 + 1
+    feedback_groups=schedule['visit_clocks']//84
+    if snap+60>=84*feedback_groups-5: raise ValueError('The final BCH decision misses the group feedback edge')
     lines = [f'''module neon_qc267_final_signs(input wire clk,rst,input wire [6:0] phase,input wire [3:0] visit_index,
         input wire [1007:0] history,input wire [46457:0] updated,output wire [2:0] inner_zero,outer_zero,scan_valid,
         output wire [47:0] scan_tags,output wire [5:0] scan_group,output wire [3068:0] scan_hard);
     wire capture=phase=={snap%84};wire [65535:0] natural[0:2];''']
-    for c, (r, e, shift) in sorted(last.items()):
+    for c, (r, e, shift) in ([] if banked_hard else sorted(last.items())):
         pins = [f'updated[{522*u+18*e+6*j+5}]' for u in (3*r,3*r+1,3*r+2,helper[r]) for j in range(3)]
-        lines.append(f'    wire [767:0] column{c};neon_qc267_sign_column #(.DISTANCE({snap-LEAD-starts[r]-8}),.ROT({rotations[r]}),.SHIFT({shift}),.M({mult})) col{c}(clk,capture,{concatenate(pins)},column{c});')
+        lines.append(f'    wire [767:0] column{c};neon_qc267_sign_column #(.DISTANCE({snap-lead-starts[r]-8}),.ROT({rotations[r]}),.SHIFT({shift}),.M({mult})) col{c}(clk,capture,{concatenate(pins)},column{c});')
         for j in range(3):
             lines.append(f'    assign natural[{j}][{256*c}+:256]=column{c}[{256*j}+:256];')
-    lines.append(f'    neon_qc267_verdict #(.SNAP({snap})) checks(clk,rst,phase,visit_index,history,natural[0],natural[1],natural[2],inner_zero,outer_zero,scan_valid,scan_tags,scan_group,scan_hard);')
+    group_parameter='' if feedback_groups==12 else f',.GROUPS({feedback_groups})'
+    if stream_checks:
+        from wp2_qc267_stream_checks import LATENCY,write_stream
+        if lead!=LEAD: raise ValueError('Different phase origins at final posterior pins')
+        origin,_=write_stream(work,schedule)
+        if origin!=snap or origin+LATENCY+86>=84*feedback_groups-5:
+            raise ValueError('Last streaming syndrome misses the feedback decision')
+        lines+=['    wire [7742:0] signs;wire [347:0] syndromes;',
+                '    for(genvar p=0;p<7743;p=p+1) assign signs[p]=updated[6*p+5];',
+                '    neon_qc267_stream_checks parity(clk,phase,signs,syndromes);',
+                f'    neon_qc267_stream_stop #(.OFFSET({origin+LATENCY}),.GROUPS({feedback_groups})) stop(clk,rst,phase,visit_index,syndromes,inner_zero);']
+        scan=snap
+        if banked_hard:
+            from wp2_qc267_bch_banks import generate
+            scan+=generate(work,schedule)['scan_delay']
+            lines.append('    neon_qc267_bch_banks gather(clk,phase,visit_index,signs,scan_group,scan_hard);')
+        if scan+60>=84*feedback_groups-5: raise ValueError('Last outer decision misses the physical return visit')
+        lines.append(f'    neon_qc267_stream_bch #(.SNAP({scan}),.GROUPS({feedback_groups})) checks(clk,rst,phase,visit_index,history,scan_hard,outer_zero,scan_valid,scan_tags,scan_group);')
+        if not banked_hard:
+            lines+=['    for(genvar j=0;j<3;j=j+1) begin : word',
+                '        wire [58310:0] outer;',
+                '        for(genvar k=0;k<58112;k=k+1) assign outer[k]=natural[j][(257*k)%58112];',
+                "        assign outer[58310:58112]=0;",
+                '        for(genvar bank=0;bank<32;bank=bank+1) begin : strip',
+                '            localparam W=bank==31 ? 31 : 32;wire [1823:0] block;',
+                '            for(genvar g=0;g<57;g=g+1) begin',
+                '                assign block[32*g+:W]=outer[1023*g+32*bank+:W];',
+                "                if(W==31) assign block[32*g+31]=1'b0;",
+                '            end',
+                '            assign scan_hard[1023*j+32*bank+:W]=block[32*scan_group+:W];',
+                '        end',
+                '    end']
+    else:
+        lines.append(f'    neon_qc267_verdict #(.SNAP({snap}){group_parameter}) checks(clk,rst,phase,visit_index,history,natural[0],natural[1],natural[2],inner_zero,outer_zero,scan_valid,scan_tags,scan_group,scan_hard);')
     (work/'rtl/qc267_final_signs.sv').write_text('\n'.join(lines)+'\nendmodule\n',encoding='ascii')
     banks=56 if tiled in PHASE_FRONTS else 64 if tiled else len(groups)
     return dict(first_use_banks=banks,ultra_first_banks=len(ultras),snapshot_offset=snap,
-                cells=len(first)*256,lead_clocks=LEAD)
+                cells=len(first)*256,lead_clocks=lead,input_slots=slots,feedback_groups=feedback_groups)

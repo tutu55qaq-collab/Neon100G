@@ -17,13 +17,16 @@ from wp2_qc_recycling_ports import fixed_write, recycle
 import wp2_qc_recycling_paired as paired_fabric
 
 
-def physical_layout(paired,epochs=None,pinned=False):
+def physical_layout(paired,epochs=None,pinned=False,pair_slack=8):
     if pinned and not epochs: raise ValueError('Pinned reads require a measured receive-layer schedule')
+    if pair_slack!=8 and (not epochs or not 0<=pair_slack<84):
+        raise ValueError('Port retiming must fit the selected 84-clock schedule')
     if epochs:
-        name=f'wp2-qc-recycling-layer{epochs}'+('-pinned' if pinned else '')+'-fabric';plan='results/'+name+'.json'
+        delay='' if pair_slack==8 else f'-delay{pair_slack}'
+        name=f'wp2-qc-recycling-layer{epochs}'+delay+('-pinned' if pinned else '')+'-fabric';plan='results/'+name+'.json'
         schedule=paired_fabric.permuted_schedule(epochs)
         if not (ROOT/plan).is_file() or not (ROOT/'build'/name/'layout.json').is_file() or json.loads((ROOT/plan).read_bytes())['schedule']!=schedule:
-            paired_fabric.main(schedule,name,pinned=pinned)
+            paired_fabric.main(schedule,name,pair_slack,pinned=pinned)
     elif paired:
         paired_fabric.main()
         name,plan=paired_fabric.NAME,paired_fabric.PLAN

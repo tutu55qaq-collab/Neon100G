@@ -1,0 +1,72 @@
+{
+  "source": "Vivado 2019.1 OOC synthesis of two complete registered 29-input minima/index trees",
+  "resources": {
+    "original": {
+      "lut": 207.0,
+      "lutram": 0.0,
+      "ff": 148.0,
+      "uram": 0.0,
+      "bram36": 0.0,
+      "dsp": 0.0
+    },
+    "compact": {
+      "lut": 83.0,
+      "lutram": 0.0,
+      "ff": 165.0,
+      "uram": 0.0,
+      "bram36": 0.0,
+      "dsp": 0.0
+    }
+  },
+  "lut_difference": -124.0,
+  "physical": {
+    "original": {
+      "resources": {
+        "lut": 207.0,
+        "lutram": 0.0,
+        "ff": 148.0,
+        "uram": 0.0,
+        "bram36": 0.0,
+        "dsp": 0.0
+      },
+      "internal_ns": {
+        "setup": 1.766,
+        "hold": 0.056
+      }
+    },
+    "compact": {
+      "resources": {
+        "lut": 83.0,
+        "lutram": 0.0,
+        "ff": 165.0,
+        "uram": 0.0,
+        "bram36": 0.0,
+        "dsp": 0.0
+      },
+      "internal_ns": {
+        "setup": 0.796,
+        "hold": 0.192
+      }
+    }
+  },
+  "inputs_sha256": {
+    "rtl/qc_min_sum_lane.sv": "329d68efe6e589d717be4a304e04ff1f079285bde946578519ba0a502c5d24d2",
+    "rtl/qc267_min_merge.sv": "b5c74102439554d11e5ed7a13ef7e2509e8f894c06dad1b61bb3c8bbbd20f1ec",
+    "vivado/qc267_rank.tcl": "4c9438bb71756c8dd1ef82ee54f1c11dbfb8faa78657b46f713cd221d10689a9",
+    "vivado/internal-clock.xdc": "38b522959d798ae06d2ddf00ac8347206895bc8a32b5e643c7d54771b106cf13",
+    "sim/tb_qc267_rank.sv": "480dbf98a3c9809d98a7ddc18cbb3fb2f00e3e3af38987cb8c95c7ed99a137a0",
+    "tools/wp2_qc267_rank.py": "3b22db5e0a1f4298f1941b210d6a7d5ce17105014a8fe83c11d2c9fcc1fe59fe",
+    "rtl/qc267_rank_trees.sv": "b041113c2dd37b66e564bc4eff8be197c6d87b21607d186cc58f88a77ffda1cb"
+  },
+  "evidence_sha256": {
+    "native.txt": "5bc1cd504eaec3b77565b96e49bc678734391bb82795c742f3d5c0b911fcc9c7",
+    "original.rpt": "29571961f5cf16a9c35138332d7451950fc312f36fdf6f2fe25be9ba5ab365c7",
+    "compact.rpt": "0b0486e239239c76bcab7d105193089badc0bab223e6f68a512d82b9a9cf5ee2",
+    "original-routed.rpt": "4c352c771dd570b0fe09fd89911d6160d7343a1084e6f7b98f50018438a74802",
+    "original-internal.txt": "0ac1eb74f5807a7e50f42a2253c97735f56bc3edeb05cd02ba7cc08a34092542",
+    "original-route.rpt": "c98ed7164d01eb5014e3aa8bbc8175cd65ea56157519730b80fe4815676c27cc",
+    "compact-routed.rpt": "49976d9906bd89d8fd5ee01c8eb77c2b3827b1a0a5230ee82e976dad28a981fa",
+    "compact-internal.txt": "d8339674f40591a4d241a01c2bb6ef59778723502a67e497e8a543f0d8a00866",
+    "compact-route.rpt": "d8a4f5c6580e02680a9d48c0330ff0eaa4154a28cfb9ffdeebeb2583179fa454"
+  }
+}

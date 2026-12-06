@@ -84,15 +84,15 @@ module neon_qc267_visit_rom #(parameter [755:0] CONTENT=0)(
     assign value=words[phase];
 endmodule
 
-module neon_qc267_phase_bank #(parameter ULTRA=0)(
+module neon_qc267_phase_bank #(parameter ULTRA=0,ADDR_BITS=10)(
     input wire clk,we,input wire [9:0] wa,ra,input wire [71:0] data,output wire [71:0] result);
     if(ULTRA) begin : u
-        (* ram_style="ultra" *) reg [71:0] ram[0:1023];reg [71:0] q;
-        always @(posedge clk) begin if(we) ram[wa]<=data;q<=ram[ra];end
+        (* ram_style="ultra" *) reg [71:0] ram[0:(1<<ADDR_BITS)-1];reg [71:0] q;
+        always @(posedge clk) begin if(we) ram[wa[ADDR_BITS-1:0]]<=data;q<=ram[ra[ADDR_BITS-1:0]];end
         assign result=q;
     end else begin : b
-        (* ram_style="block" *) reg [71:0] ram[0:1023];reg [71:0] q;
-        always @(posedge clk) begin if(we) ram[wa]<=data;q<=ram[ra];end
+        (* ram_style="block" *) reg [71:0] ram[0:(1<<ADDR_BITS)-1];reg [71:0] q;
+        always @(posedge clk) begin if(we) ram[wa[ADDR_BITS-1:0]]<=data;q<=ram[ra[ADDR_BITS-1:0]];end
         assign result=q;
     end
 endmodule
@@ -185,11 +185,11 @@ endmodule
 // One read returns all four exceptional lifts of a column. The synthesis
 // schedule reads each column once per 84 clocks; its four consumers are
 // exactly 21 clocks apart. The fixed taps are shared across the stripe.
-module neon_qc267_helper_store #(parameter LAST=27)(
+module neon_qc267_helper_store #(parameter LAST=27,ADDR_BITS=10)(
     input wire clk,we,input wire [9:0] wr_addr,rd_addr,input wire [15:0] data,
     output wire [16*(LAST+1)-1:0] taps);
-    (* ram_style="block" *) reg [15:0] memory[0:1023];reg [15:0] q;
-    always @(posedge clk) begin if(we) memory[wr_addr]<=data;q<=memory[rd_addr];end
+    (* ram_style="block" *) reg [15:0] memory[0:(1<<ADDR_BITS)-1];reg [15:0] q;
+    always @(posedge clk) begin if(we) memory[wr_addr[ADDR_BITS-1:0]]<=data;q<=memory[rd_addr[ADDR_BITS-1:0]];end
     for(genvar k=0;k<4;k=k+1) begin : quarter
         wire [3:0] start;
         if(k==0) assign start=q[3:0];

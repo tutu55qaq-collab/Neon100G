@@ -1,6 +1,6 @@
 // Production boundary shared by the full-superframe tests and physical build.
 // All scheduling inputs originate from received data or local storage credits.
-module neon_qc267_receiver(
+module neon_qc267_receiver #(parameter GROUPS=12, INPUT_SLOTS=16, LEAD=84)(
     input wire clk,rst,adaptive,input wire [63:0] sequence_base,input wire in_valid,
     input wire [4:0] in_chunks,input wire [1791:0] llrs,output wire in_ready,
     output wire out_valid,input wire out_ready,output wire [511:0] payload,output wire [63:0] keep,
@@ -12,7 +12,7 @@ module neon_qc267_receiver(
     wire [2:0] first,issued,retired,inner_zero,outer_zero;
     wire [47:0] tags,retired_tags;wire [8:0] passes,retired_passes;
     wire [1:0] grants;wire has_word,has_ticket,ctl_fault;
-    neon_qc267_control controller(clk,core_reset,!adaptive,{1'b0,has_word && has_ticket},inner_zero,outer_zero,
+    neon_qc267_control #(.GROUPS(GROUPS)) controller(clk,core_reset,!adaptive,{1'b0,has_word && has_ticket},inner_zero,outer_zero,
         grants,issued,first,retired,tags,retired_tags,passes,retired_passes,phase,visit_index,ctl_fault);
     always @(posedge clk) begin
         if(core_reset) history<=0;
@@ -21,7 +21,7 @@ module neon_qc267_receiver(
     wire pair_valid,pair_ready;wire [2047:0] pair_data;reg [6:0] pair_index;
     reg [15:0] written,loaded,granted,freed;reg [83:0] completing;
     wire [15:0] resident_words=written-freed;
-    wire room=resident_words<16'd16;
+    wire room=resident_words<INPUT_SLOTS;
     wire pair_input_ready;
     // The aligner may absorb the first receive beats while the posterior RAMs warm up.
     neon_qc_pair_buffer #(.INPUT_CHUNKS(28)) aligner(clk,rst,in_valid && in_chunks<=28,in_chunks,llrs,pair_input_ready,
@@ -30,7 +30,7 @@ module neon_qc267_receiver(
     assign pair_ready=!core_reset && room;
     wire put=pair_valid && pair_ready;
     assign has_word=loaded!=granted;
-    localparam RELEASE_DELAY=84+464+2;
+    localparam RELEASE_DELAY=LEAD+464+2;
     reg [RELEASE_DELAY-1:0] release_pipe;
     always @(posedge clk) begin
         if(core_reset) begin

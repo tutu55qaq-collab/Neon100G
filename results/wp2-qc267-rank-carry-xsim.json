@@ -1,0 +1,20 @@
+{
+  "source": "Native XSim against independent ordered minima and production pipeline",
+  "merge_inputs_checked": 1296,
+  "rank_vectors_checked": 65536,
+  "mismatches": 0,
+  "inputs_sha256": {
+    "rtl/qc_min_sum_lane.sv": "329d68efe6e589d717be4a304e04ff1f079285bde946578519ba0a502c5d24d2",
+    "rtl/qc267_min_merge.sv": "b5c74102439554d11e5ed7a13ef7e2509e8f894c06dad1b61bb3c8bbbd20f1ec",
+    "vivado/qc267_rank.tcl": "4c9438bb71756c8dd1ef82ee54f1c11dbfb8faa78657b46f713cd221d10689a9",
+    "vivado/internal-clock.xdc": "38b522959d798ae06d2ddf00ac8347206895bc8a32b5e643c7d54771b106cf13",
+    "sim/tb_qc267_rank.sv": "480dbf98a3c9809d98a7ddc18cbb3fb2f00e3e3af38987cb8c95c7ed99a137a0",
+    "tools/wp2_qc267_rank.py": "3b22db5e0a1f4298f1941b210d6a7d5ce17105014a8fe83c11d2c9fcc1fe59fe",
+    "rtl/qc267_rank_trees.sv": "b041113c2dd37b66e564bc4eff8be197c6d87b21607d186cc58f88a77ffda1cb"
+  },
+  "evidence_sha256": {
+    "compile.txt": "3233cd30b3ed7b1a8ce0f9c0c45e63103bdd9d019a6e43633b9fae43e7422daa",
+    "elab.txt": "4603b20c5f0e64fba40c15f3a61656b1f517adbf9ed5332a5932b5677fbbcc80",
+    "sim.txt": "3ed7a14f57279d499804eb2f5c529759210f5258a88df87880cde4617144fc5e"
+  }
+}

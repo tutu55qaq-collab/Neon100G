@@ -1,6 +1,6 @@
 // One lifted check per clock. A layer has 28 or 29 edges. Store two
 // normalized magnitudes, the first minimum's index and one sign per edge.
-module neon_qc_min_sum_lane #(parameter EXPLICIT_CARRY=0,THRESHOLD_MIN=0,POSTERIOR_CAP=0,SHARED_SIGNED=0,parameter [28:0] CAP_EDGES={29{1'b1}},
+module neon_qc_min_sum_lane #(parameter EXPLICIT_CARRY=0,THRESHOLD_MIN=0,POSTERIOR_CAP=0,SHARED_SIGNED=0,CARRY_RANK=0,parameter [28:0] CAP_EDGES={29{1'b1}},
     parameter [86:0] POST_WIDTHS={29{3'd7}},CAVITY_WIDTHS={29{3'd7}})(
     input wire clk,rst,in_valid,use_edge28,input wire [202:0] posterior_in,
     input wire [39:0] old_state,output reg out_valid,output wire [202:0] posterior_out,
@@ -108,10 +108,15 @@ module neon_qc_min_sum_lane #(parameter EXPLICIT_CARRY=0,THRESHOLD_MIN=0,POSTERI
         localparam COUNT=16>>level;
         for(genvar n=COUNT;n<2*COUNT;n=n+1) begin : pair
             wire [10:0] a=tree[2*n],b=tree[2*n+1];
-            wire left=a[10:8]<=b[10:8];
-            wire [2:0] second_left=a[7:5]<b[10:8]?a[7:5]:b[10:8];
-            wire [2:0] second_right=b[7:5]<a[10:8]?b[7:5]:a[10:8];
-            wire [10:0] combined=left?{a[10:8],second_left,a[4:0]}:{b[10:8],second_right,b[4:0]};
+            wire [10:0] combined;
+            if(CARRY_RANK) begin : dedicated_select
+                neon_qc267_carry_merge #(.LEAF(level==0)) merge_node(a,b,combined);
+            end else begin : compare_values
+                wire left=a[10:8]<=b[10:8];
+                wire [2:0] second_left=a[7:5]<b[10:8]?a[7:5]:b[10:8];
+                wire [2:0] second_right=b[7:5]<a[10:8]?b[7:5]:a[10:8];
+                assign combined=left?{a[10:8],second_left,a[4:0]}:{b[10:8],second_right,b[4:0]};
+            end
             if(level%2==0) begin
                 reg [10:0] saved;always @(posedge clk) saved<=combined;
                 assign tree[n]=saved;

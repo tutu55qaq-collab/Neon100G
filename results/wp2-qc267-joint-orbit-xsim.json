@@ -1,0 +1,23 @@
+{
+  "source": "Native XSim of both address generators at every original regular posterior port",
+  "ports": 1024,
+  "clocks": 100800,
+  "advanced": 88059,
+  "stalls": 12739,
+  "checked_addresses": 103212032,
+  "mismatches": 0,
+  "midstream_resets": 1,
+  "inputs_sha256": {
+    "rtl/qc_recycling_address.sv": "96e1e360a4b61fe25b5217af7830c82049bbcf7a6ae49a88807a4987f005c3c7",
+    "rtl/qc267_joint_orbit.sv": "e29cd2156a524cd53fb3453cf6ec637c5f87bc27d0c5c2091cf1f76f65d954e6",
+    "tools/wp2_qc267_orbit_equivalence.py": "246e8fe40ce5cce60905727a162c2204b93ac8d8ee817f79e2ced755007c13dd",
+    "rtl/original-parent.sv": "9dca137cbc84d5034e5497093ce3076ca96ba564135e401dba6342e5aadfcda6",
+    "rtl/joint-parent.sv": "f940a9b81c7ef75beef5523863800afee052d63a8c3ac75bda9e884e03b1dfc0",
+    "rtl/tb_address_equivalence.sv": "f993d612973ee5710f364347e96a1812ee54bda9aab1d4cd191dcd69704de160"
+  },
+  "evidence_sha256": {
+    "compile.txt": "2c98afbb9c41473f1f0cf60e7053bbc588ce949eec2d0d01cca235f88391166e",
+    "elab.txt": "102242f701a7bf50829bbb15de69cbfe48b1e4769078a60393d2058ea10f2b1c",
+    "sim.txt": "d942eea9dba0f966b4a9f3f8c5b124e90ff8570a251575da641b38ad90bb2305"
+  }
+}

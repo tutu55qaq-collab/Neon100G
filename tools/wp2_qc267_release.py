@@ -67,9 +67,9 @@ def physical():
     h=identity(folder,data)
     result=dict(result=data['decision'],passed=False,evidence=name,production_sha256=h)
     linked=folder/'linked-utilization.rpt'
-    if linked.is_file(): result['linked']=utilization(linked)
+    if linked.name in data['evidence_sha256']: result['linked']=utilization(linked)
     optimized=folder/'optimized-utilization.rpt'
-    if optimized.is_file(): result['optimized']=utilization(optimized)
+    if optimized.name in data['evidence_sha256']: result['optimized']=utilization(optimized)
     if data['decision'] in ('hard_stop','refit_required'):
         result['native_decision']=data['decision']
         result['result']='refit_required'
@@ -91,15 +91,22 @@ def archive(status):
     names+=['wp2-qc267-first_use-xsim','wp2-qc267-first-use-synth','wp2-qc267-front-native-audit',
             'wp2-qc267-first_use-tiled-xsim','wp2-qc267-first-use-tiled-synth','wp2-qc267-first_use-phase-xsim',
             'wp2-qc267-first-use-phase-synth','wp2-qc267-clustered-ring-stalls-xsim','wp2-qc267-clustered-ring-margin-ooc',
-            'wp2-qc267-terminal-selector-xsim','wp2-qc267-terminal-partitioned-synth',
+            'wp2-qc267-terminal-selector-xsim','wp2-qc267-terminal-partitioned-synth','wp2-qc267-verdict-partitions-xsim',
             *[f'wp2-qc267-first_use-{v}-traffic-xsim' for v in PHASE_FRONTS],
             *[f'wp2-qc267-first-use-{v}-synth' for v in PHASE_FRONTS if v!='phase'],
             'wp2-qc267-rank-synth','wp2-qc267-rank-xsim',
+            'wp2-qc267-rank-carry-synth','wp2-qc267-rank-carry-xsim',
+            'wp2-qc267-stream-checks-xsim','wp2-qc267-stream-checks-synth',
+            'wp2-qc267-stream-terminal-g10-banked-xsim','wp2-qc267-stream-terminal-g10-banked-partitioned-xsim',
+            'wp2-qc267-ticket-capacity-g10-t16-xsim','wp2-qc267-ticket-capacity-g10-t11-xsim',
+            'wp2-qc267-first-use-fine-slots8-synth','wp2-qc267-first_use-fine-slots8-traffic-xsim',
             *[f'wp2-qc267-{v}-ring-ooc' for v in ('local','elastic','credit','clustered')],
             *[f'wp2-qc267-{v}-ring-{c}-xsim' for v in ('local','elastic','credit','clustered') for c in ('forced','adaptive')],
             'wp2-qc267-joint-orbit-xsim',
             'wp2-qc-recycling-inner-layer12-pinned-joint-local-paired-partitioned-synth-cyclic_memory_0',
             'wp2-qc-recycling-inner-layer12-pinned-joint-local-paired-partitioned-ooc',
+            'wp2-qc-recycling-inner-layer10-delay24-pinned-joint-carry-local-paired-partitioned-synth-cyclic_memory_0',
+            'wp2-qc-recycling-inner-layer10-delay24-pinned-joint-carry-local-paired-partitioned-ooc',
             'wp2-qc267-syndrome-xsim','wp2-qc267-retirement-xsim',
             'wp2-qc-recycling-inner-layer12-pinned-local-paired-independent-terminal-xsim',
             'wp2-qc-recycling-inner-layer12-pinned-local-paired-partitioned-ooc']
@@ -124,7 +131,9 @@ def archive(status):
             for f,h in data['evidence_sha256'].items():
                 if Path(f).suffix in ('.rpt','.json') or f in ('sim.txt','elab.txt','compile.txt','case.txt',
                         'word-times.txt','frame-times.txt','passes.txt','received-app.bin','internal-paths.txt','native.txt','native-parts.txt','decision.txt',
-                        'native-parts-first-attempt.txt','first-use-ff.txt','ring-uram.txt','uram-registers.txt'):
+                        'native-parts-first-attempt.txt','native-verdict.txt','native-verdict-default737.txt',
+                        'native-verdict-first-link.txt','native-stream-terminal.txt',
+                        'first-use-ff.txt','ring-uram.txt','uram-registers.txt'):
                     add(folder/f,name+'/'+f,h)
         out.writestr('sha256.json',json.dumps(manifest,indent=2)+'\n')
     path.with_suffix('.tmp').replace(path)

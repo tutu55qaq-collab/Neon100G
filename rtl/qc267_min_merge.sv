@@ -32,3 +32,44 @@ module neon_qc267_min_merge #(parameter LEAF=0)(
     end
     assign ranked={first,second,left ? a[4:0] : b[4:0]};
 endmodule
+
+// Each pair of carry taps selects one of two independent bits. The even
+// tap starts a fresh chain and the odd tap gates its result. Route the
+// complete tree when evaluating this mapping, including slice feedthroughs.
+module neon_qc267_carry_select #(parameter WIDTH=4)(
+    input wire select_b,input wire [WIDTH-1:0] a,b,output wire [WIDTH-1:0] y);
+    for(genvar n=0;n<(WIDTH+3)/4;n=n+1) begin : group
+        wire [7:0] di,s,co;
+        for(genvar i=0;i<4;i=i+1) begin : pick
+            localparam K=4*n+i;
+            if(K<WIDTH) begin
+                assign di[2*i+:2]={a[K],b[K]};
+                assign s[2*i+:2]={select_b,1'b0};
+                assign y[K]=co[2*i+1];
+            end else begin
+                assign di[2*i+:2]=0;assign s[2*i+:2]=0;
+            end
+        end
+        CARRY8 chain(.CI(1'b0),.CI_TOP(1'b0),.DI(di),.S(s),.CO(co),.O());
+    end
+endmodule
+
+module neon_qc267_carry_merge #(parameter LEAF=0)(
+    input wire [10:0] a,b,output wire [10:0] ranked);
+    wire left=a[10:8]<=b[10:8];
+    wire [2:0] small_value,opponent,second;
+    wire [4:0] index;
+    if(LEAF) begin : leaves
+        neon_qc267_carry_select #(.WIDTH(6)) select_values(left,
+            {b[10:8],a[10:8]},{a[10:8],b[10:8]},{small_value,opponent});
+        assign index=left ? a[4:0] : b[4:0];
+        assign second=opponent;
+    end else begin : branch
+        wire [2:0] contender;
+        neon_qc267_carry_select #(.WIDTH(14)) select_children(left,
+            {b[4:0],b[7:5],b[10:8],a[10:8]},
+            {a[4:0],a[7:5],a[10:8],b[10:8]},{index,contender,small_value,opponent});
+        assign second=contender<opponent ? contender : opponent;
+    end
+    assign ranked={small_value,second,index};
+endmodule

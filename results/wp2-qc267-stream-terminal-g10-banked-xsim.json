@@ -1,0 +1,47 @@
+{
+  "source": "Native XSim of the complete terminal, natural-order BCH pieces, GF(1024) outer probes and all live QC decisions",
+  "feedback_groups": 10,
+  "geometry": {
+    "first_use_banks": 60,
+    "ultra_first_banks": 40,
+    "snapshot_offset": 738,
+    "cells": 65536,
+    "lead_clocks": 84,
+    "input_slots": 16,
+    "feedback_groups": 10
+  },
+  "constituents": 1140,
+  "inner_decisions": 20,
+  "sixth_decisions": 8,
+  "live_sixth_outer_clean": 4,
+  "natural_words": 24,
+  "mismatches": 0,
+  "inputs_sha256": {
+    "rtl/qc267_control.sv": "35fb37314d545ade404f750bfa89c293c5ef706c8a6f9eeb74531a199b13b1c2",
+    "rtl/qc267_sign_column.sv": "9cfdd244f3f602e83973abe2c18fb3865b8e1f8507a1f02c07102dc8053f7d22",
+    "rtl/qc267_tile_ingress.sv": "d4cbbee304265f32f39c456c40df550ad2569260c7227a7fde645493c5706a72",
+    "rtl/qc267_stream_stop.sv": "40bb432bf56cac4ba942c269b31a0e477311bd07104c1cf364731e00673c53db",
+    "rtl/qc_outer_probe.sv": "57f5f67807d0cd716d6d06a1bf8519da9b1daccbd0f8a1fd98cb8ef5eec2112a",
+    "rtl/qc267_stream_bch.sv": "b033acd89078cabb542c777940adc8d67028b7645480c1c3525051878cf7bb2e",
+    "rtl/qc_outer_masks.svh": "eafc878ccda30054c614ed3a2f3a6f8e13a3ff4994d29144e24382011c07824f",
+    "sim/tb_qc267_stream_terminal.sv": "495b4c6830e914c352c1115af7e822a87c6ade6846475dc9e7c7195fd81b45bf",
+    "tools/wp2_qc267_geometry.py": "1c9010cdc38e994300347f40e9202cf4e0e4e1d5e77ce05f97f030fa106cd723",
+    "tools/wp2_qc267_stream_checks.py": "ce21a5ac55ac672319917daf16c0ff409d7ec17115e383774913c9df79f5a1e1",
+    "tools/wp2_qc267_stream_terminal.py": "d9ac5bb3e11dcf6486d519d8de394f1072a18c352c7b7eb25250ada4a72caac8",
+    "tools/wp2_qc_recycling_fabric.py": "f76ba9cd3c193e5c7c1df87ed713162405131fa69cd857074ab66b5ab5408046",
+    "tools/wp2_qc_recycling_awgn.py": "cd7e96e95411b75d6d7f4ce32e0d4a3461a43f488080eae4d8f0b32c3c999ae4",
+    "results/wp2-qc-base.txt": "727cc50cef95733e434111894f64acb3ea6708b21bb4e900da9a9a72de627a82",
+    "sim/vectors/qc267-superframes.json": "a58472d9b90a8e3a0be5e62ce5293e1d6ccf4e51638d9b5500cf5ed3cd042f51",
+    "tools/wp2_qc267_bch_banks.py": "c57abf3deca6927460f1900db3fbcbb14e9d660200c8bca9bb554a4be6699dce",
+    "rtl/qc267_stream_checks.sv": "359448966df8019ab60db8b0c86062c169ff75a4c56c5ec079a2890646a8efc4",
+    "rtl/qc267_bch_banks.sv": "0664e7a9f0afa6f5cc9960223c101f17b75513dee5b2cd0b8b1117acbfeb5fa5",
+    "rtl/qc267_final_signs.sv": "0421f8ffd37861023e04f94d98f90b04c789dfaba01d4bcebaea85f1f56add79"
+  },
+  "evidence_sha256": {
+    "compile.txt": "d4748918144c1cafb739b805d9a08c065e8ce116cb7b54f6704cf84dc423acf8",
+    "elab.txt": "2aa47b78262d947dad17e9716caf093c051546db85c342c6501b94cf80fdb54e",
+    "sim.txt": "adce5c0c6ad56f4ed1162fb34bb11fca2b0559eaf9d8889916638f9e2220f9d4",
+    "geometry.bin": "4e609967d53147813b41fc600197fe06a88be49b4848c67c2290bb8529f30917",
+    "terminal.hex": "fc4650e3db4ddc4fa9977d7c87a1bd6072cff9e15d92d9b5ccdda25926068f8a"
+  }
+}

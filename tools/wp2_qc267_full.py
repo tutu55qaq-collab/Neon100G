@@ -26,16 +26,24 @@ GENERATOR = ['tools/wp2_qc267_full.py','tools/wp2_qc267_geometry.py','tools/wp2_
     'tools/wp2_qc_recycling_front.py','tools/wp2_qc_recycling_paired.py','results/wp2-qc-base.txt']
 
 
-def design_files(front,joint_orbits=False):
+def design_files(front,joint_orbits=False,carry_rank=False,stream_checks=False):
     core=DESIGN+(['rtl/qc267_joint_orbit.sv'] if joint_orbits else [])
-    if front=='capture': return core
-    return [f for f in core if f!='rtl/qc267_first_bank.sv']+['rtl/qc267_tile_ingress.sv',
-        *(['rtl/qc267_phase_ingress.sv'] if front in PHASE_FRONTS else [])]
+    if carry_rank: core+=['rtl/qc267_min_merge.sv']
+    if front!='capture':
+        core=[f for f in core if f!='rtl/qc267_first_bank.sv']+['rtl/qc267_tile_ingress.sv',
+            *(['rtl/qc267_phase_ingress.sv'] if front in PHASE_FRONTS else [])]
+    if stream_checks:
+        core=[f for f in core if f not in ('rtl/qc267_syndrome.sv','rtl/qc267_verdict.sv')]
+        core+=['rtl/qc267_stream_stop.sv','rtl/qc267_stream_bch.sv']
+        if 'rtl/qc267_tile_ingress.sv' not in core: core.append('rtl/qc267_tile_ingress.sv')
+    return core
 
 
 def build_inputs(work):
     manifest=json.loads((work/'production.json').read_bytes())
     extra=['tools/wp2_qc267_tiles.py'] if (work/'tools/wp2_qc267_tiles.py').exists() else []
+    if (work/'tools/wp2_qc267_stream_checks.py').exists(): extra.append('tools/wp2_qc267_stream_checks.py')
+    if (work/'tools/wp2_qc267_bch_banks.py').exists(): extra.append('tools/wp2_qc267_bch_banks.py')
     return [*manifest['files'],*GENERATOR,*extra]
 
 
@@ -54,13 +62,22 @@ def publish_receiver(name,work,files,logs,result):
     publish(name,work,files,logs,result)
 
 
-def sources(work,front='capture',joint_orbits=False):
-    layout_file, _ = physical_layout(True,12,True)
+def sources(work,front='capture',joint_orbits=False,groups=12,slots=16,pair_slack=8,carry_rank=False,stream_checks=False,banked_hard=False):
+    layout_file, _ = physical_layout(True,groups,True,pair_slack)
     layout = json.loads(layout_file.read_bytes())
     write_geometry(work,layout)
-    generate(work,layout,independent=True,local_memory=True,joint_orbits=joint_orbits)
-    geometry = write_interfaces(work,layout['schedule'],tiled=False if front=='capture' else front)
-    hashes = {f:digest(work/f) for f in design_files(front,joint_orbits)+GENERATED}
+    generate(work,layout,independent=True,local_memory=True,joint_orbits=joint_orbits,carry_rank=carry_rank)
+    geometry = write_interfaces(work,layout['schedule'],tiled=False if front=='capture' else front,
+                                slots=slots,stream_checks=stream_checks,banked_hard=banked_hard)
+    if groups!=12 or slots!=16:
+        receiver=work/'rtl/qc267_receiver.sv'
+        template=receiver.read_text()
+        parameters='parameter GROUPS=12, INPUT_SLOTS=16, LEAD=84'
+        if template.count(parameters)!=1: raise ValueError('Unexpected receiver parameter boundary')
+        receiver.write_text(template.replace(parameters,f'parameter GROUPS={groups}, INPUT_SLOTS={slots}, LEAD=84'))
+    generated=GENERATED+(['rtl/qc267_stream_checks.sv'] if stream_checks else [])
+    if banked_hard: generated+=['rtl/qc267_bch_banks.sv']
+    hashes = {f:digest(work/f) for f in design_files(front,joint_orbits,carry_rank,stream_checks)+generated}
     identity = sha256(json.dumps(hashes,sort_keys=True).encode()).hexdigest()
     (work/'production.json').write_text(json.dumps(dict(rtl_sha256=identity,files=hashes,
         geometry_sha256=digest(work/'geometry.bin'),layout_sha256=digest(layout_file),geometry=geometry),indent=2)+'\n')
@@ -97,6 +114,11 @@ def fixture(work, adaptive, words):
     return manifest[mode+'_source']
 
 
+def elaboration(work):
+    files=[BENCH,'production.json','compile.txt','elab.txt','xsim.dir/receiver/xsimk.exe']
+    return {f:digest(work/f) for f in files}
+
+
 def simulate(work,identity,case,words):
     adaptive=case=='adaptive'
     name=f'wp2-qc267-full-{case}-{words}-xsim'
@@ -111,6 +133,7 @@ def simulate(work,identity,case,words):
     release=(words==255 and measured['frames']==512 and measured['stalls']==0 and rate>=104)
     logs=['compile.txt','elab.txt','sim.txt','case.txt','app.bin','ingress.txt','received-app.bin',
           'word-times.txt','frame-times.txt','passes.txt','production.json']
+    if (work/'elaboration.json').is_file(): logs.append('elaboration.json')
     publish_receiver(name,work,build_inputs(work)+[BENCH],logs,dict(source='Vivado 2019.1 native XSim, received Q4 LLR to handshaken 512-bit application',
         production_sha256=identity,frozen_source=stimulus,seed=28570723,pre_fec_target=.0165 if adaptive else .016,
         measured=measured,steady_gbps=rate,input_window_gbps=2.5*measured['bytes']/measured['input_ticks'],
@@ -146,11 +169,18 @@ def main():
     parser.add_argument('--front',choices=('capture','tiled',*PHASE_FRONTS),default='capture')
     parser.add_argument('--inner',type=Path,help='identical pinned partition build for native checkpoint linking')
     parser.add_argument('--joint-orbits',action='store_true',help='encode regular posterior port increments jointly')
+    parser.add_argument('--carry-rank',action='store_true',help='use dedicated carry taps to select the two normalized minima')
+    parser.add_argument('--stream-checks',action='store_true',help='reduce QC syndromes at the final edge updates and share the sixth-pass BCH probe')
+    parser.add_argument('--banked-hard',action='store_true',help='gather the 57 BCH groups in local dual-port sign banks')
+    parser.add_argument('--groups',type=int,choices=(10,11,12),default=12,help='number of independent feedback visits before reusing a physical context')
+    parser.add_argument('--input-slots',type=int,choices=(8,16),default=16,help='whole received words retained in the first-use banks')
+    parser.add_argument('--pair-slack',type=int,default=8,choices=range(84),metavar='0..83')
     parser.add_argument('--parts-cache',type=Path,help='previous completed native receiver partitions with their production manifest')
     parser.add_argument('--wait-terminal-cache',action='store_true',help='wait for a matching terminal partition already being synthesized in the specified cache')
     parser.add_argument('--resume-ooc',type=Path,help='resume the frozen full-link job after terminal partition recovery')
     parser.add_argument('--resume-sim',type=Path,help='reuse a completed elaboration of this exact production RTL and testbench')
     args=parser.parse_args()
+    if args.banked_hard: args.stream_checks=True
     if args.wait_terminal_cache and (args.mode!='ooc' or not args.parts_cache):
         parser.error('A pending terminal partition requires OOC and --parts-cache')
     if args.resume_ooc:
@@ -162,28 +192,37 @@ def main():
         work=args.resume_sim
         manifest=json.loads((work/'production.json').read_bytes())
         for f,h in manifest['files'].items():
-            if digest(work/f)!=h or (f not in GENERATED and digest(ROOT/f)!=h): raise ValueError('Changed snapshot RTL: '+f)
-        same_bench=digest(work/BENCH)==digest(ROOT/BENCH)
-        if not same_bench or not (work/'xsim.dir/receiver/xsimk.exe').is_file():
-            raise ValueError('Missing matching native XSim snapshot')
+            if digest(work/f)!=h: raise ValueError('Changed frozen snapshot RTL: '+f)
+        if sha256(json.dumps(manifest['files'],sort_keys=True).encode()).hexdigest()!=manifest['rtl_sha256']:
+            raise ValueError('Inconsistent production identity')
+        receipt=work/'elaboration.json'
+        if receipt.is_file():
+            if elaboration(work)!=json.loads(receipt.read_bytes()): raise ValueError('Changed native XSim elaboration')
+        elif (digest(work/BENCH)!=digest(ROOT/BENCH) or not (work/'xsim.dir/receiver/xsimk.exe').is_file() or
+                'Built simulation snapshot receiver' not in (work/'elab.txt').read_text(errors='replace')):
+            raise ValueError('Missing completed native legacy elaboration')
         return run_cases(work,manifest['rtl_sha256'],args.case,args.words)
     extra=['vivado/qc267_full.tcl','vivado/internal-clock.xdc','tools/wp2_qc267_impl.py'] if args.mode=='ooc' else []
     if args.front!='capture': extra+=['tools/wp2_qc267_tiles.py']
-    rtl=design_files(args.front,args.joint_orbits)
+    if args.stream_checks: extra+=['tools/wp2_qc267_stream_checks.py']
+    if args.banked_hard: extra+=['tools/wp2_qc267_bch_banks.py']
+    if args.banked_hard and args.mode=='ooc': extra+=['tools/wp2_qc267_stream_parts.py','vivado/qc267_stream_terminal_parts.tcl']
+    rtl=design_files(args.front,args.joint_orbits,args.carry_rank,args.stream_checks)
     work=stage(f'wp2-qc267-{args.mode}-{args.case}-{args.words}',rtl+GENERATOR+[BENCH,*extra])
-    identity=sources(work,args.front,args.joint_orbits)
+    identity=sources(work,args.front,args.joint_orbits,args.groups,args.input_slots,args.pair_slack,args.carry_rank,args.stream_checks,args.banked_hard)
     print(f'267-lane production SHA256 {identity}',flush=True)
     if args.mode=='prepare': return
     if args.mode=='ooc':
         from wp2_qc267_impl import implement
         implement(work,identity,args.inner,args.parts_cache,args.wait_terminal_cache)
         return
-    files=[p for p in rtl+GENERATED if p.endswith('.sv')]
+    files=[p for p in json.loads((work/'production.json').read_bytes())['files'] if p.endswith('.sv')]
     glbl=DEFAULT_BIN.parent/'data/verilog/src/glbl.v'
     run_tool(DEFAULT_BIN,'xvlog',['--sv',*files,BENCH,str(glbl)],work,'compile.txt')
     if args.mode=='compile': return
     run_tool(DEFAULT_BIN,'xelab',['--mt','2','-L','unisims_ver','--timescale','1ns/1ps',
                                  'tb_qc267_receiver','glbl','-s','receiver'],work,'elab.txt')
+    (work/'elaboration.json').write_text(json.dumps(elaboration(work),indent=2)+'\n')
     run_cases(work,identity,args.case,args.words)
 
 

@@ -35,7 +35,7 @@ def mux(options,phase):
     return select(list(counts))
 
 
-def generate(work,layout,independent=False,local_memory=False,joint_orbits=False):
+def generate(work,layout,independent=False,local_memory=False,joint_orbits=False,carry_rank=False):
     short_banks=set(chosen(layout)) if local_memory else set()
     fields,spill=graph_paths(**layout.get('schedule',{}))
     extra,_=exceptional_layout(spill,layout.get('schedule',{}),layout.get('pinned_helper_reads',False))
@@ -150,7 +150,8 @@ module neon_qc_recycling_inner(input wire clk,rst,input wire [88:0] issue,first,
         else:
             val,first,retired=f'{{3{{valid_q[{u}]}}}}',f'{{3{{first_q[{u}]}}}}',f'done{u}'
             lines.append(f'    wire [2:0] {retired};assign retire[{u}]={retired}[0];')
-        lines.append(f"    neon_qc_recycling_triplet #(.CAP_EDGES(29'h{cap:x})) unit{u}(clk,rst,{val},{first},{degree},operands{u},old_states[{114*u}+:114],{retired},updated[{522*u}+:522],next_states[{114*u}+:114]);")
+        ranking=',.CARRY_RANK(1)' if carry_rank else ''
+        lines.append(f"    neon_qc_recycling_triplet #(.CAP_EDGES(29'h{cap:x}){ranking}) unit{u}(clk,rst,{val},{first},{degree},operands{u},old_states[{114*u}+:114],{retired},updated[{522*u}+:522],next_states[{114*u}+:114]);")
     (work/TOP).write_bytes(('\n'.join(lines)+'\nendmodule\n').encode())
 
 
@@ -220,19 +221,21 @@ def check_terminal(work,epochs):
     if digest(work/'physical-app.bin')!=digest(work/'terminal-app.bin'): raise ValueError('Changed actual handshaken payload')
 
 
-def main(mode,independent,paired=False,local_memory=False,epochs=None,pinned=False,terminal=False,joint_orbits=False):
-    layout_file,plan=physical_layout(paired,epochs,pinned)
-    name='wp2-qc-recycling-inner-'+(f'layer{epochs}-' if epochs else '')+('pinned-' if pinned else '')+('joint-' if joint_orbits else '')+('local-' if local_memory else '')+('paired-' if paired else '')+('independent-' if independent else '')+('terminal-' if terminal else '')+mode
+def main(mode,independent,paired=False,local_memory=False,epochs=None,pinned=False,terminal=False,joint_orbits=False,pair_slack=8,carry_rank=False):
+    layout_file,plan=physical_layout(paired,epochs,pinned,pair_slack)
+    delay='' if pair_slack==8 else f'delay{pair_slack}-'
+    name='wp2-qc-recycling-inner-'+(f'layer{epochs}-' if epochs else '')+delay+('pinned-' if pinned else '')+('joint-' if joint_orbits else '')+('carry-' if carry_rank else '')+('local-' if local_memory else '')+('paired-' if paired else '')+('independent-' if independent else '')+('terminal-' if terminal else '')+mode
     tb='sim/tb_qc_recycling_inner.sv'
     native_rtl=RTL+(['rtl/qc_recycling_pair_ram.sv'] if paired else [])
     if local_memory: native_rtl+=['rtl/qc_recycling_wide_ram.sv']
     if joint_orbits: native_rtl+=['rtl/qc267_joint_orbit.sv']
+    if carry_rank: native_rtl+=['rtl/qc267_min_merge.sv']
     files=native_rtl+[tb,plan,'tools/wp2_qc_recycling_inner.py','tools/wp2_qc_recycling_awgn.cpp','tools/wp2_qc_recycling_awgn.py','tools/wp2_qc_recycling_paired.py',
         'tools/wp2_qc_recycling_fabric.py','tools/wp2_qc_recycling_control.py','results/wp2-qc-base.txt']
     if local_memory: files+=['tools/wp2_qc_recycling_front.py']
     if terminal: files+=BACKEND_RTL+['sim/qc_sample_terminal.sv']
     work=stage(name,files)
-    layout=json.loads(layout_file.read_bytes());write_geometry(work,layout);generate(work,layout,independent,local_memory,joint_orbits)
+    layout=json.loads(layout_file.read_bytes());write_geometry(work,layout);generate(work,layout,independent,local_memory,joint_orbits,carry_rank)
     if mode=='prepare':
         print(work,flush=True)
         return
@@ -275,6 +278,8 @@ if __name__=='__main__':
     parser.add_argument('--permuted-epochs',type=int,choices=range(8,15))
     parser.add_argument('--pin-helper',action='store_true')
     parser.add_argument('--joint-orbits',action='store_true')
+    parser.add_argument('--carry-rank',action='store_true')
+    parser.add_argument('--pair-slack',type=int,default=8,help='maximum local port retiming on each side in clocks')
     parser.add_argument('--terminal',action='store_true',help='sample real final pins; pass the first two received words through BCH, CRC and the application port')
     args=parser.parse_args();local=bool(args.local_memory or args.permuted_epochs or args.joint_orbits)
-    main(args.mode,args.independent or args.paired or local or args.terminal,args.paired or local,local,args.permuted_epochs,args.pin_helper,args.terminal,args.joint_orbits)
+    main(args.mode,args.independent or args.paired or local or args.terminal,args.paired or local,local,args.permuted_epochs,args.pin_helper,args.terminal,args.joint_orbits,args.pair_slack,args.carry_rank)

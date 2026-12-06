@@ -1,7 +1,7 @@
 // The three independent check slots finish out of order. Each new tag takes
 // one free ticket in its own write bank. Group 56 releases the ticket only
 // after the complete word has actually crossed the BCH input handshake.
-module neon_qc267_retirement(
+module neon_qc267_retirement #(parameter TICKETS=16)(
     input wire clk,rst,input wire [2:0] first,retired,input wire [47:0] tags,retired_tags,
     input wire [8:0] retired_passes,input wire [2:0] scan_valid,input wire [47:0] scan_tags,
     input wire [5:0] scan_group,input wire [3068:0] scan_hard,
@@ -20,16 +20,17 @@ module neon_qc267_retirement(
     wire [1022:0] bank_data[0:2];
     assign hard=bank_data[buffered_lane];assign valid=have_data;
     assign read_tag=buffered_tag;assign read_group=buffered_group;assign read_passes=buffered_pass;
-    assign slots_available=!( &occupied[0] || &occupied[1] || &occupied[2] );
+    assign slots_available=!( &occupied[0][TICKETS-1:0] || &occupied[1][TICKETS-1:0] ||
+                              &occupied[2][TICKETS-1:0] );
     function automatic [3:0] empty_ticket(input [15:0] used);
-        begin empty_ticket=0;for(integer k=15;k>=0;k=k-1) if(!used[k]) empty_ticket=k;end
+        begin empty_ticket=0;for(integer k=TICKETS-1;k>=0;k=k-1) if(!used[k]) empty_ticket=k;end
     endfunction
     for(genvar j=0;j<3;j=j+1) begin : bank
         wire [3:0] fresh_ticket=empty_ticket(occupied[j]);
         wire [5:0] grant_id=tags[16*j+:6],saved_id=scan_tags[16*j+:6];
         wire [5:0] finish_id=retired_tags[16*j+:6];
         wire [9:0] wa=ticket_of[saved_id]*57+scan_group,ra=ticket*57+group_no;
-        (* ram_style="block" *) reg [1022:0] contents[0:911];
+        (* ram_style="block" *) reg [1022:0] contents[0:TICKETS*57-1];
         reg [1022:0] q;
         always @(posedge clk) begin
             if(scan_valid[j]) contents[wa]<=scan_hard[1023*j+:1023];
@@ -54,7 +55,7 @@ module neon_qc267_retirement(
             for(integer j=0;j<3;j=j+1) begin
                 if(first[j]) begin
                     lane_of[tags[16*j+:6]]<=j;ticket_of[tags[16*j+:6]]<=empty_ticket(occupied[j]);
-                    if(&occupied[j]) fault<=1;
+                    if(&occupied[j][TICKETS-1:0]) fault<=1;
                 end
                 if(retired[j]) begin
                     complete[retired_tags[16*j+:6]]<=1;

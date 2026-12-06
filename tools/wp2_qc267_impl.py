@@ -58,7 +58,8 @@ def restore_parts(work,parts,cache):
             elif 'neon_qc267_helper_store #' in generated: variant='streamed'
             elif 'age_slot[0:7]' in generated: variant='scheduled'
             elif (work/'rtl/qc267_phase_ingress.sv').exists(): variant='phase'
-            sample='wp2-qc267-first-use-'+variant+'-synth'
+            slots='-slots8' if ',.ADDR_BITS(9)' in generated else ''
+            sample='wp2-qc267-first-use-'+variant+slots+'-synth'
             receipt=ROOT/'results'/(sample+'.json')
             if receipt.is_file():
                 record=json.loads(receipt.read_bytes())
@@ -92,15 +93,24 @@ def resume_ooc(work,inner):
     while not proof.is_file(): time.sleep(8)
     record=json.loads(proof.read_bytes())
     if record['production_sha256']!=manifest['rtl_sha256']: raise ValueError('Different terminal production source')
+    verify_verdict_parameters(work,record)
     for suffix in ('.rpt','.dcp'):
         f='neon_qc267_final_signs'+suffix
         if digest(work/f)!=record['evidence_sha256'][f]: raise ValueError('Changed terminal artifact: '+f)
     for f in (TCL,'tools/wp2_qc267_impl.py'):
         dst=work/f
-        if not dst.with_suffix('.initial'+dst.suffix).exists():
+        dst.parent.mkdir(exist_ok=True)
+        if dst.is_file() and not dst.with_suffix('.initial'+dst.suffix).exists():
             shutil.copyfile(dst,dst.with_suffix('.initial'+dst.suffix))
         shutil.copyfile(ROOT/f,dst)
     implement(work,manifest['rtl_sha256'],inner)
+
+
+def verify_verdict_parameters(work,receipt):
+    from wp2_qc267_terminal_parts import specialize_verdict
+    _,expected=specialize_verdict((work/GENERATED[2]).read_text(),(work/'rtl/qc267_verdict.sv').read_text())
+    if receipt['mapping'].get('verdict_parameters')!=expected:
+        raise ValueError('Terminal DCP omitted production parameter specialization')
 
 
 def await_terminal(work,cache,paths):
@@ -114,6 +124,7 @@ def await_terminal(work,cache,paths):
     while not proof.is_file(): time.sleep(8)
     receipt=json.loads(proof.read_bytes())
     if receipt['production_sha256']!=previous['rtl_sha256']: raise ValueError('Terminal recovery identity changed')
+    verify_verdict_parameters(work,receipt)
     for suffix in ('.dcp','.rpt'):
         f=name+suffix
         if digest(cache/f)!=receipt['evidence_sha256'][f]: raise ValueError('Invalid recovered terminal '+f)
@@ -124,6 +135,7 @@ def implement(work,identity,inner,cache=None,wait_terminal=False):
     if inner is None or not inner.is_dir(): raise ValueError('Specify the native pinned 12-visit inner directory')
     core_files=[*CORE,'rtl/qc_recycling_pair_ram.sv','rtl/qc_recycling_wide_ram.sv',TOP]
     if (work/'rtl/qc267_joint_orbit.sv').is_file(): core_files.append('rtl/qc267_joint_orbit.sv')
+    if (work/'rtl/qc267_min_merge.sv').is_file(): core_files.append('rtl/qc267_min_merge.sv')
     production=closure(definitions(work,core_files),'neon_qc_recycling_inner')
     frozen=closure(definitions(inner,core_files),'neon_qc_recycling_inner')
     if digest(work/TOP)!=digest(inner/TOP) or production!=frozen:
@@ -138,14 +150,22 @@ def implement(work,identity,inner,cache=None,wait_terminal=False):
         stubs.append('(* black_box *) '+body[start:body.index(');',start)+2]+'\nendmodule\n')
     (work/'rtl/qc267_stubs.sv').write_text(''.join(stubs))
     parts=PARTS.copy()
-    if (work/'rtl/qc267_tile_ingress.sv').exists():
+    if not (work/'rtl/qc267_first_bank.sv').exists():
         parts['neon_qc267_first_use']=['rtl/qc267_control.sv','rtl/qc267_tile_ingress.sv',
             *(['rtl/qc267_phase_ingress.sv'] if (work/'rtl/qc267_phase_ingress.sv').exists() else []),GENERATED[1]]
+    if (work/'rtl/qc267_stream_checks.sv').exists():
+        parts['neon_qc267_final_signs']=['rtl/qc267_control.sv','rtl/qc267_sign_column.sv',
+            'rtl/qc267_tile_ingress.sv','rtl/qc267_stream_checks.sv','rtl/qc267_stream_stop.sv',
+            'rtl/qc_outer_probe.sv','rtl/qc267_stream_bch.sv',
+            *(['rtl/qc267_bch_banks.sv'] if (work/'rtl/qc267_bch_banks.sv').exists() else []),GENERATED[2]]
     for name,paths in {**parts,'receiver':['rtl/qc267_stubs.sv','rtl/qc267_control.sv','rtl/qc_cyclic_admission.sv',
                                         'rtl/qc_pair_buffer.sv','rtl/qc267_receiver.sv']}.items():
         (work/(name+'.sources')).write_text('\n'.join(paths)+'\n')
     if wait_terminal: await_terminal(work,cache,parts['neon_qc267_final_signs'])
     restore_parts(work,parts,cache)
+    if (work/'rtl/qc267_bch_banks.sv').is_file():
+        from wp2_qc267_stream_parts import synthesize
+        synthesize(work)
     run_synthesis(work,TCL,['parts'])
     shutil.copyfile(work/'native.txt',work/'native-parts.txt')
     print('Receiver wrapper and all four peripherals synthesized. Waiting for matching frozen inner checkpoint.',flush=True)
@@ -165,8 +185,12 @@ def implement(work,identity,inner,cache=None,wait_terminal=False):
     except RuntimeError as exc:
         error=str(exc)
     files=build_inputs(work)+[TCL,'vivado/internal-clock.xdc','tools/wp2_qc267_impl.py']
-    possible=['native-parts.txt','native.txt','production.json','reused-peripherals.json','native-parts-first-attempt.txt',
-              'terminal-partition-proof.json','linked-utilization.rpt','linked-hierarchy.rpt',
+    if (work/'stream-terminal-parts.json').is_file():
+        files+=['tools/wp2_qc267_stream_parts.py','vivado/qc267_stream_terminal_parts.tcl']
+    possible=['native-parts.txt','native.txt','production.json','reused-peripherals.json','native-parts-first-attempt.txt','native-verdict-default737.txt',
+              'terminal-partition-proof.json','stream-terminal-parts.json','native-stream-terminal.txt',
+              'stream-terminal-hierarchy.rpt','neon_qc267_bch_banks.rpt','neon_qc267_stream_checks.rpt',
+              'linked-utilization.rpt','linked-hierarchy.rpt',
               'optimized-utilization.rpt','hierarchy.rpt','decision.txt','pblock-demand.rpt','internal-paths.txt',
               'internal-setup.rpt','internal-hold.rpt','route.rpt','timing.rpt','drc.rpt','utilization.rpt',
               'linked-receiver.dcp','routed-receiver.dcp']+[m+'.rpt' for m in PARTS]

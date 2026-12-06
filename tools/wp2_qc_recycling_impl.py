@@ -159,9 +159,16 @@ def main(snapshot,mode,cache,sample=None,compatible=(),packed=False):
     local_memory=(snapshot/wide_rtl).is_file()
     visit=re.search(r'neon_qc_recycling_check_state #\(\.REVISIT\((\d+)\)',(snapshot/TOP).read_text())
     variant=f'layer{int(visit[1])//84}-' if visit else ''
+    variant_plans=list((snapshot/'results').glob('wp2-qc-recycling-layer*-delay*-fabric.json'))
+    if len(variant_plans)>1: raise ValueError('Ambiguous physical allocation in the selected snapshot')
+    if variant_plans:
+        max_delay=json.loads(variant_plans[0].read_bytes())['maximum_pair_retiming_per_side']
+        variant+=f'delay{max_delay}-'
     if 'previous[0:2547]' in (snapshot/TOP).read_text(): variant+='pinned-'
     joint=(snapshot/'rtl/qc267_joint_orbit.sv').is_file()
     if joint: variant+='joint-'
+    carry=(snapshot/'rtl/qc267_min_merge.sv').is_file()
+    if carry: variant+='carry-'
     if packed: variant+='dual-'
     name = 'wp2-qc-recycling-inner-'+variant+('local-' if local_memory else '')+('paired-' if paired else '')+'partitioned-'+mode
     if sample is not None: name+='-'+sample
@@ -170,6 +177,7 @@ def main(snapshot,mode,cache,sample=None,compatible=(),packed=False):
     work = stage(name,files)
     native_rtl = RTL+([paired_rtl] if paired else [])+([wide_rtl] if local_memory else [])
     if joint: native_rtl+=['rtl/qc267_joint_orbit.sv']
+    if carry: native_rtl+=['rtl/qc267_min_merge.sv']
     for path in [*native_rtl,TOP,bench]:
         (work/path).parent.mkdir(exist_ok=True)
         shutil.copyfile(snapshot/path,work/path)
@@ -239,7 +247,7 @@ def main(snapshot,mode,cache,sample=None,compatible=(),packed=False):
             step=r'create_project -in_memory -part \$part\s+read_verilog -sv \$deps[\s\S]*?close_project'
             if re.search(step,script)[0]!=re.search(step,actual_script)[0]: raise ValueError('Changed partition synthesis sequence')
             src_files=[f'rtl/{f.name}' for f in (source/'rtl').glob('*.sv')
-                       if f.stem in modules or (f.stem.startswith('qc_') and f.stem!='qc_recycling_inner') or f.stem=='qc267_joint_orbit']
+                       if f.stem in modules or (f.stem.startswith('qc_') and f.stem!='qc_recycling_inner') or f.stem in ('qc267_joint_orbit','qc267_min_merge')]
             prior=definitions(source,src_files)
             for m in modules:
                 checkpoint=source/(m+'.dcp')

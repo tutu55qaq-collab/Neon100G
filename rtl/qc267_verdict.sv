@@ -1,4 +1,4 @@
-module neon_qc267_verdict #(parameter SNAP=737)(
+module neon_qc267_verdict #(parameter SNAP=737,GROUPS=12)(
     input wire clk,rst,input wire [6:0] phase,input wire [3:0] visit_index,
     input wire [1007:0] history,input wire [65535:0] natural0,natural1,natural2,
     output wire [2:0] inner_zero,outer_zero,scan_valid,output wire [47:0] scan_tags,
@@ -6,7 +6,7 @@ module neon_qc267_verdict #(parameter SNAP=737)(
     wire [62:0] owner,following;wire [6:0] position,next_position;
     neon_qc267_layer_control #(.OFFSET(SNAP)) cohort(phase,visit_index,history,owner,following,position,next_position);
     wire [3:0] batch=visit_index-SNAP/84-(phase<SNAP%84);
-    wire [3:0] due=visit_index-11;
+    wire [3:0] due=visit_index-(GROUPS-1);
     wire [65535:0] natural[0:2];
     assign natural[0]=natural0;assign natural[1]=natural1;assign natural[2]=natural2;
     assign scan_group=position>=1 && position<=57 ? position-1'b1 : 0;

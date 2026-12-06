@@ -5,6 +5,13 @@ from wp2_qc_recycling_fabric import cyclic_graph
 
 
 LEAD = 84
+PHASE_FRONTS=('phase','scheduled','streamed','folded','mapped','diagonal','striped','indexed','fine')
+
+
+def bank_options(group):
+    for name in PHASE_FRONTS:
+        flag='--phase-banks' if name=='phase' else '--'+name
+        group.add_argument(flag,action='store_const',const=name,dest='bank_geometry')
 
 
 def concatenate(values):
@@ -27,7 +34,7 @@ def column_groups(first):
     return groups
 
 
-def write_interfaces(work, schedule):
+def write_interfaces(work, schedule, tiled=False):
     rows, _ = cyclic_graph(schedule['layer_order'])
     starts, rotations = schedule['starts'], schedule['rotations']
     mult = schedule['lift_multiplier']
@@ -61,7 +68,15 @@ def write_interfaces(work, schedule):
             lines.append(f'    assign issue[{3*u}+:3]=now[{r}][2:0];assign load_first[{3*u}+:3]=now[{r}][5:3];')
     nibble = {}
     hdata = defaultdict(dict)
-    for n, group in enumerate(groups):
+    if tiled:
+        from wp2_qc267_tiles import phase_connections,tile_connections
+        args=(first,starts,rotations,mult,helper,LEAD,nibble,hdata)
+        if tiled in PHASE_FRONTS:
+            lines.extend(phase_connections(*args,direct=tiled!='phase',streamed=tiled not in ('phase','scheduled'),
+                                           folded=tiled=='folded',mapped=tiled=='mapped',diagonal=tiled in ('diagonal','striped','indexed','fine'),
+                                           striped=tiled in ('striped','indexed','fine'),indexed=tiled in ('indexed','fine'),fine=tiled=='fine'))
+        else: lines.extend(tile_connections(*args))
+    for n, group in enumerate(() if tiled else groups):
         r = first[group[0]][0]
         count = len(group)
         lines.append(f'    wire [{1008*count-1}:0] values{n};wire [{16*count-1}:0] fourth{n};')
@@ -109,5 +124,6 @@ def write_interfaces(work, schedule):
             lines.append(f'    assign natural[{j}][{256*c}+:256]=column{c}[{256*j}+:256];')
     lines.append(f'    neon_qc267_verdict #(.SNAP({snap})) checks(clk,rst,phase,visit_index,history,natural[0],natural[1],natural[2],inner_zero,outer_zero,scan_valid,scan_tags,scan_group,scan_hard);')
     (work/'rtl/qc267_final_signs.sv').write_text('\n'.join(lines)+'\nendmodule\n',encoding='ascii')
-    return dict(first_use_banks=len(groups),ultra_first_banks=len(ultras),snapshot_offset=snap,
+    banks=56 if tiled in PHASE_FRONTS else 64 if tiled else len(groups)
+    return dict(first_use_banks=banks,ultra_first_banks=len(ultras),snapshot_offset=snap,
                 cells=len(first)*256,lead_clocks=LEAD)

@@ -1,0 +1,94 @@
+{
+  "source": "Vivado 2019.1 SLR3 registered 28-bank ingress",
+  "metrics": {
+    "wns_ns": 0.126,
+    "tns_ns": 0.0,
+    "setup_fail": 0,
+    "setup_endpoints": 44163,
+    "whs_ns": -0.08,
+    "ths_ns": -151.431,
+    "hold_fail": 2189,
+    "hold_endpoints": 44163,
+    "wpws_ns": 0.9,
+    "tpws_ns": 0.0,
+    "pulse_fail": 0,
+    "pulse_endpoints": 19989,
+    "lut": 14636,
+    "ff": 19961,
+    "dsp": 0,
+    "bram36_equivalent": 0.0,
+    "uram": 28,
+    "routable_nets": 24883,
+    "routed_nets": 24883,
+    "route_errors": 0,
+    "physical_counts_slr0_to_slr3": {
+      "lut": [
+        0,
+        0,
+        0,
+        14636
+      ],
+      "ff": [
+        0,
+        0,
+        0,
+        19961
+      ],
+      "dsp": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "bram36_equivalent": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "uram": [
+        0,
+        0,
+        0,
+        28
+      ]
+    },
+    "dsp_slr": "SLR3",
+    "drc_violations": 1,
+    "drc_by_rule": {
+      "RTSTAT-10": {
+        "severity": "Warning",
+        "count": 1
+      }
+    }
+  },
+  "internal_paths": {
+    "setup_slack_ns": "0.126",
+    "setup_from": "permutation/local_shift.half_chunk[35].select_one_reg/C",
+    "setup_to": "permutation/local_shift.half_chunk[35].one_reg[9]/D",
+    "hold_slack_ns": "0.063",
+    "hold_from": "permutation/local_shift.received_reg[1763]/C",
+    "hold_to": "permutation/local_shift.half_chunk[57].one_reg[3]/D"
+  },
+  "registered_physical_banks": 28,
+  "passed": false,
+  "inputs_sha256": {
+    "rtl/llr_rate_fifo.sv": "5258a1285ccc4e3630ff39e68bd04e1bcb48c09ced10a281ffcd7b93e13cb3b1",
+    "rtl/qc_column_reorder.sv": "5f2fe4ca68a7dc3e89f7c24c3d0449e5a3d0248cd835ab158e82c73ad07e18b2",
+    "rtl/qc_cyclic_channel.sv": "57e56d0fa671de5925e615d32a80105adca986a3a45dff81eaa0cea304207762",
+    "vivado/wp2_unit.tcl": "1cfdd1c5e04ef1b055ffdbf0944ea3002aba6cfd64f5d9373a4aae29cae96026",
+    "vivado/group.xdc": "df8cad0fb6e62fa196aa4d45305f7dd91bb1a168f73d0f5fe20f74e008a89d47",
+    "tools/wp2_qc267_ring.py": "aa124d3ce369dee4201145c755eace2b87246346ac21f4b4b39657ba5e32fb61"
+  },
+  "evidence_sha256": {
+    "native.txt": "b8d831ba6598d1aa8584017ad73247356b8eeb0810c970cca46ef342d3cfdeb8",
+    "utilization.rpt": "f3fc124ce43192fba408897712d48ba679c8f59880056ea4e043eaf808aaecac",
+    "timing.rpt": "d649539286c0327cc8e0485eb9ff864b7c338cc2a0ad9c64fc5aee9dbb184a40",
+    "route.rpt": "99bf0c1bbb6fafff6882e20bf2ef41e6151b42ee880c8ab1aede30173fbd9590",
+    "drc.rpt": "1cc48bd9602ae0d3c49c7a40ecac1dd861c09d54b73cd9b1fa84ca690ed014e6",
+    "unit.dcp": "8acda189e174dbcf1ab5a35caf49dbeb895887a56589227b0accbb7136f79c84",
+    "internal-paths.txt": "63a0ba026343b021a7bcec362f6df61d559c51215bfbad84c30213fae2713400",
+    "internal-setup.rpt": "2fc4de446b395b1bb8ec1038590391aed65897f9a3dd7b4ac607ceed7f3906ee",
+    "uram-registers.txt": "9f5df16274ae00438154140310d1b4e6e07f8fa6b746c418fe3db3075f43ff7b"
+  }
+}

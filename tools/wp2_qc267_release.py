@@ -8,6 +8,7 @@ from zipfile import ZIP_DEFLATED,ZipFile
 from common import ROOT,digest,write_plan
 from ooc import read_metrics
 from wp2_qc_batch_impl import utilization
+from wp2_qc267_geometry import PHASE_FRONTS
 
 
 def receipt(name):
@@ -69,8 +70,9 @@ def physical():
     if linked.is_file(): result['linked']=utilization(linked)
     optimized=folder/'optimized-utilization.rpt'
     if optimized.is_file(): result['optimized']=utilization(optimized)
-    if data['decision']=='hard_stop':
-        if min(result['linked']['lut'],result['optimized']['lut'])<=310000: raise ValueError('Unsupported hard stop')
+    if data['decision'] in ('hard_stop','refit_required'):
+        result['native_decision']=data['decision']
+        result['result']='refit_required'
     if data['decision']=='routed':
         actual=read_metrics(folder)
         slack={k:float(v) for k,v in (line.split() for line in (folder/'internal-paths.txt').read_text().splitlines())}
@@ -86,7 +88,19 @@ def physical():
 
 def archive(status):
     names=[status[k]['evidence'] for k in ('forced_six','adaptive_seven','slr3_ooc')]
-    names+=['wp2-qc267-first_use-xsim','wp2-qc267-syndrome-xsim','wp2-qc267-retirement-xsim',
+    names+=['wp2-qc267-first_use-xsim','wp2-qc267-first-use-synth','wp2-qc267-front-native-audit',
+            'wp2-qc267-first_use-tiled-xsim','wp2-qc267-first-use-tiled-synth','wp2-qc267-first_use-phase-xsim',
+            'wp2-qc267-first-use-phase-synth','wp2-qc267-clustered-ring-stalls-xsim','wp2-qc267-clustered-ring-margin-ooc',
+            'wp2-qc267-terminal-selector-xsim','wp2-qc267-terminal-partitioned-synth',
+            *[f'wp2-qc267-first_use-{v}-traffic-xsim' for v in PHASE_FRONTS],
+            *[f'wp2-qc267-first-use-{v}-synth' for v in PHASE_FRONTS if v!='phase'],
+            'wp2-qc267-rank-synth','wp2-qc267-rank-xsim',
+            *[f'wp2-qc267-{v}-ring-ooc' for v in ('local','elastic','credit','clustered')],
+            *[f'wp2-qc267-{v}-ring-{c}-xsim' for v in ('local','elastic','credit','clustered') for c in ('forced','adaptive')],
+            'wp2-qc267-joint-orbit-xsim',
+            'wp2-qc-recycling-inner-layer12-pinned-joint-local-paired-partitioned-synth-cyclic_memory_0',
+            'wp2-qc-recycling-inner-layer12-pinned-joint-local-paired-partitioned-ooc',
+            'wp2-qc267-syndrome-xsim','wp2-qc267-retirement-xsim',
             'wp2-qc-recycling-inner-layer12-pinned-local-paired-independent-terminal-xsim',
             'wp2-qc-recycling-inner-layer12-pinned-local-paired-partitioned-ooc']
     directory=ROOT/'build/wp2-delivery'
@@ -109,7 +123,8 @@ def archive(status):
             add(record,'receipts/'+record.name)
             for f,h in data['evidence_sha256'].items():
                 if Path(f).suffix in ('.rpt','.json') or f in ('sim.txt','elab.txt','compile.txt','case.txt',
-                        'word-times.txt','frame-times.txt','internal-paths.txt','native.txt','native-parts.txt','decision.txt'):
+                        'word-times.txt','frame-times.txt','passes.txt','received-app.bin','internal-paths.txt','native.txt','native-parts.txt','decision.txt',
+                        'native-parts-first-attempt.txt','first-use-ff.txt','ring-uram.txt','uram-registers.txt'):
                     add(folder/f,name+'/'+f,h)
         out.writestr('sha256.json',json.dumps(manifest,indent=2)+'\n')
     path.with_suffix('.tmp').replace(path)
@@ -125,10 +140,10 @@ def main(pack=False):
     with ZipFile(path) as bundle: tests=[simulation(k,bundle,manifest) for k in ('forced','adaptive')]
     routed=physical()
     rows=[*tests,routed];identities=[r.get('production_sha256') for r in rows]
-    same=bool(identities[0] and len(set(identities))==1)
+    same=None if any(h is None for h in identities) else len(set(identities))==1
     status=dict(lanes=267,part='xcvu13p-flga2577-2-i',clock_mhz=312.5,forced_six=tests[0],
                 adaptive_seven=tests[1],slr3_ooc=routed,same_production_design=same,
-                wp2_released=same and all(r['passed'] for r in rows),long_ber_test='WP6 optical measurement')
+                wp2_released=bool(same and all(r['passed'] for r in rows)),long_ber_test='WP6 optical measurement')
     write_plan(ROOT/'results/wp2-qc267-release.json',status)
     print(json.dumps(status,indent=2))
     if pack: archive(status)

@@ -14,6 +14,10 @@ if {$top eq "neon_product_decoder"} {
     set local_verify [lindex $argv 1]
     if {$local_verify ni {0 1}} {error "Expected local column verification selection"}
     synth_design -top $top -part $part -mode out_of_context -generic LOCAL_VERIFY=$local_verify
+} elseif {$top eq "neon_qc_column_channel" && [llength $argv]>1} {
+    set variant [lindex $argv 1]
+    if {$variant ni {local elastic credit clustered}} {error "Unknown 28-bank pipeline $variant"}
+    synth_design -top $top -part $part -mode out_of_context -generic LOCAL_PIPE=[dict get {local 1 elastic 2 credit 3 clustered 4} $variant]
 } elseif {$top eq "neon_qc_channel_prefetch" && [llength $argv]>1} {
     synth_design -top $top -part $part -mode out_of_context -generic EARLY_ISSUE=[lindex $argv 1]
 } elseif {$top eq "neon_qc_fixed_state" && [llength $argv]>1} {
@@ -40,10 +44,14 @@ resize_pblock [get_pblocks rate_slr3] -add {CLOCKREGION_X0Y12:CLOCKREGION_X7Y15}
 add_cells_to_pblock [get_pblocks rate_slr3] [get_cells -hier -filter {IS_PRIMITIVE && REF_NAME != VCC && REF_NAME != GND}]
 set_property IS_SOFT 0 [get_pblocks rate_slr3]
 set_clock_uncertainty -hold 0.050 [get_clocks compute]
+set ring_margin [expr {$top eq "neon_qc_column_channel" && [lindex $argv 2] eq "margin"}]
+if {$ring_margin} {set_clock_uncertainty -setup 0.220 [get_clocks compute]}
 place_design
 phys_opt_design
 route_design
+if {$ring_margin} {phys_opt_design -directive AggressiveExplore}
 phys_opt_design -hold_fix
+if {$ring_margin} {set_clock_uncertainty -setup 0.000 [get_clocks compute]}
 set_clock_uncertainty -hold 0.000 [get_clocks compute]
 write_checkpoint -force unit.dcp
 report_timing_summary -max_paths 5 -file timing.rpt
@@ -77,3 +85,16 @@ if {$top eq "neon_soft_store"} {
     }
 }
 close $out
+if {$top eq "neon_qc_column_channel" && [llength $argv]>1} {
+    set physical [get_cells -hier -filter {REF_NAME =~ URAM288*}]
+    if {[llength $physical]!=28} {error "Expected 28 routed ingress UltraRAMs"}
+    set f [open uram-registers.txt w]
+    foreach ram $physical {
+        set a [get_property OREG_A $ram]
+        set b [get_property OREG_B $ram]
+        puts $f "[get_property NAME $ram] [get_property LOC $ram] $a $b"
+        if {$a ne "TRUE" || $b ne "TRUE"} {error "Missing physical OREG on $ram"}
+    }
+    close $f
+    report_timing -from $regs -to $regs -delay_type max -max_paths 5 -input_pins -file internal-setup.rpt
+}

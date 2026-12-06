@@ -35,7 +35,7 @@ def mux(options,phase):
     return select(list(counts))
 
 
-def generate(work,layout,independent=False,local_memory=False):
+def generate(work,layout,independent=False,local_memory=False,joint_orbits=False):
     short_banks=set(chosen(layout)) if local_memory else set()
     fields,spill=graph_paths(**layout.get('schedule',{}))
     extra,_=exceptional_layout(spill,layout.get('schedule',{}),layout.get('pinned_helper_reads',False))
@@ -111,7 +111,7 @@ module neon_qc_recycling_inner(input wire clk,rst,input wire [88:0] issue,first,
         if len(b['ports'])!=2: raise ValueError('Unassigned physical block port')
         ids=[]
         for i,base,_ in b['ports']:
-            mapping=4 if local_memory else 2 if independent else 1
+            mapping=5 if joint_orbits else 4 if local_memory else 2 if independent else 1
             lines.append(address_instance(i,width,base,profiles[i],mapping));ids.append(i)
         a,bp=ids;module='neon_qc_recycling_ram' if width==10 else 'neon_qc_recycling_deep'
         lines.append(f'    {module} bram{j}(clk,run,a{a},a{bp},incoming[{a}],incoming[{bp}],previous[{a}],previous[{bp}]);')
@@ -220,18 +220,22 @@ def check_terminal(work,epochs):
     if digest(work/'physical-app.bin')!=digest(work/'terminal-app.bin'): raise ValueError('Changed actual handshaken payload')
 
 
-def main(mode,independent,paired=False,local_memory=False,epochs=None,pinned=False,terminal=False):
+def main(mode,independent,paired=False,local_memory=False,epochs=None,pinned=False,terminal=False,joint_orbits=False):
     layout_file,plan=physical_layout(paired,epochs,pinned)
-    name='wp2-qc-recycling-inner-'+(f'layer{epochs}-' if epochs else '')+('pinned-' if pinned else '')+('local-' if local_memory else '')+('paired-' if paired else '')+('independent-' if independent else '')+('terminal-' if terminal else '')+mode
+    name='wp2-qc-recycling-inner-'+(f'layer{epochs}-' if epochs else '')+('pinned-' if pinned else '')+('joint-' if joint_orbits else '')+('local-' if local_memory else '')+('paired-' if paired else '')+('independent-' if independent else '')+('terminal-' if terminal else '')+mode
     tb='sim/tb_qc_recycling_inner.sv'
     native_rtl=RTL+(['rtl/qc_recycling_pair_ram.sv'] if paired else [])
     if local_memory: native_rtl+=['rtl/qc_recycling_wide_ram.sv']
+    if joint_orbits: native_rtl+=['rtl/qc267_joint_orbit.sv']
     files=native_rtl+[tb,plan,'tools/wp2_qc_recycling_inner.py','tools/wp2_qc_recycling_awgn.cpp','tools/wp2_qc_recycling_awgn.py','tools/wp2_qc_recycling_paired.py',
         'tools/wp2_qc_recycling_fabric.py','tools/wp2_qc_recycling_control.py','results/wp2-qc-base.txt']
     if local_memory: files+=['tools/wp2_qc_recycling_front.py']
     if terminal: files+=BACKEND_RTL+['sim/qc_sample_terminal.sv']
     work=stage(name,files)
-    layout=json.loads(layout_file.read_bytes());write_geometry(work,layout);generate(work,layout,independent,local_memory)
+    layout=json.loads(layout_file.read_bytes());write_geometry(work,layout);generate(work,layout,independent,local_memory,joint_orbits)
+    if mode=='prepare':
+        print(work,flush=True)
+        return
     glbl=DEFAULT_BIN.parent/'data/verilog/src/glbl.v'
     extra=['-d','NEON_QC_TERMINAL',*[f for f in BACKEND_RTL if f.endswith('.sv')],'sim/qc_sample_terminal.sv'] if terminal else []
     run_tool(DEFAULT_BIN,'xvlog',['--sv',*extra,*native_rtl,TOP,tb,str(glbl)],work,'compile.txt')
@@ -264,12 +268,13 @@ def main(mode,independent,paired=False,local_memory=False,epochs=None,pinned=Fal
 
 
 if __name__=='__main__':
-    parser=ArgumentParser(description=__doc__);parser.add_argument('mode',choices=('compile','xsim'))
+    parser=ArgumentParser(description=__doc__);parser.add_argument('mode',choices=('prepare','compile','xsim'))
     parser.add_argument('--independent',action='store_true',help='stagger the three word lifetimes and use logic-only address descriptors')
     parser.add_argument('--paired',action='store_true',help='use shared 36-bit block-RAM words and the earlier final layer')
     parser.add_argument('--local-memory',action='store_true',help='exchange twelve short RAMs with the ingress and use incremental regular addresses')
     parser.add_argument('--permuted-epochs',type=int,choices=range(8,15))
     parser.add_argument('--pin-helper',action='store_true')
+    parser.add_argument('--joint-orbits',action='store_true')
     parser.add_argument('--terminal',action='store_true',help='sample real final pins; pass the first two received words through BCH, CRC and the application port')
-    args=parser.parse_args();local=bool(args.local_memory or args.permuted_epochs)
-    main(args.mode,args.independent or args.paired or local or args.terminal,args.paired or local,local,args.permuted_epochs,args.pin_helper,args.terminal)
+    args=parser.parse_args();local=bool(args.local_memory or args.permuted_epochs or args.joint_orbits)
+    main(args.mode,args.independent or args.paired or local or args.terminal,args.paired or local,local,args.permuted_epochs,args.pin_helper,args.terminal,args.joint_orbits)

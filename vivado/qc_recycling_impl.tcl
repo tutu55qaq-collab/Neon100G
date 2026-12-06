@@ -11,6 +11,7 @@ set expected_memory_parts [string trim [read $f]]
 close $f
 if {$expected_memory_parts<=0 || [llength $rams]!=$expected_memory_parts || [llength $checks]!=30} {error "Expected the complete 267-lane decomposition"}
 set deps {rtl/qc_recycling_ram.sv rtl/qc_recycling_address.sv rtl/qc_recycling_checks.sv rtl/qc_min_sum_lane.sv rtl/qc_state38.sv}
+if {[file exists rtl/qc267_joint_orbit.sv]} {lappend deps rtl/qc267_joint_orbit.sv}
 if {[file exists rtl/qc_recycling_wide_ram.sv]} {lappend deps rtl/qc_recycling_wide_ram.sv}
 if {[file exists rtl/qc_recycling_pair_ram.sv]} {
     lappend deps rtl/qc_recycling_pair_ram.sv

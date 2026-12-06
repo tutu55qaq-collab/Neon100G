@@ -22,7 +22,7 @@ def literal(values,width):
 
 def address_instance(index,width,base,profile,array_rom=False):
     _,rows=recycle(profile)
-    if array_rom==4:
+    if array_rom in (4,5):
         lo=min(profile);stride=gcd(PERIOD,lo)
         if all(x in (lo,lo+PERIOD) for x in profile):
             pos=[];neg=[];lower=[];upper=[]
@@ -34,10 +34,22 @@ def address_instance(index,width,base,profile,array_rom=False):
                 step=((p+stride)//PERIOD+epoch-next_epoch)%n
                 pos.append(step);neg.append(step-n)
                 lower.append(base+region);upper.append(base+region+n)
-            params=dict(W=width,G=stride,POS=literal(pos,width+1),NEG=literal(neg,width+1),
-                        BASE=literal(lower,width),ENDPOINT=literal(upper,width))
+            if array_rom==5:
+                pairs=list(dict.fromkeys(zip(pos,neg)))
+                if len(pairs)>4 or any((lower[p],upper[p])!=(lower[p%stride],upper[p%stride]) for p in range(PERIOD)):
+                    raise ValueError('Unsupported joint address orbit')
+                codes=[pairs.index(pair) for pair in zip(pos,neg)]
+                options=pairs+[pairs[0]]*(4-len(pairs))
+                increments=[value for positive,negative in options for value in (negative,positive)]
+                params=dict(W=width,G=stride,PHASE_CODES=literal(codes,2),INCREMENTS=literal(increments,width+1),
+                            LOWER=literal(lower[:stride],width),UPPER=literal(upper[:stride],width))
+                module='neon_qc267_joint_orbit'
+            else:
+                params=dict(W=width,G=stride,POS=literal(pos,width+1),NEG=literal(neg,width+1),
+                            BASE=literal(lower,width),ENDPOINT=literal(upper,width))
+                module='neon_qc_orbit_step'
             args=',\n        '.join(f'.{k}({v})' for k,v in params.items())
-            return f'    wire [{width-1}:0] a{index};\n    neon_qc_orbit_step #(\n        {args}) address{index}(clk,rst,advance,phase,a{index});'
+            return f'    wire [{width-1}:0] a{index};\n    {module} #(\n        {args}) address{index}(clk,rst,advance,phase,a{index});'
         array_rom=2
     periods=sorted({n for _,_,n in rows})
     select=max(1,(len(periods)-1).bit_length())

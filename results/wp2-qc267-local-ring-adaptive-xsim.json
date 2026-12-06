@@ -1,0 +1,23 @@
+{
+  "source": "Native XSim with URAM288_BASE and the 255-word physical address/readback trace",
+  "checked_llrs": 16711680,
+  "bank_collisions": 0,
+  "backpressure_cycles": 0,
+  "extra_reorder_cycles": 2,
+  "request_to_checked_cycles": 3,
+  "inputs_sha256": {
+    "rtl/llr_rate_fifo.sv": "5258a1285ccc4e3630ff39e68bd04e1bcb48c09ced10a281ffcd7b93e13cb3b1",
+    "rtl/qc_column_reorder.sv": "536b8ecf1e1c0facbaee9d66d093d3398a922943592005fbf63b70ea33e45147",
+    "rtl/qc_cyclic_channel.sv": "c90799ee5cd849deb45a651723500144309504e1dc114c0f100130e19d3496dd",
+    "sim/tb_qc_cyclic_channel.sv": "c08f76e0b2bf0f974385ec4818764f91a7ba95e0d95b145ea718002e4b3b0b2a",
+    "tools/wp2_qc267_ring.py": "5518cf0f2eeed6bee3d7957cd061005834a9cf294955fabd326554f984a45d45",
+    "results/wp2-qc-recycling-channel-column-adaptive-xsim.json": "f00baaeefc84da2539d2b35ab06fe64bb6b5c2ad1885f4cc472c1a839ee9b55c"
+  },
+  "evidence_sha256": {
+    "compile.txt": "5072de13f4c2c60079e0fd448c6ba06c3b6f91f4caf78db97658d5ba25a05f9c",
+    "elab.txt": "d3b733265f269c9c0bc02072ac73df09a74b002944ecbee574dc9eb89c7d24c1",
+    "sim.txt": "9f9bfe7571fdab93971a8cf28cab0e0c827156175116295afced38df44e8e3e3",
+    "ingress.txt": "b75103ce2769bcf59caf631139d849708f11a991b2a626722f3ae93fbbe6dbf0",
+    "requests.hex": "8d58849d896bcf57fd28ff3a1bc0f4b4a775ca1f68ce661c74dcdacaf697d4ac"
+  }
+}

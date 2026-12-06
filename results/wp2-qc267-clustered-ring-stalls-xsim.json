@@ -1,0 +1,21 @@
+{
+  "source": "Native XSim, 28-chunk reordering and its elastic link under forced downstream stalls",
+  "checked_llrs": 393216,
+  "cycles": 3254,
+  "held_output_cycles": 1029,
+  "blocked_input_cycles": 853,
+  "forced_stall_cycles": 500,
+  "mismatches": 0,
+  "inputs_sha256": {
+    "rtl/llr_rate_fifo.sv": "5258a1285ccc4e3630ff39e68bd04e1bcb48c09ced10a281ffcd7b93e13cb3b1",
+    "rtl/qc_column_reorder.sv": "5f2fe4ca68a7dc3e89f7c24c3d0449e5a3d0248cd835ab158e82c73ad07e18b2",
+    "rtl/qc_cyclic_channel.sv": "57e56d0fa671de5925e615d32a80105adca986a3a45dff81eaa0cea304207762",
+    "sim/tb_qc_cyclic_channel.sv": "dc6cb089008c9411a61ade9baefaa4f6fae692e11a12299e988ae3fdf53b4ac0",
+    "tools/wp2_qc267_ring.py": "a8b313b92896257aafa1b0b60e544ffe0e3e71463856da97989a9cfc1f9118b9"
+  },
+  "evidence_sha256": {
+    "compile.txt": "511bfb0da52c63e0e76285aaa3b1101da372012d67ce42d4424b0c3b1d08ecc7",
+    "elab.txt": "9ba38d2af16d71ee2c91d2ccf8ff94b4015b242578e743f0d04fdf486ef2b33e",
+    "sim.txt": "93a4fc6a2ef3b1d91bb6e026fcc35f996455f4bd446aee40116524f496da16c0"
+  }
+}

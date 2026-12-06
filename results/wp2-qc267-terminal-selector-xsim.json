@@ -1,0 +1,20 @@
+{
+  "source": "Native XSim comparison of the actual frozen variable part-select and the physical 32-bit slices",
+  "original_sha256": "81286f604a60cc870390239babe92ae32ddffde265351b952cca46d199cf019e",
+  "lowered_sha256": "d7cecffb2d8233993c597ed90ef788dcfcf03da656a9b6649e5cccea187d8c57",
+  "six_bit_selector_values": 64,
+  "outputs_per_address": 1023,
+  "bit_index_patterns": 34,
+  "matched_including_out_of_range_unknowns": true,
+  "inputs_sha256": {
+    "tools/wp2_qc267_selector_xsim.py": "4da7bb27d11fcd10c8174ae51b6d4a07f130086e18a2eb953aa0422f1f418dfa",
+    "rtl/qc267_verdict.sv": "81286f604a60cc870390239babe92ae32ddffde265351b952cca46d199cf019e",
+    "rtl/terminal_verdict.sv": "d7cecffb2d8233993c597ed90ef788dcfcf03da656a9b6649e5cccea187d8c57",
+    "selector.sv": "d03d55c7c619c53772767bd85c17cf71b5172a960f71a574431d7e2de7ccfe0c"
+  },
+  "evidence_sha256": {
+    "compile.txt": "16d778f45340253c4d81ff91baeb7108d799416996a4f3ff6a94c26eb16127be",
+    "elab.txt": "73fa12800a7a1ecac6dbbed9e0c7de50d5d55eba8e7b9b09cb2eda77f08d8132",
+    "sim.txt": "988f558404d57ebde7d85a07b15e9623ee40d4f7d7d7e98017ff30383acea7d7"
+  }
+}

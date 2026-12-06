@@ -1,0 +1,29 @@
+{
+  "source": "Vivado 2019.1 synthesis of full first-use LLR storage and distribution to all 267 decoder input lanes",
+  "part": "xcvu13p-flga2577-2-i",
+  "target_clock_ns": 3.2,
+  "production_sha256": "96fdbee6602ebd9f2f7048818636b92f29b783120ac1d989a667a3a066b2c949",
+  "layout": {
+    "lut": 95392.0,
+    "lutram": 4096.0,
+    "ff": 263944.0,
+    "uram": 40.0,
+    "bram36": 30.0,
+    "dsp": 0.0
+  },
+  "routed": false,
+  "application_port_measured": false,
+  "inputs_sha256": {
+    "rtl/qc267_control.sv": "35fb37314d545ade404f750bfa89c293c5ef706c8a6f9eeb74531a199b13b1c2",
+    "rtl/qc267_first_bank.sv": "fd9b0c953b8e024122e90c4abc8642e6bce4849c18d3e26fd79c059701b999fe",
+    "rtl/qc267_first_use.sv": "9c056d5b40566e3d928185b26e3106edf1451061c1b33336b76d104d3e38f479",
+    "tools/wp2_qc267_geometry.py": "77eeb6753e1b0daccc68c22a4eafc1be56e930d787826b2207c42aea4883df2d",
+    "vivado/internal-clock.xdc": "38b522959d798ae06d2ddf00ac8347206895bc8a32b5e643c7d54771b106cf13",
+    "vivado/qc267_full.tcl": "5c19c29de434c733e8f797d82c32cf807653439b3793c243936049757e8fa1bd"
+  },
+  "evidence_sha256": {
+    "neon_qc267_first_use.rpt": "9f48982ad8ea32dfd6e5b84c42b65e83ca0df43cb75b6f3a7eddec2a14cf76f2",
+    "neon_qc267_first_use.dcp": "a4335ca472ab532a8c50a537c4354a467b57657c2e042130b525f73eafb21b83",
+    "production.json": "a405845dfd489ac9295564f8ae798f6d44804b2c69e125cf3385e37d1e0a3230"
+  }
+}

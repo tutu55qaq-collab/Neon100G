@@ -46,15 +46,16 @@ write_checkpoint -force linked-receiver.dcp
 opt_design
 report_utilization -file optimized-utilization.rpt
 report_utilization -hierarchical -hierarchical_depth 3 -file hierarchy.rpt
-proc area {report} {
+proc demand {report label} {
     set f [open $report r];set txt [read $f];close $f
-    if {![regexp {\| CLB LUTs[ *]*\|[ ]*([0-9,]+)} $txt -> v]} {error "Missing LUT count"}
+    set pattern [format {(?m)^\|\s*%s[ *]*\|\s*([0-9.,]+)} $label]
+    if {![regexp $pattern $txt -> v]} {error "Missing resource count for $label"}
     return [string map {, ""} $v]
 }
-set linked [area linked-utilization.rpt]
-set effective [area optimized-utilization.rpt]
-if {$linked>310000 && $effective>310000} {
-    set status "hard_stop"
+set report optimized-utilization.rpt
+if {[demand $report {CLB LUTs}]>275000 || [demand $report URAM]>292 ||
+    [demand $report {Block RAM Tile}]>600 || [demand $report DSPs]>0} {
+    set status "refit_required"
 } else {
     # The inner DCP can carry its standalone constraint into the new cell.
     # Replace it with the receiver-level physical assignment.

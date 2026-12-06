@@ -1,0 +1,31 @@
+{
+  "source": "Vivado 2019.1 native XSim component regression",
+  "boundary": "first_use",
+  "measured": {
+    "checked_llrs": 196608,
+    "received_words": 3,
+    "all_first_use_variables": 65536,
+    "checked_pins": "regular and both helper triplets"
+  },
+  "application_port_measured": false,
+  "inputs_sha256": {
+    "sim/tb_qc267_first_use.sv": "df268b49bdb9e9339c77f62eeb4265755ab06a453661ecf4f6cc593fb4095580",
+    "tools/wp2_qc267_boundaries.py": "5b7ab4c2ecc0fc1ca5cb8c89b07368c0e8e595e6f59ba71b2314efb3a25244af",
+    "sim/vectors/qc267-superframes.json": "a58472d9b90a8e3a0be5e62ce5293e1d6ccf4e51638d9b5500cf5ed3cd042f51",
+    "results/wp2-qc-base.txt": "727cc50cef95733e434111894f64acb3ea6708b21bb4e900da9a9a72de627a82",
+    "rtl/qc267_control.sv": "35fb37314d545ade404f750bfa89c293c5ef706c8a6f9eeb74531a199b13b1c2",
+    "tools/wp2_qc267_geometry.py": "1089d9c4246cbf237801ad54093508dc60b82be03a1eb44b430014a928240762",
+    "rtl/qc267_tile_ingress.sv": "d4cbbee304265f32f39c456c40df550ad2569260c7227a7fde645493c5706a72",
+    "tools/wp2_qc267_tiles.py": "e12ea8ee5549f3647666082419dea68b033d148acee0888bcbd69c8753838b3f",
+    "rtl/qc267_phase_ingress.sv": "0dbdcb1ac30b6ad0104d2269e7351d2c902af337ed1dc1a00afe72a118029f69",
+    "rtl/qc267_first_use.sv": "eb7be74549cdc68dff4ecc40acffa8afd032ae919a596df7170d7a2ecef18650"
+  },
+  "evidence_sha256": {
+    "compile.txt": "5e7fc2086896f0e1221ceb108e9f0c18e58cc752f38ef6da17e7d3db215c4a03",
+    "elab.txt": "5edfb00cd81e1b84d55477950dc6c66bb3ac95d1c1ddc882ffd306ade8508565",
+    "sim.txt": "270b506a348d1a66c04473744e32a301de2fe2708da1565f7b3764d4c15be3c5",
+    "geometry.bin": "b48ce3e355b20bfa297f0d0df6c3c1441d2d713fc4e5949428bbeca980cfc82b",
+    "pairs.hex": "c1b2bc14a58afa7e577349c31ace2582f91ac5470bde1fc6ceba4a6c394f41a6",
+    "first-pins.hex": "aa714ea13fc54fdbe098bbc5f1a0ba105cba4285ee17a15fbba5f98e0d5d1771"
+  }
+}

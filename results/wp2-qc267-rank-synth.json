@@ -1,0 +1,36 @@
+{
+  "source": "Vivado 2019.1 OOC synthesis of two complete registered 29-input minima/index trees",
+  "resources": {
+    "original": {
+      "lut": 207.0,
+      "lutram": 0.0,
+      "ff": 148.0,
+      "uram": 0.0,
+      "bram36": 0.0,
+      "dsp": 0.0
+    },
+    "compact": {
+      "lut": 214.0,
+      "lutram": 0.0,
+      "ff": 157.0,
+      "uram": 0.0,
+      "bram36": 0.0,
+      "dsp": 0.0
+    }
+  },
+  "lut_difference": 7.0,
+  "inputs_sha256": {
+    "rtl/qc_min_sum_lane.sv": "329d68efe6e589d717be4a304e04ff1f079285bde946578519ba0a502c5d24d2",
+    "rtl/qc267_min_merge.sv": "f6a7e778d966e7ab4fae87fde9259c6341ccf8aef4ed1b39c7562bf02a5ea9dc",
+    "vivado/qc267_rank.tcl": "45e8518ebbc894e466582aadb07d8b8fe7cf3950d15bab9047b2b702f7d1242f",
+    "vivado/internal-clock.xdc": "38b522959d798ae06d2ddf00ac8347206895bc8a32b5e643c7d54771b106cf13",
+    "sim/tb_qc267_rank.sv": "c146d06c07b01f0ce47b0a548e279d243a9d91c2899a6902dde1bb250faed242",
+    "tools/wp2_qc267_rank.py": "7d0f2a538799bc3e0b52eb7e3fdb69ec5312dd4c790923a3b3180cb7daca6890",
+    "rtl/qc267_rank_trees.sv": "383febfde36a3c40a049245ab11da2d1e91ca22d63d20a20dbd0b5147ecef1c6"
+  },
+  "evidence_sha256": {
+    "native.txt": "09c68b97559261c3ae7280543a4026f8ead69556668cb9dfce34fc7d3d3536fd",
+    "original.rpt": "d05ca89068df3db5e7b77de5a3e113cfad0e835b097e132a9370558912b27df2",
+    "compact.rpt": "fbe47b09c146d59f55b8c3dc62206673da124212423f98dbdda3e246c117366a"
+  }
+}

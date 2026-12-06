@@ -160,6 +160,8 @@ def main(snapshot,mode,cache,sample=None,compatible=(),packed=False):
     visit=re.search(r'neon_qc_recycling_check_state #\(\.REVISIT\((\d+)\)',(snapshot/TOP).read_text())
     variant=f'layer{int(visit[1])//84}-' if visit else ''
     if 'previous[0:2547]' in (snapshot/TOP).read_text(): variant+='pinned-'
+    joint=(snapshot/'rtl/qc267_joint_orbit.sv').is_file()
+    if joint: variant+='joint-'
     if packed: variant+='dual-'
     name = 'wp2-qc-recycling-inner-'+variant+('local-' if local_memory else '')+('paired-' if paired else '')+'partitioned-'+mode
     if sample is not None: name+='-'+sample
@@ -167,6 +169,7 @@ def main(snapshot,mode,cache,sample=None,compatible=(),packed=False):
     files = ['tools/wp2_qc_recycling_impl.py',TCL,'vivado/internal-clock.xdc']
     work = stage(name,files)
     native_rtl = RTL+([paired_rtl] if paired else [])+([wide_rtl] if local_memory else [])
+    if joint: native_rtl+=['rtl/qc267_joint_orbit.sv']
     for path in [*native_rtl,TOP,bench]:
         (work/path).parent.mkdir(exist_ok=True)
         shutil.copyfile(snapshot/path,work/path)
@@ -236,7 +239,7 @@ def main(snapshot,mode,cache,sample=None,compatible=(),packed=False):
             step=r'create_project -in_memory -part \$part\s+read_verilog -sv \$deps[\s\S]*?close_project'
             if re.search(step,script)[0]!=re.search(step,actual_script)[0]: raise ValueError('Changed partition synthesis sequence')
             src_files=[f'rtl/{f.name}' for f in (source/'rtl').glob('*.sv')
-                       if f.stem in modules or (f.stem.startswith('qc_') and f.stem!='qc_recycling_inner')]
+                       if f.stem in modules or (f.stem.startswith('qc_') and f.stem!='qc_recycling_inner') or f.stem=='qc267_joint_orbit']
             prior=definitions(source,src_files)
             for m in modules:
                 checkpoint=source/(m+'.dcp')

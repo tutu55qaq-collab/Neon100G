@@ -1,0 +1,23 @@
+{
+  "source": "Vivado 2019.1 query of real synthesized flip-flop cells and routed ingress UltraRAM properties",
+  "checkpoints_sha256": {
+    "wp2-qc267-first-use-synth": "a4335ca472ab532a8c50a537c4354a467b57657c2e042130b525f73eafb21b83",
+    "wp2-qc-recycling-channel-column-ooc": "80038841672d8fee8e4d6a84dc0ca50cbbd99d098435078170b12eb2a7c75f7d"
+  },
+  "total_ff": 263944,
+  "column_count": 256,
+  "flip_flops_in_column_captures": 262144,
+  "uram_cells": 28,
+  "inputs_sha256": {
+    "vivado/qc267_front_audit.tcl": "81c94d42d83590eff7a3007c22288082eb02a4cb6b103c56d4b56a8996d79623",
+    "tools/wp2_qc267_front_audit.py": "7bac4b4b8bbc588167cbb6f5f63abf83a7ad7c8e4ab588ca4e5b0a036277a8e8"
+  },
+  "evidence_sha256": {
+    "native.txt": "9ef125a9ebbab40085145c60caf4332b70334a6eb7b43aa079956d6b318dee29",
+    "first-use-hierarchy.rpt": "f57f8cc47c008c5623ea971eda3f188a576b14dba80da8b5eaa4b4cf583617c2",
+    "first-use-ff.txt": "ce8f563cafdccbdeb0499abaf5d7f3633f69f2964bf4f4766a32016397a55387",
+    "ring-uram.txt": "a420477c5194fbeef3117adc11a6af9c6f0749324a07979fb3994b89ebf17366",
+    "ring-internal-setup.rpt": "89ad7d31338524b532f6da72a96dc10f786e6c712fcb0cf41c3f2efe6a560ba1",
+    "ring-internal-hold.rpt": "74d69507b78c331753a390f6469343b7590cbabbc379ce8f3b43576ee348301f"
+  }
+}

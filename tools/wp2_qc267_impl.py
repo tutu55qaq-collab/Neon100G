@@ -5,10 +5,9 @@ import shutil
 import time
 from zipfile import ZipFile,BadZipFile
 
-from common import digest, run_synthesis
+from common import ROOT,digest,run_synthesis
 from ooc import read_metrics
-from wp2_hardware import publish
-from wp2_qc267_full import BACK, CORE, DESIGN, GENERATED, GENERATOR, TOP
+from wp2_qc267_full import BACK, CORE, GENERATED, TOP,build_inputs,publish_receiver
 from wp2_qc_batch_impl import utilization
 from wp2_qc_recycling_impl import definitions, closure
 
@@ -23,9 +22,108 @@ PARTS={
 }
 
 
-def implement(work,identity,inner):
+def matches_peripheral(work,source,paths,top,hashes):
+    # Candidate files may also contain modules for an unused front geometry.
+    # Check the bytes used by the original build before comparing the two
+    # complete sets of reachable module bodies. Included tables are checked
+    # separately by their original hashes.
+    if any(not (source/f).is_file() or digest(source/f)!=hashes.get(f) for f in paths): return False
+    if all(digest(work/f)==hashes[f] for f in paths): return True
+    previous=closure(definitions(source,paths),top)
+    current=closure(definitions(work,paths),top)
+    return previous==current
+
+
+def restore_parts(work,parts,cache):
+    evidence={}
+    for name,paths in parts.items():
+        candidates=[]
+        if cache:
+            old=cache/(name+'.sources')
+            if old.is_file() and old.read_text().splitlines()==paths:
+                previous=json.loads((cache/'production.json').read_bytes())['files']
+                includes=[p for p in previous if p.endswith(('.svh','.mem'))]
+                if matches_peripheral(work,cache,paths,name,previous) and all(
+                        previous[p]==digest(work/p)==digest(cache/p) for p in includes):
+                    candidates.append((cache,name+'.dcp',name+'.rpt',None))
+        if name=='neon_qc267_first_use' and (work/'rtl/qc267_tile_ingress.sv').exists():
+            generated=(work/GENERATED[1]).read_text()
+            variant='tiled'
+            if 'neon_qc267_fine_pack' in generated: variant='fine'
+            elif 'neon_qc267_visit_rom' in generated: variant='indexed'
+            elif 'write_map_q' in generated: variant='striped'
+            elif 'neon_qc267_diagonal_return data' in generated: variant='diagonal'
+            elif 'neon_qc267_return_rotate data' in generated: variant='mapped'
+            elif 'wire [3:0] return_step' in generated: variant='folded'
+            elif 'neon_qc267_helper_store #' in generated: variant='streamed'
+            elif 'age_slot[0:7]' in generated: variant='scheduled'
+            elif (work/'rtl/qc267_phase_ingress.sv').exists(): variant='phase'
+            sample='wp2-qc267-first-use-'+variant+'-synth'
+            receipt=ROOT/'results'/(sample+'.json')
+            if receipt.is_file():
+                record=json.loads(receipt.read_bytes())
+                sample_folder=ROOT/'build'/sample
+                if matches_peripheral(work,sample_folder,paths,name,record['inputs_sha256']) and (
+                        record['inputs_sha256'].get('vivado/internal-clock.xdc')==digest(work/'vivado/internal-clock.xdc')):
+                    candidates.append((ROOT/'build'/sample,'first-use.dcp','utilization.rpt',record['evidence_sha256']))
+        for source,dcp,report,hashes in candidates:
+            if not all((source/f).is_file() for f in (dcp,report)): continue
+            if digest(source/'vivado/internal-clock.xdc')!=digest(work/'vivado/internal-clock.xdc'): continue
+            with ZipFile(source/dcp) as data:
+                if data.testzip() is not None: raise ValueError('Damaged partition: '+name)
+            actual={f:digest(source/f) for f in (dcp,report)}
+            if hashes and any(actual[f]!=hashes.get(f) for f in actual): raise ValueError('Changed native partition: '+name)
+            shutil.copyfile(source/dcp,work/(name+'.dcp'));shutil.copyfile(source/report,work/(name+'.rpt'))
+            evidence[name]=dict(checkpoint_sha256=actual[dcp],report_sha256=actual[report],
+                                rtl_sha256={p:digest(work/p) for p in paths})
+            break
+    (work/'reused-peripherals.json').write_text(json.dumps(evidence,indent=2)+'\n')
+
+
+def resume_ooc(work,inner):
+    manifest=json.loads((work/'production.json').read_bytes())
+    for f,h in manifest['files'].items():
+        if digest(work/f)!=h: raise ValueError('Frozen production file changed: '+f)
+    prior=work/'native-parts-first-attempt.txt'
+    if not prior.exists():
+        shutil.copyfile(work/'native.txt',prior)
+    proof=work/'terminal-partition-proof.json'
+    print('Waiting for verified terminal partitions and inner checkpoint.',flush=True)
+    while not proof.is_file(): time.sleep(8)
+    record=json.loads(proof.read_bytes())
+    if record['production_sha256']!=manifest['rtl_sha256']: raise ValueError('Different terminal production source')
+    for suffix in ('.rpt','.dcp'):
+        f='neon_qc267_final_signs'+suffix
+        if digest(work/f)!=record['evidence_sha256'][f]: raise ValueError('Changed terminal artifact: '+f)
+    for f in (TCL,'tools/wp2_qc267_impl.py'):
+        dst=work/f
+        if not dst.with_suffix('.initial'+dst.suffix).exists():
+            shutil.copyfile(dst,dst.with_suffix('.initial'+dst.suffix))
+        shutil.copyfile(ROOT/f,dst)
+    implement(work,manifest['rtl_sha256'],inner)
+
+
+def await_terminal(work,cache,paths):
+    name='neon_qc267_final_signs'
+    if cache is None: raise ValueError('Choose a frozen source for the pending terminal partition')
+    previous=json.loads((cache/'production.json').read_bytes())
+    if not matches_peripheral(work,cache,paths,name,previous['files']):
+        raise ValueError('Terminal recovery has different reachable RTL')
+    proof=cache/'terminal-partition-proof.json'
+    print('Awaiting the matching bounded terminal synthesis; other receiver sources are frozen.',flush=True)
+    while not proof.is_file(): time.sleep(8)
+    receipt=json.loads(proof.read_bytes())
+    if receipt['production_sha256']!=previous['rtl_sha256']: raise ValueError('Terminal recovery identity changed')
+    for suffix in ('.dcp','.rpt'):
+        f=name+suffix
+        if digest(cache/f)!=receipt['evidence_sha256'][f]: raise ValueError('Invalid recovered terminal '+f)
+    shutil.copyfile(proof,work/'terminal-partition-proof.json')
+
+
+def implement(work,identity,inner,cache=None,wait_terminal=False):
     if inner is None or not inner.is_dir(): raise ValueError('Specify the native pinned 12-visit inner directory')
     core_files=[*CORE,'rtl/qc_recycling_pair_ram.sv','rtl/qc_recycling_wide_ram.sv',TOP]
+    if (work/'rtl/qc267_joint_orbit.sv').is_file(): core_files.append('rtl/qc267_joint_orbit.sv')
     production=closure(definitions(work,core_files),'neon_qc_recycling_inner')
     frozen=closure(definitions(inner,core_files),'neon_qc_recycling_inner')
     if digest(work/TOP)!=digest(inner/TOP) or production!=frozen:
@@ -39,9 +137,15 @@ def implement(work,identity,inner):
         start=body.index('module '+module+'(') if 'module '+module+'(' in body else body.index('module '+module+' #')
         stubs.append('(* black_box *) '+body[start:body.index(');',start)+2]+'\nendmodule\n')
     (work/'rtl/qc267_stubs.sv').write_text(''.join(stubs))
-    for name,paths in {**PARTS,'receiver':['rtl/qc267_stubs.sv','rtl/qc267_control.sv','rtl/qc_cyclic_admission.sv',
+    parts=PARTS.copy()
+    if (work/'rtl/qc267_tile_ingress.sv').exists():
+        parts['neon_qc267_first_use']=['rtl/qc267_control.sv','rtl/qc267_tile_ingress.sv',
+            *(['rtl/qc267_phase_ingress.sv'] if (work/'rtl/qc267_phase_ingress.sv').exists() else []),GENERATED[1]]
+    for name,paths in {**parts,'receiver':['rtl/qc267_stubs.sv','rtl/qc267_control.sv','rtl/qc_cyclic_admission.sv',
                                         'rtl/qc_pair_buffer.sv','rtl/qc267_receiver.sv']}.items():
         (work/(name+'.sources')).write_text('\n'.join(paths)+'\n')
+    if wait_terminal: await_terminal(work,cache,parts['neon_qc267_final_signs'])
+    restore_parts(work,parts,cache)
     run_synthesis(work,TCL,['parts'])
     shutil.copyfile(work/'native.txt',work/'native-parts.txt')
     print('Receiver wrapper and all four peripherals synthesized. Waiting for matching frozen inner checkpoint.',flush=True)
@@ -60,8 +164,9 @@ def implement(work,identity,inner):
         run_synthesis(work,TCL,['link'])
     except RuntimeError as exc:
         error=str(exc)
-    files=DESIGN+GENERATED+GENERATOR+[TCL,'vivado/internal-clock.xdc','tools/wp2_qc267_impl.py']
-    possible=['native-parts.txt','native.txt','production.json','linked-utilization.rpt','linked-hierarchy.rpt',
+    files=build_inputs(work)+[TCL,'vivado/internal-clock.xdc','tools/wp2_qc267_impl.py']
+    possible=['native-parts.txt','native.txt','production.json','reused-peripherals.json','native-parts-first-attempt.txt',
+              'terminal-partition-proof.json','linked-utilization.rpt','linked-hierarchy.rpt',
               'optimized-utilization.rpt','hierarchy.rpt','decision.txt','pblock-demand.rpt','internal-paths.txt',
               'internal-setup.rpt','internal-hold.rpt','route.rpt','timing.rpt','drc.rpt','utilization.rpt',
               'linked-receiver.dcp','routed-receiver.dcp']+[m+'.rpt' for m in PARTS]
@@ -78,5 +183,5 @@ def implement(work,identity,inner):
         record.update(routed=phys,internal_slack_ns=slack,route_gate=(phys['lut']<=265000 and phys['dsp']==0 and
             phys['uram']<=292 and phys['bram36_equivalent']<=600 and phys['routable_nets']==phys['routed_nets'] and
             phys['route_errors']==0 and float(slack['setup'])>=.100 and float(slack['hold'])>=.020))
-    publish('wp2-qc267-full-ooc',work,files,logs,record)
+    publish_receiver('wp2-qc267-full-ooc',work,files,logs,record)
     if error: raise RuntimeError(error)

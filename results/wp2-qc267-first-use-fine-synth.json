@@ -1,0 +1,29 @@
+{
+  "source": "Vivado 2019.1 synthesis at the actual 267-lane first-use pins, fine input banks",
+  "resources": {
+    "lut": 23793.0,
+    "lutram": 0.0,
+    "ff": 14597.0,
+    "uram": 40.0,
+    "bram36": 34.5,
+    "dsp": 0.0
+  },
+  "area_target_met": true,
+  "inputs_sha256": {
+    "rtl/qc267_control.sv": "35fb37314d545ade404f750bfa89c293c5ef706c8a6f9eeb74531a199b13b1c2",
+    "rtl/qc267_tile_ingress.sv": "d4cbbee304265f32f39c456c40df550ad2569260c7227a7fde645493c5706a72",
+    "tools/wp2_qc267_tiles.py": "2daa19387dbfca34d9a9c0c9e46699a9abf92fd35aa2b98be34a86df300bbd8b",
+    "tools/wp2_qc267_geometry.py": "521e6c9ebf62dbb2f404a3a1af429e36e9463fcebeddad0057c95a71c51dab9c",
+    "tools/wp2_qc267_tile_synth.py": "b457182524ddb0dd780afa8c8196186bc58bbfec7bc96a15cb0b2ed0f37c3a41",
+    "vivado/qc267_first_tile.tcl": "fd4fe72bf985bab9d9587bdcc0a27a3731922c045fd902aed14833cb982839cf",
+    "vivado/internal-clock.xdc": "38b522959d798ae06d2ddf00ac8347206895bc8a32b5e643c7d54771b106cf13",
+    "rtl/qc267_phase_ingress.sv": "d291cdd8d7c341defa5667dbdf5f9871f9fc1d55072e500392fffaa14cfd8a8a",
+    "rtl/qc267_first_use.sv": "2cdf0614a9dec9fc45558937977a7ef2d0a7d9171f356af6f25f90c4b24b3c00"
+  },
+  "evidence_sha256": {
+    "native.txt": "af62911f14d2cf9816be7e265eabb04e547246ab81d9c35e8b8a020c07525035",
+    "utilization.rpt": "7982b51030f19326d68655a08b7d8c3eed833e784fe52465f6cc7a51a9ffa36d",
+    "hierarchy.rpt": "e33c03b71d5d0feee575d372db268bebfb7ab368e8063048686acd60a7eb0b0e",
+    "first-use.dcp": "324c1590174dac1b4eb1a7aef552851d2e0a6970d1d8ef5138fd4c5efe645c24"
+  }
+}

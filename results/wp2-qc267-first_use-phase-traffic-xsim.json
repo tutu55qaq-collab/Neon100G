@@ -1,0 +1,36 @@
+{
+  "source": "Vivado 2019.1 native XSim component regression",
+  "boundary": "first_use",
+  "measured": {
+    "checked_llrs": 2293760,
+    "received_words": 35,
+    "all_first_use_variables": 65536,
+    "checked_pins": "regular and both helper triplets",
+    "tag_base": 14,
+    "slot_wraps": 3,
+    "input_idle_cycles_before_last": 2572,
+    "consecutive_visit_grants": 11
+  },
+  "application_port_measured": false,
+  "inputs_sha256": {
+    "sim/tb_qc267_first_use.sv": "93cb652c23c47ff8c9a850ef3dfe09b9d0117c60e3a93f87deac473bee996d9c",
+    "tools/wp2_qc267_boundaries.py": "dc75c0ea65c328715f3fb09da9987fd8de353730453c0ff55ec4095078dffc29",
+    "sim/vectors/qc267-superframes.json": "a58472d9b90a8e3a0be5e62ce5293e1d6ccf4e51638d9b5500cf5ed3cd042f51",
+    "results/wp2-qc-base.txt": "727cc50cef95733e434111894f64acb3ea6708b21bb4e900da9a9a72de627a82",
+    "rtl/qc267_control.sv": "35fb37314d545ade404f750bfa89c293c5ef706c8a6f9eeb74531a199b13b1c2",
+    "tools/wp2_qc267_geometry.py": "1089d9c4246cbf237801ad54093508dc60b82be03a1eb44b430014a928240762",
+    "rtl/qc267_tile_ingress.sv": "d4cbbee304265f32f39c456c40df550ad2569260c7227a7fde645493c5706a72",
+    "tools/wp2_qc267_tiles.py": "e12ea8ee5549f3647666082419dea68b033d148acee0888bcbd69c8753838b3f",
+    "rtl/qc267_phase_ingress.sv": "0dbdcb1ac30b6ad0104d2269e7351d2c902af337ed1dc1a00afe72a118029f69",
+    "rtl/qc267_first_use.sv": "eb7be74549cdc68dff4ecc40acffa8afd032ae919a596df7170d7a2ecef18650"
+  },
+  "evidence_sha256": {
+    "compile.txt": "51f4151e11748e29a8e7903e39fb75762b8a8683f60f687afc0ee95fd1c56b53",
+    "elab.txt": "8621482cc8296a50663e9e85d0e843e252af644b2a35fb0b9f98e9c6180677e1",
+    "sim.txt": "51658390ba3f62f8514d4a7381d5cae52c3f9fd551829950b8c3e608f80d1db7",
+    "geometry.bin": "b48ce3e355b20bfa297f0d0df6c3c1441d2d713fc4e5949428bbeca980cfc82b",
+    "pairs.hex": "e5669676d6f15ae6df50bf11a6aadd1d845459643d959a2a06feb38344ad1c6a",
+    "first-pins.hex": "582cbc4443d0ab29c34f7bd50355f35cb02fd8c9a2c158e168dda232129a900a",
+    "first-traffic.hex": "0517cb6b22da253b6fa11fa32b0860cf3c64c1505b78681f785cda4e6b080f37"
+  }
+}

@@ -17,7 +17,7 @@
     "evidence": "wp2-qc267-full-ooc",
     "passed": false
   },
-  "same_production_design": false,
+  "same_production_design": null,
   "wp2_released": false,
   "long_ber_test": "WP6 optical measurement"
 }

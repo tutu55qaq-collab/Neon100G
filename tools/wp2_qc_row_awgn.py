@@ -36,8 +36,13 @@ def main(workers,points,witness,forced,capture):
         for k in ('frames','words','coded_bits','application_bits','hard_errors_before_quantization','hard_errors_after_quantization'):
             if counts[k]!=row[original['columns'].index(k)]: raise ValueError('Changed transmitted frame or noise at '+k)
         stops=(folder/'passes.bin').read_bytes()
-        if len(stops)!=255: raise ValueError('Incomplete received superframe')
-        return target,dict(seed=seed,counts={k:counts[k] for k in COUNTS},passes=''.join(map(str,stops)))
+        flags=(folder/'stop-flags.bin').read_bytes()
+        if len(stops)!=255 or len(flags)!=len(stops): raise ValueError('Incomplete received superframe')
+        if not forced:
+            for count,mask in zip(stops,flags):
+                first=next((n for n in range(1,8) if mask&(1<<(n-1)) or (n==6 and mask&128)),7)
+                if first!=count: raise ValueError('Receiver stop disagrees with its measured syndrome flags')
+        return target,dict(seed=seed,counts={k:counts[k] for k in COUNTS},passes=''.join(map(str,stops)),stop_flags_hex=flags.hex())
     results={}
     with ThreadPoolExecutor(max_workers=workers) as pool:
         for n,(target,row) in enumerate(pool.map(trial,jobs),1):

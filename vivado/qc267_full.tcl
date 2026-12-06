@@ -1,0 +1,91 @@
+if {[version -short] ne "2019.1"} {error "Expected Vivado 2019.1"}
+set part xcvu13p-flga2577-2-i
+set_param general.maxThreads 2
+set mode [lindex $argv 0]
+set tops {neon_qc267_first_use neon_qc267_final_signs neon_qc267_retirement neon_qc_parallel_payload}
+set cells {input_banks terminal ordered backend}
+proc list_file {name} {
+    set f [open $name r]
+    set data [split [string trim [read $f]] "\n"]
+    close $f
+    return $data
+}
+proc start_project {part} {create_project -in_memory -part $part}
+if {$mode eq "parts"} {
+    foreach top $tops {
+        if {[file exists $top.dcp]} {continue}
+        start_project $part
+        read_verilog -sv [list_file $top.sources]
+        read_xdc vivado/internal-clock.xdc
+        set args [list -top $top -part $part -mode out_of_context -max_dsp 0]
+        if {$top eq "neon_qc_parallel_payload"} {lappend args -generic LOCAL_SHORT=1}
+        synth_design {*}$args
+        report_utilization -file $top.rpt
+        write_checkpoint -force $top.partial.dcp
+        file rename -force $top.partial.dcp $top.dcp
+        close_project
+    }
+    start_project $part
+    read_verilog -sv [list_file receiver.sources]
+    read_xdc vivado/internal-clock.xdc
+    synth_design -top neon_qc267_receiver -part $part -mode out_of_context -flatten_hierarchy none -max_dsp 0
+    set count [llength [get_cells -quiet -hier -filter {IS_BLACKBOX}]]
+    if {$count!=5} {error "Expected five registered integration partitions, found $count"}
+    write_checkpoint -force receiver-shell.dcp
+    exit
+}
+if {$mode ne "link"} {error "Specify parts or link"}
+open_checkpoint receiver-shell.dcp
+read_checkpoint -cell core frozen-inner.dcp
+foreach top $tops cell $cells {read_checkpoint -cell $cell $top.dcp}
+set unresolved [get_cells -quiet -hier -filter {IS_BLACKBOX}]
+if {[llength $unresolved]} {error "Unresolved receiver cells $unresolved"}
+report_utilization -file linked-utilization.rpt
+report_utilization -hierarchical -hierarchical_depth 3 -file linked-hierarchy.rpt
+write_checkpoint -force linked-receiver.dcp
+opt_design
+report_utilization -file optimized-utilization.rpt
+report_utilization -hierarchical -hierarchical_depth 3 -file hierarchy.rpt
+proc area {report} {
+    set f [open $report r];set txt [read $f];close $f
+    if {![regexp {\| CLB LUTs[ *]*\|[ ]*([0-9,]+)} $txt -> v]} {error "Missing LUT count"}
+    return [string map {, ""} $v]
+}
+set linked [area linked-utilization.rpt]
+set effective [area optimized-utilization.rpt]
+if {$linked>310000 && $effective>310000} {
+    set status "hard_stop"
+} else {
+    # The inner DCP can carry its standalone constraint into the new cell.
+    # Replace it with the receiver-level physical assignment.
+    foreach inherited [get_pblocks -quiet *] {delete_pblocks $inherited}
+    create_pblock qc267_slr3
+    set region [get_pblocks qc267_slr3]
+    resize_pblock $region -add {CLOCKREGION_X0Y12:CLOCKREGION_X7Y15}
+    add_cells_to_pblock $region [get_cells -hier -filter {IS_PRIMITIVE && REF_NAME != VCC && REF_NAME != GND}]
+    set_property IS_SOFT 0 $region
+    report_utilization -pblocks $region -file pblock-demand.rpt
+    set_clock_uncertainty -hold 0.050 [get_clocks compute]
+    place_design
+    phys_opt_design
+    route_design
+    phys_opt_design -hold_fix
+    set_clock_uncertainty -hold 0.000 [get_clocks compute]
+    write_checkpoint -force routed-receiver.dcp
+    report_utilization -file utilization.rpt
+    report_timing_summary -max_paths 10 -file timing.rpt
+    report_route_status -file route.rpt
+    report_drc -file drc.rpt
+    set regs [all_registers -clock [get_clocks compute]]
+    set f [open internal-paths.txt w]
+    foreach {kind name} {max setup min hold} {
+        set path [get_timing_paths -from $regs -to $regs -delay_type $kind -max_paths 1]
+        puts $f "$name [get_property SLACK $path]"
+        report_timing -of_objects $path -file internal-$name.rpt
+    }
+    close $f
+    set status routed
+}
+set f [open decision.txt w]
+puts $f $status
+close $f

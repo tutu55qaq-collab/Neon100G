@@ -235,6 +235,45 @@ def exceptional_ports(spill):
     return profiles, [(writes[i],reads[i],assigned[i]) for i in widths]
 
 
+def exceptional_layout(spill,schedule,pinned=False):
+    if not pinned: return exceptional_ports(spill)
+    # All four exceptional lifts of one QC edge terminate at the same
+    # arithmetic pin. Give that pin its own READ_FIRST stream at the exact
+    # issue phase. Only its writes need matching inside their legal window.
+    helpers=Counter();row_helper=[]
+    for start in schedule['starts']:
+        residue=(start+20)%21;row_helper.append(helpers[residue]);helpers[residue]+=1
+    _,edges=cyclic_graph(schedule.get('layer_order'))
+    groups=defaultdict(list);offset=0
+    for edge in edges:
+        bank=29*row_helper[edge['consumer']]+edge['read_edge']
+        groups[bank].extend(range(offset,offset+4));offset+=4
+    if offset!=len(spill) or sorted(groups)!=list(range(58)): raise ValueError('Incomplete physical helper pin inventory')
+    assignment=[None]*len(spill);profiles=[]
+    for bank in range(58):
+        ids=groups[bank]
+        reads=[spill[i][1]%PERIOD for i in ids]
+        if len(set(reads))!=len(ids): raise ValueError('Two helper lifts consume the same physical pin')
+        for slack in range(9):
+            windows=[[(spill[i][0]+d)%PERIOD for d in range(min(slack,spill[i][1]-spill[i][0]-1)+1)] for i in ids]
+            try:
+                writes=reserve_phases(windows,1)
+                break
+            except ValueError:
+                if slack==8: raise
+        lag=[0]*PERIOD
+        for i,wp,rp in zip(ids,writes,reads):
+            w,r=spill[i];delay=(wp-w)%PERIOD
+            if r<=w+delay or (wp+r-w-delay)%PERIOD!=rp: raise ValueError('Invalid helper write/read dependency')
+            lag[wp]=r-w-delay;assignment[i]=(wp,rp,bank)
+        empty_w=[p for p,v in enumerate(lag) if not v]
+        empty_r=sorted(set(range(PERIOD))-set(reads))
+        for wp,rp in zip(empty_w,empty_r): lag[wp]=(rp-wp)%PERIOD or PERIOD
+        recycle(lag);profiles.append(lag)
+    if any(x is None for x in assignment): raise ValueError('Unassigned exceptional lift')
+    return profiles,assignment
+
+
 def block_ram_layout(depths):
     # A native RAMB36E2 in TDP x18 holds two independent streams with
     # 2048 total addresses. RAMB18E2 in TDP x18 has 1024 addresses.

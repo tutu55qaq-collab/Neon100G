@@ -1,0 +1,120 @@
+"""Build the same closed 267-lane receiver for both native XSim gates and OOC."""
+import argparse
+from hashlib import sha256
+import json
+from pathlib import Path
+import re
+from zipfile import ZipFile
+
+from common import ROOT, DEFAULT_BIN, digest, run_tool, stage
+from wp2_hardware import publish
+from wp2_qc267_geometry import write_interfaces
+from wp2_qc_parallel import RTL as BACK
+from wp2_qc_recycling_awgn import physical_layout, write_geometry
+from wp2_qc_recycling_inner import RTL as CORE, TOP, generate
+
+
+GENERATED = [TOP,'rtl/qc267_first_use.sv','rtl/qc267_final_signs.sv']
+BENCH = 'sim/tb_qc267_receiver.sv'
+DESIGN = list(dict.fromkeys(CORE+['rtl/qc_recycling_pair_ram.sv','rtl/qc_recycling_wide_ram.sv',
+    *BACK,'rtl/qc_matrix_geometry.svh','rtl/qc_outer_probe.sv','rtl/qc_pair_buffer.sv',
+    'rtl/qc_cyclic_admission.sv','rtl/qc267_control.sv','rtl/qc267_first_bank.sv','rtl/qc267_syndrome.sv',
+    'rtl/qc267_sign_column.sv','rtl/qc267_verdict.sv','rtl/qc267_retirement.sv','rtl/qc267_receiver.sv']))
+GENERATOR = ['tools/wp2_qc267_full.py','tools/wp2_qc267_geometry.py','tools/wp2_qc_recycling_inner.py',
+    'tools/wp2_qc_recycling_awgn.py','tools/wp2_qc_recycling_control.py','tools/wp2_qc_recycling_fabric.py',
+    'tools/wp2_qc_recycling_front.py','tools/wp2_qc_recycling_paired.py','results/wp2-qc-base.txt']
+
+
+def sources(work):
+    layout_file, _ = physical_layout(True,12,True)
+    layout = json.loads(layout_file.read_bytes())
+    write_geometry(work,layout)
+    generate(work,layout,independent=True,local_memory=True)
+    geometry = write_interfaces(work,layout['schedule'])
+    hashes = {f:digest(work/f) for f in DESIGN+GENERATED}
+    identity = sha256(json.dumps(hashes,sort_keys=True).encode()).hexdigest()
+    (work/'production.json').write_text(json.dumps(dict(rtl_sha256=identity,files=hashes,
+        geometry_sha256=digest(work/'geometry.bin'),layout_sha256=digest(layout_file),geometry=geometry),indent=2)+'\n')
+    return identity
+
+
+def fixture(work, adaptive, words):
+    path=ROOT/'sim/vectors/qc267-superframes.zip'
+    manifest=json.loads(path.with_suffix('.json').read_bytes())
+    if digest(path)!=manifest['bundle_sha256']: raise ValueError('Changed frozen superframes')
+    mode='adaptive' if adaptive else 'forced'
+    with ZipFile(path) as archive:
+        def verified(name):
+            data=archive.read(name)
+            if sha256(data).hexdigest()!=manifest['files'][name]['sha256']: raise ValueError('Changed '+name)
+            return data
+        q4=verified(mode+'-q4.bin')[:words*32768]
+        rounds=verified('adaptive-iterations.bin')[:words] if adaptive else bytes([6])*words
+        frames=min(512,words*56972//(3536*8))
+        tx=verified('application.bin')[:3524*frames]
+    if adaptive and rounds[5]!=7: raise ValueError('Lost seventh-round witness')
+    first,last=(32,480) if words==255 else (2,frames)
+    (work/'case.txt').write_bytes(f'{words} {frames} {first} {last} {int(adaptive)}\n'.encode())
+    (work/'passes.txt').write_bytes(''.join(f'{n}\n' for n in rounds).encode())
+    (work/'app.bin').write_bytes(tx)
+    cursor=tick=0
+    with (work/'ingress.txt').open('w',encoding='ascii',newline='\n') as out:
+        while cursor<len(q4):
+            n=min((len(q4)-cursor)//8,sum((25*tick+k)%2112>=72 for k in range(25)))
+            out.write(f"{n} {q4[cursor:cursor+8*n][::-1].hex() or '0'}\n")
+            cursor+=8*n;tick+=1
+    if not adaptive and words==255 and digest(work/'ingress.txt')!=manifest['forced_ingress_sha256']:
+        raise ValueError('Different 1.60% wire cadence')
+    return manifest[mode+'_source']
+
+
+def simulate(work,identity,case,words):
+    adaptive=case=='adaptive'
+    name=f'wp2-qc267-full-{case}-{words}-xsim'
+    stimulus=fixture(work,adaptive,words)
+    run_tool(DEFAULT_BIN,'xsim',['receiver','-R'],work,'sim.txt')
+    log=(work/'sim.txt').read_text(errors='replace')
+    match=re.search(r'QC267_COMPLETE ([^\n]+)',log)
+    if not match: raise RuntimeError(log[-2000:])
+    measured={k:int(v) for k,v in re.findall(r'(\w+)=(\d+)',match[1])}
+    if digest(work/'app.bin')!=digest(work/'received-app.bin'): raise ValueError('Application SHA mismatch')
+    rate=2.5*measured['window_bytes']/measured['window_cycles']
+    release=(words==255 and measured['frames']==512 and measured['stalls']==0 and rate>=104)
+    logs=['compile.txt','elab.txt','sim.txt','case.txt','app.bin','ingress.txt','received-app.bin',
+          'word-times.txt','frame-times.txt','passes.txt','production.json']
+    publish(name,work,DESIGN+GENERATED+GENERATOR+[BENCH],logs,dict(source='Vivado 2019.1 native XSim, received Q4 LLR to handshaken 512-bit application',
+        production_sha256=identity,frozen_source=stimulus,seed=28570723,pre_fec_target=.0165 if adaptive else .016,
+        measured=measured,steady_gbps=rate,input_window_gbps=2.5*measured['bytes']/measured['input_ticks'],
+        first_to_last_app_gbps=2.5*measured['bytes']/(measured['ticks']-measured['first_app']),
+        reset_to_last_gbps=2.5*measured['bytes']/measured['ticks'],known_byte_errors=0,gate_pass=release))
+    if words==255 and not release: raise RuntimeError(f'Full-speed gate failed: {rate:.6f} Gb/s, {measured["stalls"]} stalls')
+
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('mode',choices=('prepare','compile','xsim','ooc'))
+    parser.add_argument('--words',type=int,default=255,choices=range(6,256),metavar='6..255')
+    parser.add_argument('--case',choices=('forced','adaptive','both'),default='both')
+    parser.add_argument('--inner',type=Path,help='identical pinned partition build for native checkpoint linking')
+    args=parser.parse_args()
+    extra=['vivado/qc267_full.tcl','vivado/internal-clock.xdc'] if args.mode=='ooc' else []
+    work=stage(f'wp2-qc267-{args.mode}-{args.case}-{args.words}',DESIGN+GENERATOR+[BENCH,*extra])
+    identity=sources(work)
+    print(f'267-lane production SHA256 {identity}',flush=True)
+    if args.mode=='prepare': return
+    if args.mode=='ooc':
+        from wp2_qc267_impl import implement
+        implement(work,identity,args.inner)
+        return
+    files=[p for p in DESIGN+GENERATED if p.endswith('.sv')]
+    glbl=DEFAULT_BIN.parent/'data/verilog/src/glbl.v'
+    run_tool(DEFAULT_BIN,'xvlog',['--sv',*files,BENCH,str(glbl)],work,'compile.txt')
+    if args.mode=='compile': return
+    run_tool(DEFAULT_BIN,'xelab',['--mt','2','-L','unisims_ver','--timescale','1ns/1ps',
+                                 'tb_qc267_receiver','glbl','-s','receiver'],work,'elab.txt')
+    for case in (('forced','adaptive') if args.case=='both' else (args.case,)):
+        simulate(work,identity,case,args.words)
+
+
+if __name__=='__main__':
+    main()

@@ -5,6 +5,9 @@ module tb_qc_recycling_inner #(parameter INDEPENDENT=0);
     reg [CONTROL-1:0] issue=0,first=0;reg [46457:0] channel=0;
     wire ready;wire [CONTROL-1:0] retire;wire [46457:0] updated;
     neon_qc_recycling_inner dut(clk,rst,issue,first,channel,ready,retire,updated);
+`ifdef NEON_QC_TERMINAL
+    qc_sample_terminal capture(clk,rst,retire,updated);
+`endif
     reg [46457:0] expected[0:7];
     reg [CONTROL-1:0] validity[0:7];reg [88:0] wide[0:7];
     reg [521:0] received,result;
@@ -36,6 +39,9 @@ module tb_qc_recycling_inner #(parameter INDEPENDENT=0);
             validity[tick%8]=issue;
             @(posedge clk);#0.4;
             if(tick>=7) begin
+`ifdef NEON_QC_TERMINAL
+                capture.sample(tick);
+`endif
                 slot=(tick-7)%8;
                 if(retire!==validity[slot]) $fatal(1,"wrong retirement clock %0d",tick);
                 for(integer u=0;u<89;u=u+1) for(integer j=0;j<3;j=j+1)
@@ -52,6 +58,9 @@ module tb_qc_recycling_inner #(parameter INDEPENDENT=0);
             @(negedge clk);tick=tick+1;
         end
         if(checks!=155904 || edges!=4462080) $fatal(1,"incomplete posterior trace %0d %0d",checks,edges);
+`ifdef NEON_QC_TERMINAL
+        issue=0;first=0;capture.finish_words();
+`endif
         $display("NEON_CYCLIC_INNER_PASS checks=%0d edges=%0d",checks,edges);$finish;
     end
 endmodule

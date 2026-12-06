@@ -39,7 +39,7 @@ struct Fixture {
     Fixture() {
         std::ifstream geometry("geometry.bin",std::ios::binary);
         int count;read_exact(geometry,&cells,1);read_exact(geometry,&count,1);
-        require(count==2530 && cells>0,"wrong topology size");ports.resize(count);
+        require((count==2530 || count==2548) && cells>0,"wrong topology size");ports.resize(count);
         for(auto& port:ports) {
             read_exact(geometry,&port.kind,1);
             for(auto& row:port.address) read_exact(geometry,row.data(),3);

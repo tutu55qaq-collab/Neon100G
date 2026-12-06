@@ -54,3 +54,13 @@ module neon_qc_recycling_check_state #(parameter REVISIT=1176)(input wire clk,ru
     end
     assign old_states=q[10145:0];
 endmodule
+
+// Two data bits share one local select. O5 and O6 use the lower and upper
+// halves of the same UltraScale+ LUT. Both outputs are combinational.
+module neon_qc_dual_select #(parameter WIDTH=18)(input wire select_b,
+    input wire [WIDTH-1:0] a,b,output wire [WIDTH-1:0] y);
+    for(genvar k=0;k<WIDTH;k=k+2) begin : pair
+        LUT6_2 #(.INIT(64'hff00f0f0ccccaaaa)) mux(
+            .I0(a[k]),.I1(b[k]),.I2(a[k+1]),.I3(b[k+1]),.I4(select_b),.I5(1'b1),.O5(y[k]),.O6(y[k+1]));
+    end
+endmodule

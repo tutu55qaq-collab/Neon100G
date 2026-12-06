@@ -1,0 +1,75 @@
+{
+  "source": "Frozen archived 272/264 candidates; partial native traces do not qualify WP2",
+  "active_production_lanes": 267,
+  "adaptive_awgn_campaign_closed": true,
+  "partial_native_runs": [
+    {
+      "variant": "queue-six",
+      "file_sha256": {
+        "case.txt": "e1b0d71737449844ea7d7265a3ace42ba413d32a3e6b8fed9cbf0c523fe330fe",
+        "compile.txt": "bda4264d16d8ad6730e88345461ba06a09d78087f505731f8b6fc142d3f1f4a6",
+        "elab.txt": "045051a06c3503567cf34921e5bbf32199a7bf1844cc1b5aaca1d6f08227c9fa",
+        "sim.txt": "2c78b6ef4f6990d42563bb29076bda76e902c61ff453b64c1fd56782b4d8939b",
+        "frame-times.txt": "cf4cb2817bae722d5b219bd879c444946fb22f5a9b453e7da5e0792cc25355d8",
+        "word-times.txt": "a44a7529e27fbe3b12bf97f57edce7aaf04749e4f53684a28c80cebbb3c1d4c3"
+      },
+      "observed_frame_timestamps": 361,
+      "complete_receiver_gate": false
+    },
+    {
+      "variant": "queue-seven",
+      "file_sha256": {
+        "case.txt": "120f3420473a69d3db63e0e8134029999d0651c9e67859f9dee89f3f451f6021",
+        "compile.txt": "bda4264d16d8ad6730e88345461ba06a09d78087f505731f8b6fc142d3f1f4a6",
+        "elab.txt": "045051a06c3503567cf34921e5bbf32199a7bf1844cc1b5aaca1d6f08227c9fa",
+        "sim.txt": "bcfcc9539c6b05b32ab555ebf96dbc59f7c948895142d638cd7e0bc28f825a23",
+        "frame-times.txt": "c241cdbcb5e320558607a8e903afccb623f6323d47d7c9515fbcf28cecb9869b",
+        "word-times.txt": "b3b25084b4e5742845cf50e471f278eba7ca7439681a624398c4cd30807b3ec3"
+      },
+      "observed_frame_timestamps": 405,
+      "complete_receiver_gate": false
+    },
+    {
+      "variant": "ahead-six",
+      "file_sha256": {
+        "case.txt": "e1b0d71737449844ea7d7265a3ace42ba413d32a3e6b8fed9cbf0c523fe330fe",
+        "compile.txt": "ff1fcc474c998c6deee9f12a0cca064b299c0589743f60ec50e0937e03b1a111",
+        "elab.txt": "508e1881f545a3046fc43d8bb7d5cf495a380ccb02345c4ed496a57034264cd3",
+        "sim.txt": "ae139a02b04bbf69c606d6d79ce83b13f3dece00d99009cb14123e0f9d09bc6d",
+        "frame-times.txt": "ff4967287e5df275d7c84701064f3567c5db6d1bcdbffbfae5bfd2214d4de07e",
+        "word-times.txt": "12557159efa897b77b6a3c85dc398cfe4c8a882c86b4d59341bebb831d51242b",
+        "received-app.bin": "4323d153a940557baf2a41892190980f8f0d89e4b5a9339c470d33e542e2a653"
+      },
+      "observed_frame_timestamps": 57,
+      "complete_receiver_gate": false
+    },
+    {
+      "variant": "ahead-seven",
+      "file_sha256": {
+        "case.txt": "120f3420473a69d3db63e0e8134029999d0651c9e67859f9dee89f3f451f6021",
+        "compile.txt": "ff1fcc474c998c6deee9f12a0cca064b299c0589743f60ec50e0937e03b1a111",
+        "elab.txt": "508e1881f545a3046fc43d8bb7d5cf495a380ccb02345c4ed496a57034264cd3",
+        "sim.txt": "d35a3b93c12aea40236451cde3f0a529048d0136fa96de9347b16d0aa75151f0",
+        "frame-times.txt": "7654b4b269c796de86de956fd4d85dc91d564d38d75b38d7221bd469e68026e1",
+        "word-times.txt": "9ac989d38d1d0347cbd6fbed9f7a52c86eaf0c03f4db5f93ec4e2cc42aa25eed",
+        "received-app.bin": "08cdb840ec4eda39514f9ff2083e195900a4638ceac5e887d9f2127389aedfca"
+      },
+      "observed_frame_timestamps": 95,
+      "complete_receiver_gate": false
+    },
+    {
+      "variant": "fixed272-compute",
+      "file_sha256": {
+        "native.txt": "340bef0d2f567764158c7631d9f292090dc9171d44e75b8772df934e87fd2b4f",
+        "linked-utilization.rpt": "b3db84306a574a906e664074f951cd6432c94511ee90af6ac8f5e7864035ba8f",
+        "optimized-utilization.rpt": "358b4a7858ddbd39cfa6b98c660932dfb1a3607b4672344a5c5807ce6ff30ffd",
+        "demand.rpt": "318a75bccb4256de8bc628f3ff4310ce69b218c2b00cf3ef161874c045f28312",
+        "utilization.rpt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "unit.dcp": "39a5a629d7406c51b7af81472796dba9d3d1844a7a25fc4a05c72d0ead9d905a"
+      },
+      "observed_frame_timestamps": null,
+      "complete_receiver_gate": false
+    }
+  ],
+  "functional_baseline": "wp2-qc-full-release.json"
+}

@@ -1,0 +1,43 @@
+{
+  "source": "Vivado 2019.1 admission and independent stop-control XSim; syndrome flags replay independently decoded receive decisions",
+  "force_six": true,
+  "word_count": 255,
+  "visited_groups": 587,
+  "issued_word_iterations": 1530,
+  "retired_words": 255,
+  "witness_seed": 28570723,
+  "witness_sixth_word_passes": 6,
+  "retired_once": true,
+  "issued_or_retired_tag_errors": 0,
+  "late_decisions": 0,
+  "stale_feedback_rejected": true,
+  "source_superframes": 1,
+  "source_cadence_sha256": "b75103ce2769bcf59caf631139d849708f11a991b2a626722f3ae93fbbe6dbf0",
+  "peak_waiting_llrs": 160768,
+  "peak_waiting_dp_symbols": 40192,
+  "fifo_dp_symbol_capacity": 229376,
+  "fits_stated_fifo_without_other_waiting_storage": true,
+  "max_admission_wait_clocks": 246,
+  "outer_zero_only_at_six_observed": 17,
+  "decision_delay_after_final_arithmetic_clocks": 15,
+  "application_port_measured": false,
+  "excludes": "first-use data storage, on-chip syndrome calculation, BCH/CRC and full-rate payload output",
+  "max_new_words_per_visit": 1,
+  "group_count": 12,
+  "grant_before_arithmetic_clocks": 336,
+  "inputs_sha256": {
+    "rtl/qc_cyclic_admission.sv": "8b2909ea6983b3860064d175f6474311d556ec2756193808e5e4d6905a9304b4",
+    "sim/tb_qc_cyclic_admission.sv": "da7e03116a54ee6c689ad323258f150fb6fc5d5597289a4127e3800c10e30560",
+    "tools/wp2_qc_cyclic_admission.py": "06591553c8257d386aab500aa522cd879f941588c8960fd932d8c67ed6278b79",
+    "results/wp2-qc-full-272-leading-strict-period25-oldest-adaptive-balance-255-xsim.json": "abdcd2e195fb72606a7089ec42fa8e609ecd0a53bd6ba97acb402d3b3d0b503f",
+    "results/wp2-qc-recycling-layer-awgn-165-witness-vectors.json": "bca767022aad14691136991d88dbde64dfa4ddb0f379da7fb4bb9138d7c68fcc",
+    "results/wp2-qc-recycling-layer12-fabric.json": "e43fa8eddf9c92c1845e6b1a37ed4922a971990831a3a1fb35945255cb9fad60",
+    "sim/qc_admission_configuration.sv": "b3099e87153c14d4a9eae28f615f701a17bf6f6e67c6f6b8ec416c7aaa83ae25"
+  },
+  "evidence_sha256": {
+    "visits.txt": "488142908eec6edc23e79740993374e055bd6d1c9671f78adc7ecaabd55682e3",
+    "compile.txt": "d3ff1e05d9421e8107ef85281ac8a1e95022c119e7c36db6c435a491e4b02be2",
+    "elab.txt": "488981b012ca3bbd271bf252773715570a1bf16ed42889d82db243ca6e68a03c",
+    "sim.txt": "4c15593735d5ec422ee665a39f340a34a3e5212627791738810daf9242947a11"
+  }
+}

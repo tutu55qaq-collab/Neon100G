@@ -1,0 +1,23 @@
+{
+  "source": "Causal software replay of the measured native grants and the unchanged raw receive cadence",
+  "groups": 9,
+  "forced": true,
+  "words": 255,
+  "window": 32,
+  "oldest_eligible_first": false,
+  "read_pipeline": 3,
+  "grant_before_first_arithmetic_clocks": 84,
+  "first_use_min": 0,
+  "last_use_max": 464,
+  "raw_chunks_read": 1044480,
+  "late_chunks": 0,
+  "maximum_lateness": 0,
+  "overwritten_chunks": 0,
+  "maximum_active_words_per_group": 3,
+  "maximum_grants_per_visit": 1,
+  "peak_staging_bits": 116480,
+  "raw_cadence_sha256": "b75103ce2769bcf59caf631139d849708f11a991b2a626722f3ae93fbbe6dbf0",
+  "visits_sha256": "fd5a06033219ffc037fbbbc20ba3e02c3e5f6adb24a9d88ec53fed39ba4bd720",
+  "application_port_measured": false,
+  "requests_sha256": "9ab38642bd609fd9ca26ee7dae2eb39fd0945a1479abbbedc956fc1662daac0f"
+}

@@ -1,0 +1,113 @@
+"""Wire the 267 real check units to the first and final producer of every QC variable."""
+from collections import Counter, defaultdict
+
+from wp2_qc_recycling_fabric import cyclic_graph
+
+
+LEAD = 84
+
+
+def concatenate(values):
+    return '{' + ','.join(reversed(values)) + '}'
+
+
+def column_groups(first):
+    groups = []
+    for row in range(29):
+        group = []
+        for col in sorted(c for c, item in first.items() if item[0] == row):
+            # Even at one pair per clock, a new word cannot overwrite a
+            # captured column during the 84 writes for the previous one.
+            if len(group) == 6 or (group and col//2 - group[0]//2 >= 43):
+                groups.append(group)
+                group = []
+            group.append(col)
+        if group:
+            groups.append(group)
+    return groups
+
+
+def write_interfaces(work, schedule):
+    rows, _ = cyclic_graph(schedule['layer_order'])
+    starts, rotations = schedule['starts'], schedule['rotations']
+    mult = schedule['lift_multiplier']
+    first, last, helper = {}, {}, []
+    ranks = Counter()
+    for r, row in enumerate(rows):
+        residue = (starts[r] + 20) % 21
+        helper.append(87 + ranks[residue])
+        ranks[residue] += 1
+        for e, (c, shift) in enumerate(row):
+            first.setdefault(c, (r, e, shift))
+            last[c] = (r, e, shift)
+    assert len(first) == len(last) == 256 and max(helper) == 88
+    groups = column_groups(first)
+    ultras = set(sorted(range(len(groups)), key=lambda n: -len(groups[n]))[:40])
+    lines = ['''module neon_qc267_first_use(input wire clk,rst,put,input wire [6:0] pair_index,
+        input wire [3:0] input_slot,input wire [2047:0] pair_data,input wire [6:0] phase,
+        input wire [3:0] visit_index,input wire [1007:0] history,output wire [266:0] issue,load_first,
+        output wire [46457:0] channel);
+    wire [62:0] now[0:28],ahead[0:28];wire [6:0] ph[0:28],next_ph[0:28];
+    wire [3:0] tag[0:28];wire [28:0] helper_cycle;
+    function automatic [17:0] extend_llr(input [3:0] v);
+        extend_llr={3{{{2{v[3]}},v}}};
+    endfunction''']
+    for r, start in enumerate(starts):
+        lines.extend([
+            f'    neon_qc267_layer_control #(.OFFSET({LEAD+start})) row{r}(phase,visit_index,history,now[{r}],ahead[{r}],ph[{r}],next_ph[{r}]);',
+            f'    assign tag[{r}]=ahead[{r}][3] ? ahead[{r}][6+:4] : ahead[{r}][4] ? ahead[{r}][22+:4] : ahead[{r}][38+:4];',
+            f'    assign helper_cycle[{r}]=(ph[{r}]==20 || ph[{r}]==41 || ph[{r}]==62 || ph[{r}]==83);'])
+        for u in range(3*r, 3*r+3):
+            lines.append(f'    assign issue[{3*u}+:3]=now[{r}][2:0];assign load_first[{3*u}+:3]=now[{r}][5:3];')
+    nibble = {}
+    hdata = defaultdict(dict)
+    for n, group in enumerate(groups):
+        r = first[group[0]][0]
+        count = len(group)
+        lines.append(f'    wire [{1008*count-1}:0] values{n};wire [{16*count-1}:0] fourth{n};')
+        for k, c in enumerate(group):
+            _, e, shift = first[c]
+            mapping = [None]*256
+            for z in range(256):
+                i = (mult*((z-shift) % 256) - rotations[r]) % 256
+                mapping[i] = z
+            assert len(set(mapping)) == 256
+            lines.append(f'    reg [1023:0] col{c};always @(posedge clk) if(put && pair_index=={c//2}) col{c}<=pair_data[{1024*(c%2)}+:1024];')
+            ordinary, extra = [], []
+            for i, z in enumerate(mapping):
+                (extra if i%64 == 63 else ordinary).append(f'col{c}[{4*z}+:4]')
+            lines.append(f'    assign values{n}[{1008*k}+:1008]={concatenate(ordinary)};')
+            lines.append(f'    assign fourth{n}[{16*k}+:16]={concatenate(extra)};')
+            for role in range(3):
+                nibble[3*r+role, e] = f'q{n}[{12*k+4*role}+:4]'
+            hdata[helper[r], e][r] = f'x{n}[{4*k}+:4]'
+        lines.append(f'    wire [{12*count-1}:0] q{n};wire [{4*count-1}:0] x{n};')
+        lines.append(f'    neon_qc267_first_bank #(.N({count}),.ULTRA({int(n in ultras)}),.LAST_PAIR({group[-1]//2})) bank{n}(clk,rst,put,pair_index,input_slot,values{n},fourth{n},tag[{r}],next_ph[{r}],q{n},x{n});')
+    for u in (87, 88):
+        candidates = [r for r, assigned in enumerate(helper) if assigned == u]
+        for name, field in [('issue','2:0'),('load_first','5:3')]:
+            mux = ''.join(f'helper_cycle[{r}] ? now[{r}][{field}] : ' for r in candidates)
+            lines.append(f"    assign {name}[{3*u}+:3]={mux}3'd0;")
+        for e in range(29):
+            mux = ''.join(f'helper_cycle[{r}] ? {v} : ' for r, v in hdata[u, e].items())
+            if mux:
+                nibble[u, e] = '(' + mux + "4'd0)"
+    for u in range(89):
+        for e in range(29):
+            operand = f'extend_llr({nibble[u,e]})' if (u,e) in nibble else "18'd0"
+            lines.append(f'    assign channel[{522*u+18*e}+:18]={operand};')
+    (work/'rtl/qc267_first_use.sv').write_text('\n'.join(lines)+'\nendmodule\n',encoding='ascii')
+    snap = LEAD + max(starts) + 84 + 8 + 1
+    lines = [f'''module neon_qc267_final_signs(input wire clk,rst,input wire [6:0] phase,input wire [3:0] visit_index,
+        input wire [1007:0] history,input wire [46457:0] updated,output wire [2:0] inner_zero,outer_zero,scan_valid,
+        output wire [47:0] scan_tags,output wire [5:0] scan_group,output wire [3068:0] scan_hard);
+    wire capture=phase=={snap%84};wire [65535:0] natural[0:2];''']
+    for c, (r, e, shift) in sorted(last.items()):
+        pins = [f'updated[{522*u+18*e+6*j+5}]' for u in (3*r,3*r+1,3*r+2,helper[r]) for j in range(3)]
+        lines.append(f'    wire [767:0] column{c};neon_qc267_sign_column #(.DISTANCE({snap-LEAD-starts[r]-8}),.ROT({rotations[r]}),.SHIFT({shift}),.M({mult})) col{c}(clk,capture,{concatenate(pins)},column{c});')
+        for j in range(3):
+            lines.append(f'    assign natural[{j}][{256*c}+:256]=column{c}[{256*j}+:256];')
+    lines.append(f'    neon_qc267_verdict #(.SNAP({snap})) checks(clk,rst,phase,visit_index,history,natural[0],natural[1],natural[2],inner_zero,outer_zero,scan_valid,scan_tags,scan_group,scan_hard);')
+    (work/'rtl/qc267_final_signs.sv').write_text('\n'.join(lines)+'\nendmodule\n',encoding='ascii')
+    return dict(first_use_banks=len(groups),ultra_first_banks=len(ultras),snapshot_offset=snap,
+                cells=len(first)*256,lead_clocks=LEAD)

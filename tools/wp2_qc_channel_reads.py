@@ -18,8 +18,9 @@ from wp2_qc_cyclic_admission import BASE
 BANKS,ROWS,CHUNKS,PIPE=28,2048,4096,3
 
 
-def geometry(reordered=False):
-    name='wp2-qc-recycling-paired-awgn'
+def geometry(reordered=False,epochs=None):
+    name=f'wp2-qc-recycling-layer{epochs}-awgn' if epochs else 'wp2-qc-recycling-paired-awgn'
+    lift=237 if not epochs else json.loads((ROOT/'results/wp2-qc-recycling-layer-permuted-search.json').read_bytes())['lift_multiplier']
     record=json.loads((ROOT/'results'/(name+'.json')).read_bytes())
     path=ROOT/'build'/name/'geometry.bin'
     if digest(path)!=record['geometry_sha256']: raise ValueError('Changed receiver geometry')
@@ -33,7 +34,7 @@ def geometry(reordered=False):
             k=7*(29*c+e)
             if pins[k]>=0 and pins[k+5]:
                 v=pins[k]
-                if reordered: v=(v&~255)+((237*v)&255)
+                if reordered: v=(v&~255)+((lift*v)&255)
                 if use[v]>=0: raise ValueError('Repeated channel variable')
                 use[v]=clocks[2*c]
     if min(use)<0: raise ValueError('Missing initial receive sample')
@@ -54,8 +55,8 @@ def column_write_times(natural):
     return out
 
 
-def inputs(forced,single=False):
-    name='wp2-qc-recycling-admission-'+('single-' if single else '')+('forced-' if forced else 'adaptive-')+'xsim'
+def inputs(forced,single=False,epochs=None):
+    name='wp2-qc-recycling-admission-'+(f'layer{epochs}-' if epochs else '')+('single-' if single else '')+('forced-' if forced else 'adaptive-')+'xsim'
     admission=json.loads((ROOT/'results'/(name+'.json')).read_bytes())
     schedule=ROOT/'build'/name/'visits.txt'
     raw=ROOT/'build'/BASE/'ingress.txt'
@@ -128,14 +129,14 @@ def schedule_reads(starts,writes,first,last,prefix,lookahead):
                 prefix_window_clocks=prefix,ready_lookahead_clocks=lookahead),reads
 
 
-def received_chunks(reordered,witness):
+def received_chunks(reordered,witness,lift=237):
     oracle=ROOT/'build/wp2-qc-strict7-sixbit-vectors/channel.bin'
     if digest(oracle)!=witness['channel.bin']: raise ValueError('Changed receiver LLR oracle')
     soft=oracle.read_bytes()
     if reordered:
         shuffled=bytearray(len(soft))
         for z in range(256):
-            shuffled[(237*z)%256::256]=soft[z::256]
+            shuffled[(lift*z)%256::256]=soft[z::256]
         soft=shuffled
     reference=bytes((a&15)|((b&15)<<4) for a,b in zip(soft[::2],soft[1::2]))
     return memoryview(reference).cast('Q')

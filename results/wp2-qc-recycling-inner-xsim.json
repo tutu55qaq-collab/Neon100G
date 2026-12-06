@@ -1,0 +1,47 @@
+{
+  "source": "Native XSim, 267 check lanes with all posterior and check-state banks connected on the frozen graph",
+  "seed": 28570723,
+  "observed_words": [
+    0,
+    5,
+    1
+  ],
+  "iterations_exercised_per_word": 7,
+  "scalar_checks": 155904,
+  "checked_posterior_updates": 4462080,
+  "posterior_uram": 123,
+  "check_state_uram": 141,
+  "posterior_ramb18": 1024,
+  "posterior_ramb36": 11,
+  "mismatches": 0,
+  "external_operands": "received channel samples on first use only",
+  "received_fixture_sha256": {
+    "channel.bin": "8b753424ca5e28cc3f8efe9063b4010ffc2610c1a6c8b8c2737ccb7b9af13169",
+    "outer.bin": "054530d8f89ede2367a5c17a13b2bd55f8bf3665067994e43d16248b3302f592",
+    "ordered.bin": "5099a0d5cc67a8ed95986af991cb6365a69f1004949d85e3abd929bf9056a568"
+  },
+  "excludes": "admission/initial LLR memory, stop scheduler, hard-decision egress, BCH, CRC and application rate",
+  "inputs_sha256": {
+    "rtl/qc_recycling_ram.sv": "f3e802c0340d03ff3dec4c698ba3fa12cef860b882714107d09991c1e51e84e7",
+    "rtl/qc_recycling_address.sv": "4f03335105b0512e34a98deb75bacd0fe4defc085f06825498fdf51c8fee7d16",
+    "rtl/qc_recycling_checks.sv": "988178ce390588693a75dfa4296eb52181211b68e6930b8224dd119acdbba428",
+    "rtl/qc_min_sum_lane.sv": "329d68efe6e589d717be4a304e04ff1f079285bde946578519ba0a502c5d24d2",
+    "rtl/qc_state38.sv": "ea8e0311fb14153e026ace6623399e5d375a920beb821cd7a12c32ee8addf421",
+    "sim/tb_qc_recycling_inner.sv": "adfbfc412472cbd8a9f856421f23be9ef7504e7001f0ea5bd17e7c44912ba317",
+    "results/wp2-qc-recycling-fabric.json": "c887aa7024bd910c8ca33ffcff48fb46a90abef6211a1660d0264b8932ebaa24",
+    "tools/wp2_qc_recycling_inner.py": "40c3b801b9c6ac391dea1c68002b830e53ce0d1b7f6bf8ddbd7616f6387a7c9c",
+    "tools/wp2_qc_recycling_awgn.cpp": "2aef6e3a4a4f343ed3a46cfe1869aeadf2c42ad63ead8226f000e588e0c5e37a",
+    "tools/wp2_qc_recycling_awgn.py": "f3a1fef8f7c176711c5842c1157fffbaad4ea96c7336a5bf274aac33c16751f9",
+    "tools/wp2_qc_recycling_fabric.py": "03aaca08514d40d1338c195da2cc94ffbfb38783ca1c4c364f81542180227b15",
+    "tools/wp2_qc_recycling_control.py": "3bf940b36a3c2baf58d918839776c283c2f13a30f9bae5dfcff31e9b0c5fb3e5",
+    "results/wp2-qc-base.txt": "727cc50cef95733e434111894f64acb3ea6708b21bb4e900da9a9a72de627a82",
+    "rtl/qc_recycling_inner.sv": "5b6dbfd90122c44a988e021995cff40c2d085894b278d2aa01d101be91f2c718"
+  },
+  "evidence_sha256": {
+    "compile.txt": "3684a3f259e13fe41ad15fe9ccfa8a3cef09799dc7fbac63a6fe371aed32605b",
+    "elab.txt": "16e88eb0d7cdad2126f6944227edfc6a192b3492dbfab42799f6df80b1c1ba30",
+    "sim.txt": "02a4ce7020524f85b9a5195713372d11549611fc63e7525abc2ece3ef88d0d9f",
+    "events.hex": "6ec7d266a19098cd104c6c279e6212bdf1ae5bd0960a1400f586a7a31b43954a",
+    "geometry.bin": "9f13fe3c9ec49ef88ec9fd067a560e292a17a046718ed1bcf1066e09e1685a9f"
+  }
+}

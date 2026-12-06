@@ -68,4 +68,7 @@ def run_synthesis(work,tcl,arguments):
             log=work/'native.txt'
             match=re.search(r'''couldn't read file "([^"]+\.tcl)"''',log.read_text(errors='replace'))
             if not match or not Path(match[1]).is_file() or number==3: raise
-            saved=f'native-attempt-{number}.txt';log.rename(work/saved);attempts.append(saved)
+            # A Vivado helper on Windows can retain a read handle after the
+            # batch process exits. Preserve the failed log without renaming
+            # the open file; the next invocation reopens it for writing.
+            saved=f'native-attempt-{number}.txt';shutil.copyfile(log,work/saved);attempts.append(saved)

@@ -1,17 +1,17 @@
 // Collect 0..26 incoming 64-bit chunks into aligned 32-chunk column pairs.
 // Read pages are aligned. Only the write data rotates, and the write address
 // and enable for each of the 32 banks depend on its own physical index.
-module neon_qc_pair_buffer(
-    input wire clk,rst,iv,input wire [4:0] chunks,input wire [1663:0] data,output wire ir,
+module neon_qc_pair_buffer #(parameter INPUT_CHUNKS=26)(
+    input wire clk,rst,iv,input wire [4:0] chunks,input wire [64*INPUT_CHUNKS-1:0] data,output wire ir,
     output wire ov,input wire ready,output wire [2047:0] pair_data
 );
     reg [6:0] count;reg [5:0] write_pos;reg read_page;
     assign ov=!rst && count>=32;
     wire pop=ov && ready;
     wire [6:0] left=count-(pop?7'd32:7'd0);
-    assign ir=!rst && left<=38;
+    assign ir=!rst && left<=64-INPUT_CHUNKS;
     wire push=iv && ir;
-    wire [2047:0] rotated[0:5];assign rotated[0]={384'd0,data};
+    wire [2047:0] rotated[0:5];assign rotated[0]={{(64*(32-INPUT_CHUNKS)){1'b0}},data};
     for(genvar s=0;s<5;s=s+1) begin : rotate_stage
         for(genvar b=0;b<32;b=b+1) begin : select_chunk
             localparam SRC=(32+b-(1<<s))%32;

@@ -3,7 +3,7 @@ from collections import Counter, defaultdict
 import json
 
 from common import ROOT, digest, write_plan
-from wp2_qc_recycling_fabric import PERIOD, VISIT, block_ram_layout, common_addresses, exceptional_ports, graph_paths, shifted_mask
+from wp2_qc_recycling_fabric import PERIOD, VISIT, block_ram_layout, common_addresses, exceptional_layout, graph_paths, shifted_mask
 from wp2_qc_recycling_ports import recycle
 
 
@@ -53,11 +53,11 @@ def pair_streams(fields,occupied,slack=8):
     return packed,used
 
 
-def main(schedule=SCHEDULE,name=NAME,pair_slack=8):
+def main(schedule=SCHEDULE,name=NAME,pair_slack=8,pinned=False):
     fields,spill = graph_paths(**schedule)
     ultra,taken = common_addresses(fields,slack=44)
     paired,used = pair_streams(fields,taken,pair_slack)
-    extra,assignment = exceptional_ports(spill)
+    extra,assignment = exceptional_layout(spill,schedule,pinned)
     depths = {i:v['depth'] for i,v in enumerate(fields) if i not in used}
     depths.update({len(fields)+j:recycle(v)[0] for j,v in enumerate(extra)})
     blocks = block_ram_layout(depths)
@@ -69,9 +69,10 @@ def main(schedule=SCHEDULE,name=NAME,pair_slack=8):
                 raise ValueError('Invalid disjoint posterior bank range')
             end = base+depth
             used.add(i)
-    if used!=set(range(2530)):
+    if used!=set(range(len(fields)+len(extra))):
         raise ValueError('Incomplete set of real posterior fields')
     layout = dict(schedule=schedule,ultra=ultra,paired=paired,blocks=blocks,exceptional=assignment)
+    if pinned: layout['pinned_helper_reads']=True
     path = ROOT/'build'/name/'layout.json'
     path.parent.mkdir(parents=True,exist_ok=True)
     write_plan(path,layout)
@@ -93,6 +94,9 @@ def main(schedule=SCHEDULE,name=NAME,pair_slack=8):
                         'tools/wp2_qc_recycling_ports.py','tools/wp2_qc_link_banks.py','tools/wp2_qc_segmented_ports.py')},
                   excludes='first-use LLR loader, stop decision, ordered hard payload, routed area/timing and application throughput')
     if pair_slack!=8: result['maximum_pair_retiming_per_side']=pair_slack
+    if pinned:
+        result.update(pinned_helper_read_ports=len(extra),read_phase_adjustments=0,
+            maximum_helper_write_delay=max((wp-w)%PERIOD for (wp,_,_),(w,_) in zip(assignment,spill)))
     write_plan(ROOT/'results'/(name+'.json'),result)
     print(json.dumps(result,indent=2))
 
@@ -107,11 +111,14 @@ def permuted_schedule(epochs):
 
 if __name__=='__main__':
     from argparse import ArgumentParser
-    p=ArgumentParser();p.add_argument('--permuted-epochs',type=int,choices=(8,9,10))
+    p=ArgumentParser();p.add_argument('--permuted-epochs',type=int,choices=range(8,15))
     p.add_argument('--pair-slack',type=int,default=8)
+    p.add_argument('--pin-helper',action='store_true')
     args=p.parse_args();epochs=args.permuted_epochs
     if args.pair_slack<0 or args.pair_slack>=84: p.error('pair retiming must be within one issue period')
     if epochs:
         tag='' if args.pair_slack==8 else f'-delay{args.pair_slack}'
-        main(permuted_schedule(epochs),f'wp2-qc-recycling-layer{epochs}{tag}-fabric',args.pair_slack)
+        main(permuted_schedule(epochs),f'wp2-qc-recycling-layer{epochs}{tag}'+('-pinned' if args.pin_helper else '')+'-fabric',args.pair_slack,args.pin_helper)
+    elif args.pin_helper or args.pair_slack!=8:
+        p.error('select the receive-layer schedule for this alternative port allocation')
     else: main()

@@ -12,8 +12,9 @@ from wp2_compare import build
 from wp2_hardware import publish
 from wp2_qc_recycling_awgn import physical_layout,received_fixture,write_geometry
 from wp2_qc_recycling_control import address_instance,literal
-from wp2_qc_recycling_fabric import PERIOD,cyclic_graph,graph_paths,exceptional_ports
+from wp2_qc_recycling_fabric import PERIOD,cyclic_graph,graph_paths,exceptional_layout
 from wp2_qc_recycling_front import chosen
+from wp2_qc_parallel import RTL as BACKEND_RTL
 
 
 RTL=['rtl/qc_recycling_ram.sv','rtl/qc_recycling_address.sv','rtl/qc_recycling_checks.sv',
@@ -37,7 +38,7 @@ def mux(options,phase):
 def generate(work,layout,independent=False,local_memory=False):
     short_banks=set(chosen(layout)) if local_memory else set()
     fields,spill=graph_paths(**layout.get('schedule',{}))
-    extra,_=exceptional_ports(spill)
+    extra,_=exceptional_layout(spill,layout.get('schedule',{}),layout.get('pinned_helper_reads',False))
     profiles=[f['lag'] for f in fields]+extra
     with (work/'geometry.bin').open('rb') as f:
         _,count=struct.unpack('<ii',f.read(8))
@@ -90,6 +91,8 @@ module neon_qc_recycling_inner(input wire clk,rst,input wire [88:0] issue,first,
 """]
     if independent:
         lines[0]=lines[0].replace('[88:0] issue,first','[266:0] issue,first').replace('[88:0] retire','[266:0] retire').replace('[88:0] valid_q,first_q','[266:0] valid_q,first_q')
+    if layout.get('pinned_helper_reads'):
+        lines[0]=lines[0].replace('[0:2529]',f'[0:{len(profiles)-1}]')
     revisit=layout.get('schedule',{}).get('visit_clocks',1176)
     if revisit!=1176: lines[0]=lines[0].replace('neon_qc_recycling_check_state state_return',f'neon_qc_recycling_check_state #(.REVISIT({revisit})) state_return')
     # Reuse one shift chain for all requests at successive depths of a source pin.
@@ -173,35 +176,91 @@ def vectors(work,independent,epochs=None):
     return fixture
 
 
-def main(mode,independent,paired=False,local_memory=False,epochs=None):
-    layout_file,plan=physical_layout(paired,epochs)
-    name='wp2-qc-recycling-inner-'+(f'layer{epochs}-' if epochs else '')+('local-' if local_memory else '')+('paired-' if paired else '')+('independent-' if independent else '')+mode
+def terminal_map(work,epochs):
+    folder,fixture=received_fixture(epochs)
+    ids=(0,5,1);starts=(0,2,1);visit=84*epochs if epochs else 1176
+    stops=(folder/'ordered.bin').read_bytes()
+    with (work/'geometry.bin').open('rb') as f:
+        _,ports=struct.unpack('<ii',f.read(8));f.seek(ports*4*(1+3*84),1)
+        clocks=array('i');clocks.fromfile(f,2*7424)
+        pins=array('i');pins.fromfile(f,7*29*7424)
+    rows=[];seen=set();inverse=pow(257,-1,58112)
+    for c in range(7424):
+        addresses=0
+        for e in range(29):
+            k=7*(29*c+e);v=pins[k]
+            if 0<=v<58112 and pins[k+6]==1:
+                outer=(inverse*v)%58112
+                if outer in seen: raise ValueError('Duplicated terminal readout position')
+                seen.add(outer);addresses|=(1+outer)<<(16*e)
+        if addresses:
+            for j,seq in enumerate(ids):
+                t=visit*(starts[j]+stops[seq]-1)+clocks[2*c]+7
+                rows.append((t,clocks[2*c+1],j,addresses))
+    if len(seen)!=58112: raise ValueError('Incomplete real terminal variable inventory')
+    with (work/'terminal-map.hex').open('w',encoding='ascii',newline='\n') as f:
+        for t,u,j,bits in sorted(rows): f.write(f'{t} {u} {j} {bits:x}\n')
+    if digest(folder/'terminal.bin')!=fixture['terminal.bin']: raise ValueError('Changed terminal reference')
+    tx=(folder/'terminal.bin').read_bytes()
+    (work/'terminal-app.bin').write_bytes(b''.join(tx[3536*i+8:3536*i+3532] for i in range(4)))
+
+
+def check_terminal(work,epochs):
+    folder,fixture=received_fixture(epochs)
+    if digest(folder/'outer.bin')!=fixture['outer.bin']: raise ValueError('Changed independent outer reference')
+    bits=(folder/'outer.bin').read_bytes()
+    rows=(work/'physical-outer.hex').read_text().splitlines()
+    if len(rows)!=171: raise ValueError('Incorrect number of received outer constituents')
+    binary=bytes.maketrans(bytes((0,1)),b'01')
+    for slot,seq in enumerate((0,5,1)):
+        block=bits[58112*seq:58112*(seq+1)]
+        for g in range(57):
+            expected=int(block[1023*g:1023*(g+1)].translate(binary)[::-1],2)
+            if int(rows[57*slot+g],16)!=expected: raise ValueError(f'Observed hard data changed at word {seq} BCH {g}')
+    if digest(work/'physical-app.bin')!=digest(work/'terminal-app.bin'): raise ValueError('Changed actual handshaken payload')
+
+
+def main(mode,independent,paired=False,local_memory=False,epochs=None,pinned=False,terminal=False):
+    layout_file,plan=physical_layout(paired,epochs,pinned)
+    name='wp2-qc-recycling-inner-'+(f'layer{epochs}-' if epochs else '')+('pinned-' if pinned else '')+('local-' if local_memory else '')+('paired-' if paired else '')+('independent-' if independent else '')+('terminal-' if terminal else '')+mode
     tb='sim/tb_qc_recycling_inner.sv'
     native_rtl=RTL+(['rtl/qc_recycling_pair_ram.sv'] if paired else [])
     if local_memory: native_rtl+=['rtl/qc_recycling_wide_ram.sv']
     files=native_rtl+[tb,plan,'tools/wp2_qc_recycling_inner.py','tools/wp2_qc_recycling_awgn.cpp','tools/wp2_qc_recycling_awgn.py','tools/wp2_qc_recycling_paired.py',
         'tools/wp2_qc_recycling_fabric.py','tools/wp2_qc_recycling_control.py','results/wp2-qc-base.txt']
     if local_memory: files+=['tools/wp2_qc_recycling_front.py']
+    if terminal: files+=BACKEND_RTL+['sim/qc_sample_terminal.sv']
     work=stage(name,files)
     layout=json.loads(layout_file.read_bytes());write_geometry(work,layout);generate(work,layout,independent,local_memory)
     glbl=DEFAULT_BIN.parent/'data/verilog/src/glbl.v'
-    run_tool(DEFAULT_BIN,'xvlog',['--sv',*native_rtl,TOP,tb,str(glbl)],work,'compile.txt')
+    extra=['-d','NEON_QC_TERMINAL',*[f for f in BACKEND_RTL if f.endswith('.sv')],'sim/qc_sample_terminal.sv'] if terminal else []
+    run_tool(DEFAULT_BIN,'xvlog',['--sv',*extra,*native_rtl,TOP,tb,str(glbl)],work,'compile.txt')
     if mode=='compile': return
     fixture=vectors(work,independent,epochs)
+    if terminal: terminal_map(work,epochs)
     bench='tb_qc_recycling_independent' if independent else 'tb_qc_recycling_inner'
     run_tool(DEFAULT_BIN,'xelab',['--mt','2','-L','unisims_ver','--timescale','1ns/1ps',bench,'glbl','-s','feedback'],work,'elab.txt')
     run_tool(DEFAULT_BIN,'xsim',['feedback','-R'],work,'sim.txt')
     if 'NEON_CYCLIC_INNER_PASS checks=155904 edges=4462080' not in (work/'sim.txt').read_text(errors='replace'):
         raise ValueError((work/'sim.txt').read_text(errors='replace')[-1400:])
-    publish(name,work,files+[TOP],['compile.txt','elab.txt','sim.txt','events.hex','geometry.bin'],
-        dict(source='Native XSim, 267 check lanes with all posterior and check-state banks connected on the frozen graph',
+    logs=['compile.txt','elab.txt','sim.txt','events.hex','geometry.bin']
+    record=dict(source='Native XSim, 267 check lanes with all posterior and check-state banks connected on the frozen graph',
              seed=28570723,observed_words=[0,5,1],iterations_exercised_per_word=7,scalar_checks=155904,
              checked_posterior_updates=4462080,posterior_uram=len(layout['ultra'])-(12 if local_memory else 0),check_state_uram=141,
              posterior_ramb18=sum(b['primitive']=='RAMB18E2' for b in layout['blocks'])+len(layout.get('paired',[])),
              posterior_ramb36=sum(b['primitive']=='RAMB36E2' for b in layout['blocks'])+(12 if local_memory else 0),layout_sha256=digest(layout_file),
              word_start_visits=([0,2,1] if independent else [0,0,0]),local_status_per_word=independent,
              mismatches=0,external_operands='received channel samples on first use only',received_fixture_sha256=fixture,
-             excludes='admission/initial LLR memory, stop scheduler, hard-decision egress, BCH, CRC and application rate'))
+             excludes='admission/initial LLR memory, stop scheduler, hard-decision egress, BCH, CRC and application rate')
+    if terminal:
+        if 'NEON_CYCLIC_TERMINAL_PASS captured=174336 bch=114 frames=4 bytes=14096' not in (work/'sim.txt').read_text(errors='replace'):
+            raise ValueError('Missing actual terminal handshakes')
+        check_terminal(work,epochs)
+        record.update(actual_final_outer_bits=174336,bch_constituents_consumed=114,crc_sequence_fec_accepted=4,
+                      application_bytes=14096,application_byte_mismatches=0,application_port_rate_qualified=False,
+                      excludes='on-chip raw ingress, streaming sign collector and stop scheduling, continuous application throughput')
+        logs+=['terminal-map.hex','terminal-app.bin','physical-app.bin','physical-outer.hex']
+    publish(name,work,files+[TOP],logs,record)
 
 
 if __name__=='__main__':
@@ -209,6 +268,8 @@ if __name__=='__main__':
     parser.add_argument('--independent',action='store_true',help='stagger the three word lifetimes and use logic-only address descriptors')
     parser.add_argument('--paired',action='store_true',help='use shared 36-bit block-RAM words and the earlier final layer')
     parser.add_argument('--local-memory',action='store_true',help='exchange twelve short RAMs with the ingress and use incremental regular addresses')
-    parser.add_argument('--permuted-epochs',type=int,choices=(8,9,10))
+    parser.add_argument('--permuted-epochs',type=int,choices=range(8,15))
+    parser.add_argument('--pin-helper',action='store_true')
+    parser.add_argument('--terminal',action='store_true',help='sample real final pins; pass the first two received words through BCH, CRC and the application port')
     args=parser.parse_args();local=bool(args.local_memory or args.permuted_epochs)
-    main(args.mode,args.independent or args.paired or local,args.paired or local,local,args.permuted_epochs)
+    main(args.mode,args.independent or args.paired or local or args.terminal,args.paired or local,local,args.permuted_epochs,args.pin_helper,args.terminal)

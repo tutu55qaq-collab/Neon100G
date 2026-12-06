@@ -1,7 +1,7 @@
 // Permute each complete QC lift column before it enters the sample ring.
 // Consecutive received beats can end anywhere within a column. The ring
 // receives at most 28 chunks on each accepted clock, in column order.
-module neon_qc_column_reorder(
+module neon_qc_column_reorder #(parameter LIFT_MULTIPLIER=237)(
     input wire clk,rst,in_valid,input wire [4:0] in_chunks,input wire [1791:0] in_data,
     output wire in_ready,input wire out_ready,output reg [4:0] out_chunks,output reg [1791:0] out_data
 );
@@ -29,7 +29,7 @@ module neon_qc_column_reorder(
     reg [2047:0] columns;
     wire [2047:0] permuted;
     for(genvar c=0;c<2;c=c+1) for(genvar z=0;z<256;z=z+1) begin : map_lift
-        assign permuted[1024*c+4*((237*z)%256)+:4]=assembled[1024*c+4*z+:4];
+        assign permuted[1024*c+4*((LIFT_MULTIPLIER*z)%256)+:4]=assembled[1024*c+4*z+:4];
     end
 
     // Carry at most twelve chunks between two full-width output beats.

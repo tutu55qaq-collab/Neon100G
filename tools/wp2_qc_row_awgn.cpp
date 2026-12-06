@@ -6,9 +6,10 @@
 
 struct RowReceiver:QcBch {
     bool forced,capture;
+    uint8_t stop_flags=0;
     Bits outer_bits;
     RowReceiver(const std::vector<int>& rows,bool six,bool keep):QcBch(six?6:7,true,6,true,31,rows),forced(six),capture(keep) {}
-    DecodeResult decode(const Soft& samples) {return QcBch::decode(samples,capture?&outer_bits:nullptr,!forced,1);}
+    DecodeResult decode(const Soft& samples) {return QcBch::decode(samples,capture?&outer_bits:nullptr,!forced,1,&stop_flags);}
 };
 
 int main(int argc,char** argv) {
@@ -19,6 +20,7 @@ int main(int argc,char** argv) {
     bool capture=argc==5 && std::string(argv[4])=="capture";
     RowReceiver receiver(rows,std::stoi(argv[3])!=0,capture);
     std::ofstream passes("passes.bin",std::ios::binary);
+    std::ofstream flags("stop-flags.bin",std::ios::binary);
     std::ofstream channel,outer,terminal;
     auto records=make_records();
     if(capture) {
@@ -28,10 +30,11 @@ int main(int argc,char** argv) {
     measure_observed(receiver,records,std::stod(argv[1]),"qc_bch",unsigned(std::stoul(argv[2])),
         [&](int,const Bits&,const Soft& llr,const DecodeResult& d) {
             passes.put(char(d.iterations));
+            flags.put(char(receiver.stop_flags));
             if(capture) {
                 channel.write(reinterpret_cast<const char*>(llr.data()),llr.size());
                 outer.write(reinterpret_cast<const char*>(receiver.outer_bits.data()),receiver.outer_bits.size());
             }
         });
-    return !passes || (capture && (!channel || !outer || !terminal));
+    return !passes || !flags || (capture && (!channel || !outer || !terminal));
 }

@@ -1,0 +1,44 @@
+{
+  "word_indices": [
+    0,
+    5,
+    1
+  ],
+  "iterations": [
+    5,
+    7,
+    6
+  ],
+  "evaluated_iterations_per_word": 7,
+  "physical_clock_steps": 7098,
+  "physical_18bit_port_cycles": 18085704,
+  "checked_scalar_edge_updates": 4462080,
+  "noninitial_local_state_reads": 133632,
+  "checked_terminal_outer_bits": 174336,
+  "errors": 0,
+  "application_port_measured": false,
+  "source": "Cycle-scheduled software model of the 267-check posterior RAM fabric and local check-state return, AWGN seed 28570723",
+  "fixture_sha256": {
+    "ordered.bin": "90c5251be1082529af52d8cceccd0461673a3fcc49e85ef9e08e6c8415f443d4",
+    "channel.bin": "8b753424ca5e28cc3f8efe9063b4010ffc2610c1a6c8b8c2737ccb7b9af13169",
+    "outer.bin": "cd0c5646677ef79943e69d73d6406804527a6d39ad37fda44da288741cc3a420",
+    "terminal.bin": "41cc05a582996f97dc1ef8a83c2bfe8a88e4dc103ecf6ce909d9e7142b600a85"
+  },
+  "layout_sha256": "0f40f4cfcf8cb0318fc3c6cfc36fabdeca7042fbe14b096153e1dd1c51a65d50",
+  "geometry_sha256": "b48ce3e355b20bfa297f0d0df6c3c1441d2d713fc4e5949428bbeca980cfc82b",
+  "inputs_sha256": {
+    "tools/wp2_fec.cpp": "789438a35ab600ce0713a181786f1b601c78a5dd1871d956d2c284d3a600232d",
+    "neon100g/fec/bch.hpp": "08894c54fb1055384f450163c9c9f9627a63b3ccf39201c333a6b188d4fa0a60",
+    "neon100g/fec/product.hpp": "85a938eb2be7ffe2a5676097e84e98be5570fad713f26f30b5a2e653e0414d49",
+    "neon100g/fec/qc_ldpc.hpp": "c1b28987586b61f8fb1f0ab9ac7af0d9487092a1dd22a5f22beaa40de3663a1f",
+    "neon100g/fec/syndrome_span.hpp": "5b12a76112d3ccf26b5a893575f6b7a3d56d6753ca845039a3382b26b53e7fb5",
+    "tools/wp2_qc_recycling_awgn.cpp": "f25683bc57e5330d0f2f5ed57a39c5da0b021a51c72215e8f6c75571f886956c",
+    "results/wp2-qc-recycling-layer12-pinned-fabric.json": "58affd9d0cdf05ff5d1207fc6500ab16c27fd85b9f89bbeecf81bb6debb423f5",
+    "tools/wp2_qc_recycling_awgn.py": "645484cbffeb7170abfdc2481459a184f0dd6e0d9c2b974f1d2f2e6a11becf62",
+    "tools/wp2_qc_recycling_fabric.py": "f76ba9cd3c193e5c7c1df87ed713162405131fa69cd857074ab66b5ab5408046",
+    "tools/wp2_qc_recycling_paired.py": "77543b5a27b282f15d0a76c62f8ca1ebaea22dfada5f9bda68aa8c77bb3a299d"
+  },
+  "excludes": "hardware input loader, synthesized stop/output logic and full RTL application throughput",
+  "word_revisit_clocks": 1008,
+  "direct_helper_pin_reads": 58
+}

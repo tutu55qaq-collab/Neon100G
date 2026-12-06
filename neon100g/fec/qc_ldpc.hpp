@@ -107,8 +107,9 @@ public:
         return bits;
     }
     DecodeResult decode(const Soft& llr,Bits* before_outer=nullptr,bool early_stop=true,
-                        int sixth_outer_check=0) const {
+                        int sixth_outer_check=0,uint8_t* stop_flags=nullptr) const {
         if(llr.size()!=N) throw std::invalid_argument("QC LLR length");
+        if(stop_flags) *stop_flags=0;
         std::vector<int16_t> posterior(llr.begin(),llr.end());
         std::array<Soft,R> messages;
         for(int r=0;r<R;++r) messages[r].resize(layers[r].size()*Z);
@@ -141,6 +142,7 @@ public:
                 }
             }
             ++iter;decide();
+            if(stop_flags && iter<=7 && valid(hard)) *stop_flags|=uint8_t(1u<<(iter-1));
             if(iter==6 && max_iterations==7 && early_stop && sixth_outer_check) {
                 // A provisional verdict uses only received hard decisions.
                 // Correct a private copy so a failed trial cannot influence
@@ -153,7 +155,10 @@ public:
                     pass=sixth_outer_check==1 ? !outer.syndrome(provisional.data()+off,len) :
                                                 outer.correct(provisional.data()+off,len);
                 }
-                if(pass) break;
+                if(pass) {
+                    if(stop_flags) *stop_flags|=0x80;
+                    break;
+                }
             }
         }
         // The outer decoder may recover a word whose inner syndrome still fails.

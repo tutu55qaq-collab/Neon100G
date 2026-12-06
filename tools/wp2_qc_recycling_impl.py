@@ -52,18 +52,34 @@ def cat(values):
     return '{'+','.join(reversed(values))+'}'
 
 
-def partition(work):
+def dual_selects(body):
+    # Transform only exact two-input muxes. Larger phase trees remain
+    # available to the native LUT6/MUXF7 mapper.
+    writes=r"    wire \[17:0\] (in\d+)=\((at_phase\(84'h[0-9a-f]+,write_phase\))\?(from_checks\[\d+\+:18\]):(from_checks\[\d+\+:18\])\);"
+    def write(m):
+        dest,select,b,a=m.groups()
+        return f'    wire [17:0] {dest};neon_qc_dual_select mux_{dest}({select},{a},{b},{dest});'
+    body=re.sub(writes,write,body)
+    reads=r"    assign (operands\d+)\[(\d+)\+:18\]=\(channel_q\[(\d+)\+:18\]&(mask\d+)\)\|\(\(from_memory\[(\d+)\+:18\]\)&~\4\);"
+    def read(m):
+        dest,offset,channel,mask,source=m.groups()
+        return '\n'.join(f'    neon_qc_dual_select #(.WIDTH(6)) mux_{mask}_{j}({mask}[{j}],from_memory[{int(source)+j}+:6],channel_q[{int(channel)+j}+:6],{dest}[{int(offset)+j}+:6]);' for j in (0,6,12))
+    return re.sub(reads,read,body)
+
+
+def partition(work,packed=False):
     source = (work/TOP).read_text()
     if 'input wire [266:0] issue,first' not in source:
         raise ValueError('Physical build requires independent word lifetimes')
     # Keep exact native flops, mux equations, RAM parameters, port identities
     # and original bit indices. Only group them at registered data boundaries.
     start = source.index('    assign incoming[0]=')
-    addr = re.search(r'^    wire \[1[01]:0\] a\d+;', source[start:], re.M).start()+start
+    addr = re.search(r'^    wire \[\d+:0\] a\d+;', source[start:], re.M).start()+start
     unit = TRIPLET.search(source).start()
     header = source[:start]
     selects = dict((int(i), expr) for i, expr in re.findall(r'    assign incoming\[(\d+)\]=(.*);', source[start:addr]))
-    if set(selects) != set(range(2530)):
+    port_count=int(re.search(r'previous\[0:(\d+)\]',header)[1])+1
+    if port_count not in (2530,2548) or set(selects) != set(range(port_count)):
         raise ValueError('Incomplete physical posterior writes')
     banks, block = [], []
     for line in source[addr:unit].splitlines(keepends=True):
@@ -83,6 +99,7 @@ def partition(work):
     table = header[header.index('    function automatic at_phase'):header.index('endfunction')+len('endfunction')]+'\n'
 
     def emit(name, ports, pins, body):
+        if packed: body=dual_selects(body)
         filename = 'rtl/'+name+'.sv'
         interface = 'module '+name+'('+',\n    '.join(ports)+');\n'
         (work/filename).write_bytes((interface+body+'endmodule\n').encode())
@@ -108,7 +125,7 @@ def partition(work):
                  f'input wire [{18*len(origin)-1}:0] from_checks',f'output wire [{18*len(ids)-1}:0] to_checks']
         pins = ['clk','rst','advance','run','phase','write_phase','future_cursor',cat(origin),cat([f'previous[{i}]' for i in ids])]
         emit(name,ports,pins,table+equations+body)
-    if sorted(covered)!=list(range(2530)):
+    if sorted(covered)!=list(range(port_count)):
         raise ValueError('Duplicated or missing physical posterior port')
 
     slices = list(TRIPLET.finditer(source))
@@ -134,7 +151,7 @@ def partition(work):
     return modules, shell
 
 
-def main(snapshot,mode,cache,sample=None,compatible=()):
+def main(snapshot,mode,cache,sample=None,compatible=(),packed=False):
     snapshot = Path(snapshot)
     paired_rtl = 'rtl/qc_recycling_pair_ram.sv'
     paired = (snapshot/paired_rtl).is_file()
@@ -142,6 +159,8 @@ def main(snapshot,mode,cache,sample=None,compatible=()):
     local_memory=(snapshot/wide_rtl).is_file()
     visit=re.search(r'neon_qc_recycling_check_state #\(\.REVISIT\((\d+)\)',(snapshot/TOP).read_text())
     variant=f'layer{int(visit[1])//84}-' if visit else ''
+    if 'previous[0:2547]' in (snapshot/TOP).read_text(): variant+='pinned-'
+    if packed: variant+='dual-'
     name = 'wp2-qc-recycling-inner-'+variant+('local-' if local_memory else '')+('paired-' if paired else '')+'partitioned-'+mode
     if sample is not None: name+='-'+sample
     bench = 'sim/tb_qc_recycling_inner.sv'
@@ -152,7 +171,12 @@ def main(snapshot,mode,cache,sample=None,compatible=()):
         (work/path).parent.mkdir(exist_ok=True)
         shutil.copyfile(snapshot/path,work/path)
         files.append(path)
-    modules,shell = partition(work)
+    if packed and 'module neon_qc_dual_select' not in (work/'rtl/qc_recycling_checks.sv').read_text():
+        # A frozen flat reference predating the explicit mapper may lack
+        # its primitive wrapper. Append only that separately hashed module.
+        module=definitions(ROOT,['rtl/qc_recycling_checks.sv'])['neon_qc_dual_select']
+        with (work/'rtl/qc_recycling_checks.sv').open('a',encoding='ascii') as f: f.write('\n'+module+'\n')
+    modules,shell = partition(work,packed)
     units = ['rtl/'+m+'.sv' for m in modules]
     files += units+[shell,'rtl/cyclic_stubs.sv']
     (work/'parts.txt').write_bytes(('\n'.join(modules)+'\n').encode())
@@ -165,6 +189,7 @@ def main(snapshot,mode,cache,sample=None,compatible=()):
         record=dict(source='Vivado 2019.1 synthesis of one exact hierarchical partition of the cyclic feedback circuit',
                 partition=sample,layout=utilization(work/(sample+'.rpt')),parent_rtl_sha256=digest(work/TOP),
                 application_port_measured=False,complete_receiver=False)
+        if packed: record['dual_select_instances']=(work/('rtl/'+sample+'.sv')).read_text().count('neon_qc_dual_select')
         publish(name,work,files,[sample+'.rpt',sample+'.dcp','native.txt']+retries,record)
         return
     if mode=='synth': raise ValueError('For sample synthesis select a physical partition')
@@ -228,6 +253,9 @@ def main(snapshot,mode,cache,sample=None,compatible=()):
                   layout=metrics,physical_clock_ns=3.2,decision=decision,routed=decision=='routed',application_port_measured=False,
                   excludes='received-channel admission memory, stop and ordered hard-decision output, front FIFO, BCH, CRC and application interface')
     if compatible: record['reused_native_partitions']=evidence
+    if packed:
+        record['flat_reference_sha256']=record.pop('shared_with_flat_xsim_sha256')
+        record['explicit_dual_selects']=True
     if decision=='routed':
         record.update(routed_metrics=read_metrics(work),internal_slack=(work/'internal-paths.txt').read_text().splitlines())
         logs += ['unit.dcp','timing.rpt','utilization.rpt','route.rpt','drc.rpt','internal-paths.txt']
@@ -241,5 +269,6 @@ if __name__=='__main__':
     parser.add_argument('--cache',help='resume completed physical partitions of an identical build')
     parser.add_argument('--sample',help='synthesize a named physical partition with its real connections')
     parser.add_argument('--compatible',action='append',default=[],help='reuse only identical transitive module definitions from this native partition directory')
+    parser.add_argument('--dual-selects',action='store_true',help='map eligible adjacent pairs of 2:1 muxes into a single LUT6_2')
     args = parser.parse_args()
-    main(args.snapshot,args.mode,args.cache,args.sample,args.compatible)
+    main(args.snapshot,args.mode,args.cache,args.sample,args.compatible,args.dual_selects)

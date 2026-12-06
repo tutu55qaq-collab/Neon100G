@@ -1,0 +1,33 @@
+{
+  "source": "Frozen synthetic receiver stimuli; Q4 two signed nibbles per byte, earlier sample in low nibble",
+  "seed": 28570723,
+  "words": 255,
+  "frames": 512,
+  "chunk_llrs": 16,
+  "chunks_per_clock": 25,
+  "chunks_per_frame": 2112,
+  "noncoded_prefix_chunks": 72,
+  "forced_source": "wp2-qc-full-272-leading-forced-strict-period25-oldest-adaptive-balance-255-xsim",
+  "forced_ingress_sha256": "f1dd45dd9ba15686f92698edfff63aa2dc5f468a6febd2565f363e2c09081b9f",
+  "adaptive_source": "wp2-qc-recycling-layer-awgn-165-witness-vectors",
+  "adaptive_channel_sha256": "8b753424ca5e28cc3f8efe9063b4010ffc2610c1a6c8b8c2737ccb7b9af13169",
+  "files": {
+    "forced-q4.bin": {
+      "bytes": 8355840,
+      "sha256": "743537c4e79b09a581a88e08293eb2b8e41231e5adc0fa5430551fe92f64c1c4"
+    },
+    "adaptive-q4.bin": {
+      "bytes": 8355840,
+      "sha256": "2b18a028c35884346786eb95152d39a5af2e64e0320c0d34921199c7adcfd2df"
+    },
+    "adaptive-iterations.bin": {
+      "bytes": 255,
+      "sha256": "90c5251be1082529af52d8cceccd0461673a3fcc49e85ef9e08e6c8415f443d4"
+    },
+    "application.bin": {
+      "bytes": 1804288,
+      "sha256": "30ce8c34b73e1e8cc11ffa307a0fa92fb17adc6d331634fab6269f0ee33b14bc"
+    }
+  },
+  "bundle_sha256": "3241ca4efedeb7eb9d368a25b222a9352f72d27b8e5ba0c0e1e7b27c635c8f02"
+}
